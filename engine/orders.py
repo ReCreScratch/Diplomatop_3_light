@@ -23,7 +23,7 @@ class Pending:
 
     def __init__(self):
         self.spent = 0          # gold for recruits and sent gold
-        self.recruited = 0      # divisions ordered
+        self.incoming = {}      # (unit type, field) -> divisions / ships ordered to appear there (they may move at once)
         self.moved = {}         # army id -> divisions already ordered to move
         self.toggles = {}       # army id -> forced march after this turn's toggle orders
         self.given = set()      # provinces already offered as gift
@@ -83,6 +83,11 @@ class Order:
     def reserve(self, state, pending):
         """Note effects on pending."""
 
+    def gold_items(self, state, player):
+        """Gold effect of this (valid) order for the gold breakdown: [{kind, amount (+ income / - cost), ...}].
+        Optional keys divisions / ships: change of the unit count that is paid upkeep."""
+        return []
+
     def resolution_errors(self, state, player):
         """Check again at resolution time against the then-current state."""
         return self.validate(state, player, Pending())
@@ -106,13 +111,12 @@ def own_army(state, player, army_id):
     return army if army and army["owner"] == player else None
 
 
-def limit_errors(state, player, pending, count, cost):
-    """Recruit limit (divisions and ships together) and gold."""
-    limit = state.rules["recruit_limit_per_province"] * state.players[player]["provinces_at_turn_start"]
-    fresh = sum(a["fresh"] for a in state.armies.values() if a["owner"] == player)
-    if fresh + pending.recruited + count > limit:
-        return ["Rekrutierungslimit überschritten."]
-    return gold_errors(state, player, pending, cost)
+def note_incoming(state, pending, unit, field, count):
+    """A recruit / build order will put `count` units of this type on field; with recruits_can_move_same_turn
+    later move orders of the list may already use them."""
+    if state.rules["recruits_can_move_same_turn"]:
+        key = (unit, tuple(field))
+        pending.incoming[key] = pending.incoming.get(key, 0) + count
 
 
 def own_city(state, player, field):
@@ -140,6 +144,9 @@ class SendGold(Order):
 
     def reserve(self, state, pending):
         pending.spent += self.data["amount"]
+
+    def gold_items(self, state, player):
+        return [{"kind": "send_gold", "to": self.data["to"], "amount": -self.data["amount"]}]
 
     def apply(self, state, player, events):
         to, amount = self.data["to"], self.data["amount"]
@@ -201,11 +208,15 @@ class Recruit(Order):
             return ["Feld ist von fremden Truppen besetzt."]
         if not own_city(state, player, field):
             return ["Rekrutieren geht nur in eigenen Städten."]
-        return limit_errors(state, player, pending, count, count * state.rules["division_cost"])
+        return gold_errors(state, player, pending, count * state.rules["division_cost"])
 
     def reserve(self, state, pending):
         pending.spent += self.data["count"] * state.rules["division_cost"]
-        pending.recruited += self.data["count"]
+        note_incoming(state, pending, state.rules["land_unit"], self.data["field"], self.data["count"])
+
+    def gold_items(self, state, player):
+        count = self.data["count"]
+        return [{"kind": "recruit", "count": count, "amount": -count * state.rules["division_cost"], "divisions": count}]
 
     def apply(self, state, player, events):
         field, count = self.data["field"], self.data["count"]
@@ -242,11 +253,15 @@ class BuildShip(Order):
             return ["Feld ist vom Feind besetzt."]
         if state.blockers_at(field, player):
             return ["Feld ist von fremden Truppen besetzt."]
-        return limit_errors(state, player, pending, count, count * state.rules["ship_cost"])
+        return gold_errors(state, player, pending, count * state.rules["ship_cost"])
 
     def reserve(self, state, pending):
         pending.spent += self.data["count"] * state.rules["ship_cost"]
-        pending.recruited += self.data["count"]
+        note_incoming(state, pending, state.rules["sea_unit"], self.data["field"], self.data["count"])
+
+    def gold_items(self, state, player):
+        count = self.data["count"]
+        return [{"kind": "build_ship", "count": count, "amount": -count * state.rules["ship_cost"], "ships": count}]
 
     def apply(self, state, player, events):
         field, count = self.data["field"], self.data["count"]
@@ -286,6 +301,12 @@ class Disband(Order):
         elif not own_city(state, player, army["field"]):
             return ["Abrüsten geht nur in eigenen Städten."]
         return []
+
+    def gold_items(self, state, player):
+        army, count = state.armies[self.data["army"]], self.data["count"]
+        fleet = state.is_fleet(army)
+        refund = count * state.rules["ship_disband_refund" if fleet else "disband_refund"]
+        return [{"kind": "disband", "count": count, "amount": refund, "ships" if fleet else "divisions": -count}]
 
     def apply(self, state, player, events):
         army, count = state.armies[self.data["army"]], self.data["count"]
@@ -410,6 +431,36 @@ def group_errors(state, army, partner, pending=None, count=None):
     return []
 
 
+def field_ref(ref):
+    """(c, r) of a '@c,r' reference to the units ordered on a field, else None."""
+    if isinstance(ref, str) and ref.startswith("@"):
+        try:
+            col, row = ref[1:].split(",")
+            return int(col), int(row)
+        except ValueError:
+            return None
+    return None
+
+
+def move_source(state, player, ref, pending=None):
+    """The unit a move order names. ref is a unit id or, for units that do not exist yet, '@c,r' (the field they
+    are recruited / built on). With recruits_can_move_same_turn, recruit and build orders earlier in the same list
+    (pending.incoming) count: the result is a stand-in with those units added (a copy; the real unit is not touched).
+    None if there is no such unit of the player."""
+    unit = own_army(state, player, ref)
+    field = tuple(unit["field"]) if unit else field_ref(ref)
+    if field is None or state.terrain_at(field) is None:
+        return None
+    kind = state.unit_of(unit) if unit else state.rules["sea_unit" if state.terrain_at(field) == "sea" else "land_unit"]
+    unit = unit or state.own_army_at(field, player, kind)
+    extra = pending.incoming.get((kind, field), 0) if pending else 0
+    if not extra:
+        return unit
+    base = unit or {"id": ref, "owner": player, "field": list(field), "divisions": 0, "fresh": 0,
+                    "forced_march": False, "unit": kind}
+    return {**base, "divisions": base["divisions"] + extra, "fresh": base["fresh"] + extra}
+
+
 @register
 class Move(Order):
     type = "move"
@@ -417,13 +468,18 @@ class Move(Order):
     priority = 1
     fields = {"army": "str", "count": "int", "path": "path"}
 
+    def __init__(self, data):
+        super().__init__(data)
+        self.key = None   # id the order's units are counted under in Pending.moved (set by validate)
+
     def validate(self, state, player, pending):
         errors = self.shape_errors()
         if errors:
             return errors
-        army = own_army(state, player, self.data["army"])
+        army = move_source(state, player, self.data["army"], pending)
         if not army:
-            return ["Armee gehört dir nicht."]
+            return ["Dort steht keine eigene Einheit." if field_ref(self.data["army"]) else "Armee gehört dir nicht."]
+        self.key = army["id"]
         if self.data["count"] <= 0:
             return ["Anzahl muss positiv sein."]
         if self.data["count"] > army["divisions"]:
@@ -444,16 +500,16 @@ class Move(Order):
         return path_errors(state, army, self.data["path"], pending, group)
 
     def reserve(self, state, pending):
-        army_id = self.data["army"]
+        army_id = self.key or self.data["army"]
         pending.moved[army_id] = pending.moved.get(army_id, 0) + self.data["count"]
-        army = state.armies[army_id]
-        partner = link_partner(state, army, pending)
-        if moves_as_group(state, army, self.data["path"], partner):
+        army = state.armies.get(army_id)
+        partner = army and link_partner(state, army, pending)
+        if partner and moves_as_group(state, army, self.data["path"], partner):
             pending.moved[partner["id"]] = partner["divisions"]
 
     def resolution_errors(self, state, player):
         """Fewer divisions than ordered is fine: all remaining (movable) ones move."""
-        army = own_army(state, player, self.data["army"])
+        army = move_source(state, player, self.data["army"])
         if not army:
             return ["Armee existiert nicht mehr."]
         if state.movable(army) <= 0:
@@ -468,7 +524,7 @@ class Move(Order):
 
     def apply(self, state, player, events):
         from .phases.movement import execute_move  # late import: movement uses this module
-        army = state.armies[self.data["army"]]
+        army = move_source(state, player, self.data["army"])
         path = self.data["path"]
         partner = state.partner(army)
         group = moves_as_group(state, army, path, partner)
@@ -616,6 +672,25 @@ class Unlink(Order):
         events.append(make_event("unlink", player,
                                  f"{state.nation_name(player)}: Verbindung bei {state.place_name(unit['field'])} gelöst.",
                                  army=unit["id"], other=other["id"], field=list(unit["field"])))
+
+
+def check_list(state, player, orders):
+    """[(Order or None, errors)] for one player's order list, checked in entry order against the current state."""
+    pending = Pending()
+    parsed = [parse_order(data) for data in orders]
+    for order in parsed:
+        if order:
+            order.prepare(state, player, pending)
+    results = []
+    for order in parsed:
+        if order is None:
+            results.append((None, ["Unbekannter Befehl."]))
+            continue
+        errors = order.validate(state, player, pending)
+        if not errors:
+            order.reserve(state, pending)
+        results.append((order, errors))
+    return results
 
 
 def parse_order(data):

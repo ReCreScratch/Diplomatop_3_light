@@ -230,7 +230,8 @@ export function showArrows(orders, errors, state) {
   const slot = (k, x, y) => { stack[k] = (stack[k] || 0) + 1; return { x: x + (stack[k] - 1) * 4, y: y + (stack[k] - 1) * 12 }; };
   orders.forEach((o, i) => {
     const errs = (errors && errors[i]) || [];
-    const army = o.army && state.armies[o.army];
+    const ref = /^@(\d+),(\d+)$/.exec(o.army || '');   // '@c,r': units recruited / built there this turn
+    const army = o.army && (state.armies[o.army] || (ref && { field: [+ref[1], +ref[2]] }));
     if (o.type === 'move' && army) {
       const pts = [army.field, ...o.path].map(centre);
       const ps = pts.map(p => p.x + ',' + p.y).join(' ');

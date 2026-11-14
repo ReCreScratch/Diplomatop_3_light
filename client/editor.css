@@ -28,6 +28,7 @@ background:var(--grain),var(--wood-grad);border-top:1px solid var(--edge-dark);b
 .ed-marks{pointer-events:none}.ed-cap{fill:#fbeed0;stroke:#1d1008;stroke-width:1.5}.ed-cap.sel{fill:var(--sel)}
 .ed-port{font-size:9px;fill:#fff;stroke:#1d1008;stroke-width:.4}
 #ed-nations table{width:100%;border-collapse:collapse}#ed-nations td{padding:2px var(--sp-1)}#ed-nations td:last-child{white-space:nowrap}
+#ed-nations tr.cur{background:#b8893b33}
 #ed-nations input[type=number]{width:5.5em}#ed-nations input[type=color]{width:36px;height:var(--h-sm);padding:0}
 #ed-rules label{flex-direction:row;justify-content:space-between;align-items:center;gap:var(--sp-2)}
 #ed-rules input{width:5.5em}

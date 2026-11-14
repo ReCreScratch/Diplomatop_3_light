@@ -43,13 +43,13 @@ def test_rules_merge_order():
     rules = engine.load_rules({"start_gold": 20, "division_cost": 4}, {"division_cost": 5})
     assert rules["start_gold"] == 20 and rules["division_cost"] == 5
     assert rules["phases"] == ["diplomacy", "recruitment", "gold", "movement"]
-    assert engine.load_rules({}, {})["start_gold"] == 10
+    assert engine.load_rules({}, {})["start_gold"] == 60
 
 
 def test_rules_have_all_section_13_settings():
     rules = engine.load_rules({}, {})
     for key in ("division_cost", "disband_refund", "upkeep_per_division", "upkeep_per_army", "upkeep_rounding",
-                "allow_spending_into_debt", "recruit_limit_per_province", "recruits_can_move_same_turn",
+                "allow_spending_into_debt", "recruits_can_move_same_turn", "animation_pause_seconds",
                 "move_range", "forced_march_range", "forced_march_combat_value", "strength_rounding",
                 "survivor_rounding",
                 "combat_formula", "conquest_cost_factor", "conquest_allow_army_used_up", "turn_order_rule",
@@ -58,6 +58,8 @@ def test_rules_have_all_section_13_settings():
                 "fleet_move_range", "fleet_linked_move_range", "transport_move_range", "ship_cost",
                 "upkeep_per_ship", "ship_disband_refund", "victory_hold_turns", "max_alliance_size", "alliance_min_turns"):
         assert key in rules
+    assert "recruit_limit_per_province" not in rules   # no recruitment limit any more (RULES.md 4.3)
+    assert rules["recruits_can_move_same_turn"] is True and rules["animation_pause_seconds"] == 0.4
 
 
 def test_new_game_neutral_owners_and_players():

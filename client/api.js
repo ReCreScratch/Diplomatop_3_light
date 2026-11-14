@@ -29,6 +29,7 @@ export const api = {
   assignRandom: (id, tok) => call('POST', `${g(id)}/assign_random${t(tok)}`, {}),
   kick: (id, tok, body) => call('POST', `${g(id)}/kick${t(tok)}`, body),
   pause: (id, tok, paused) => call('POST', `${g(id)}/pause${t(tok)}`, { paused }),
+  replay: (id, tok, body) => call('POST', `${g(id)}/replay${t(tok)}`, body),
   surrender: (id, tok) => call('POST', `${g(id)}/surrender${t(tok)}`, {}),
   rejoin: (id, body) => call('POST', `${g(id)}/rejoin`, body),
   rejoinStatus: (id, rid) => call('GET', `${g(id)}/rejoin/${encodeURIComponent(rid)}`),

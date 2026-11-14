@@ -28,8 +28,11 @@ export function startGame(gid, token) {
   $('olist').onmouseover = e => { const li = e.target.closest('[data-i]'); R.focusOrder(li ? +li.dataset.i : null); };
   $('olist').onmouseleave = () => R.focusOrder(null);
   $('replay').onclick = onReplayClick;
+  const gt = $('tb-gold');
+  gt.onmouseenter = gt.onfocus = () => showGoldTip(true);
+  gt.onmouseleave = gt.onblur = () => showGoldTip(false);
   setInterval(() => { tickTimer(); Session.tick(); }, 1000);
-  (function loop() { if (!stopped) poll().finally(() => setTimeout(loop, 2000)); })();
+  (function loop() { if (!stopped) poll().finally(() => setTimeout(loop, Replay.active() ? 500 : 2000)); })();   // faster while a summary plays: the host's speed / skip reaches everybody
 }
 
 async function poll(force) {
@@ -52,17 +55,19 @@ function gone() {
 function apply(v) {
   const newTurn = !ctx.G || ctx.G.turn !== v.turn;
   setState(v); version = v.version; fetchedAt = Date.now();
-  O.fromServer(v.my_orders || [], v.order_errors || []);
+  O.fromServer(v.my_orders || [], v.order_errors || [], v.gold_breakdown);
   if (newTurn) { O.newTurn(); sendTo = null; In.reset(); }
   if (!Replay.active()) { R.drawMap(v); In.clearPreviews(); }  // a running replay owns the map; onEnd redraws it
   refresh();
   Chat.update();
   Session.update();
+  Replay.sync(v);
   Replay.maybeAuto(v);
   renderReplay();
 }
 
 function refresh() {
+  O.syncVirtual();   // stand-ins for units recruited this turn (they may move at once)
   if (!Replay.active()) { R.showArrows(O.book.list, O.book.errors, ctx.G); drawStanding(); In.update(); }
   renderTop(); renderOrderList(); renderBoard(); renderReplay();
 }
@@ -89,7 +94,8 @@ function renderTop() {
   $('tb-order').innerHTML = G.player_order.map(p =>
     `<span class="chip${p === G.me ? ' me' : ''}${G.ready[p] ? ' rdy' : ''}" style="border-color:${R.colorOf(p)}" title="${esc(nName(p))}">${G.ready[p] ? '✓ ' : ''}${esc(pName(p))}</span>`).join('');
   $('tb-gold').innerHTML = G.me ? `<span class="lbl">Gold</span><span class="val"><b>${G.my_gold}</b> → <b class="${b.gold < 0 ? 'bad' : ''}">${b.gold}</b></span>` : '';
-  $('tb-rec').innerHTML = G.me ? `<span class="lbl">Rekruten</span><span class="val"><b>${b.recruits}/${b.limit}</b></span>` : '';
+  $('tb-gold').tabIndex = G.me ? 0 : -1;
+  if (!$('goldtip').hidden) renderGoldTip();
   const c = t => L.filter(o => o.type === t).length;
   const parts = [[c('move'), 'Zug', 'Züge'], [c('recruit'), 'Rekrutierung', 'Rekrutierungen'], [c('disband'), 'Abrüstung', 'Abrüstungen'],
     [c('forced_march'), 'Gewaltmarsch', 'Gewaltmärsche'], [c('halt'), 'Halt', 'Halts'], [c('send_gold') + c('give_province') + c('buy'), 'Überweisung', 'Überweisungen'],
@@ -126,6 +132,63 @@ function tickTimer() {
   if (G.timer_remaining == null) { $('tb-timer').textContent = ''; return; }
   const s = G.pause ? G.timer_remaining : Math.max(0, Math.round(G.timer_remaining - (Date.now() - fetchedAt) / 1000));   // frozen during a pause
   $('tb-timer').textContent = (G.pause ? '⏸ ' : '⏱ ') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+// ---------- gold breakdown (hover on the gold value) ----------
+const num = n => String(Math.round(n * 100) / 100).replace('.', ',').replace('-', '−');
+const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n));
+const cls = n => n > 0 ? 'pos' : n < 0 ? 'neg' : '';
+const row = (label, n, kind = '') => `<tr class="${kind}"><td>${label}</td><td${kind === 'gh' ? '' : ` class="${cls(n)}"`}>${n == null ? '' : kind === 'gt' || kind === 'g0' ? num(n) : signed(n)}</td></tr>`;
+const head = label => `<tr class="gh"><td colspan="2">${label}</td></tr>`;
+const UNIT_WORD = { division: 'Divisionen', army: 'Armeen', ship: 'Schiffe' };
+function ledger(B) {
+  const rows = [], by = {};
+  for (const o of B.orders) {
+    if (o.kind === 'send_gold') rows.push(row(`<span class="gs">Gold an ${esc(pName(o.to))}</span>`, o.amount));
+    else if (o.kind === 'buy') rows.push(row(`Provinz gekauft: ${esc((P()[o.province] || {}).name || o.province)} (von ${esc(pName(o.from))})`, o.amount));
+    else { const b = by[o.kind] || (by[o.kind] = { count: 0, amount: 0 }); b.count += o.count; b.amount += o.amount; }
+  }
+  const word = { recruit: ['Rekrutierung', 'Div.'], build_ship: ['Schiffe bauen', 'Schiffe'], disband: ['Abrüsten (Rückzahlung)', ''] };
+  const first = Object.entries(by).map(([k, b]) => row(`${word[k][0]} <small>(${b.count}${word[k][1] ? ' ' + word[k][1] : ''})</small>`, b.amount));
+  return first.concat(rows);
+}
+function lastTurn(G) {
+  const lt = G.last_turn, me = G.me;
+  if (!lt || !me) return '';
+  const sum = (kind, f = e => e.player === me, v = e => e.amount) => lt.events.filter(e => e.kind === kind && f(e)).reduce((n, e) => n + v(e), 0);
+  const items = [['Einkommen', sum('income')], ['Unterhalt', -sum('upkeep')], ['Rekrutierung', -sum('recruit', e => e.player === me, e => e.cost || 0)],
+    ['Schiffe gebaut', -sum('build_ship', e => e.player === me, e => e.cost || 0)], ['Abrüstungs-Rückzahlung', sum('disband', e => e.player === me, e => e.refund || 0)],
+    ['Gold gesendet', -sum('send_gold')], ['Gold erhalten', sum('send_gold', e => e.to === me)],
+    ['Provinzen gekauft', -sum('buy', e => e.player === me, e => e.price)], ['Provinzen verkauft', sum('buy', e => e.seller === me, e => e.price)]].filter(i => i[1]);
+  return items.length ? head(`Letzte Runde (${lt.turn})`) + items.map(([l, n]) => row(`<span class="gs">${l}</span>`, n)).join('') : '';
+}
+function renderGoldTip() {
+  const G = ctx.G, B = O.book.breakdown, tip = $('goldtip');
+  if (!G || !G.me || !B) { tip.hidden = true; return; }
+  const inc = [...B.income.items].sort((a, b) => b.amount - a.amount), shown = inc.slice(0, 12), more = inc.slice(12);
+  const up = B.upkeep.items.filter(i => i.count && i.amount);
+  let h = '<table>' + row('Gold jetzt', B.gold, 'g0') +
+    head('Einnahmen (Provinzen)') + shown.map(i => row(`<span class="gs">${esc(i.name)}</span>`, i.amount)).join('') +
+    (more.length ? row(`<span class="gs">… ${more.length} weitere Provinzen</span>`, more.reduce((n, i) => n + i.amount, 0)) : '') +
+    row('Einnahmen gesamt', B.income.total, 'gt');
+  h += head('Unterhalt') + (up.length ? up.map(i => row(`<span class="gs">${i.count} ${UNIT_WORD[i.kind]} × ${num(i.each)}</span>`, -i.amount)).join('') : row('<span class="gs">keine Einheiten</span>', 0)) +
+    (B.upkeep.total !== up.reduce((n, i) => n + i.amount, 0) ? row('<span class="gs">Rundung</span>', -(B.upkeep.total - up.reduce((n, i) => n + i.amount, 0))) : '') + row('Unterhalt gesamt', -B.upkeep.total, 'gt');
+  const L = ledger(B);
+  h += head('Deine Befehle') + (L.length ? L.join('') : row('<span class="gs">keine Ausgaben oder Einnahmen</span>', 0));
+  h += row('Gold am Rundenende (Prognose)', B.after, 'gt') + lastTurn(G) + '</table>' +
+    '<small>Prognose ohne Kampfverluste. Gold, das andere dir schicken oder für Provinzen zahlen, siehst du erst nach der Runde.</small>';
+  tip.innerHTML = h;
+  placeGoldTip();
+}
+function placeGoldTip() {
+  const tip = $('goldtip'), r = $('tb-gold').getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+  tip.style.top = (r.bottom + 6) + 'px';
+}
+function showGoldTip(on) {
+  const tip = $('goldtip');
+  tip.hidden = !on;
+  if (on) renderGoldTip();
 }
 
 // ---------- order list (reaches markers hidden under others) ----------
@@ -241,5 +304,5 @@ function renderReplay() {
   box.innerHTML = Replay.canReplay(lt) && !Replay.active() ? `<button data-r="open">Letzte Runde ansehen (${lt.turn})</button>` : '';
 }
 function onReplayClick(e) {
-  if (e.target.dataset.r === 'open' && Replay.canReplay(ctx.G.last_turn)) { Replay.start(ctx.G.last_turn); renderReplay(); }
+  if (e.target.dataset.r === 'open' && Replay.canReplay(ctx.G.last_turn)) { Replay.start(ctx.G.last_turn, true); renderReplay(); }
 }

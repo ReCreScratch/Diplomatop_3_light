@@ -31,6 +31,7 @@ LOBBY_SETTINGS = {"turn_timer_seconds": True, "start_gold": False, "victory_hold
                   "max_alliance_size": True, "alliance_min_turns": True, "idle_warning_seconds": True,
                   "nation_reveal_pause_seconds": True}
 NATION_MODES = ("choose", "random")
+REPLAY_SPEEDS = (1, 2, 4)        # playback speeds of the turn summary the host may pick (a UI choice, not a rule)
 
 
 class ApiError(Exception):
@@ -71,6 +72,7 @@ class Game:
         self.rejoin = data.get("rejoin", {})    # request id -> {nation, ts, status, token}
         self.rejoin_fails = []                  # epoch seconds of wrong rejoin codes (not saved)
         self.chat = data.get("chat", [])        # [{id, from, to, text, marks, turn, ts}]
+        self.replay = data.get("replay") or {"turn": 0, "speed": REPLAY_SPEEDS[0], "skip": False}   # host's control of the turn summary
         self.turn_started = data.get("turn_started")   # epoch seconds when the current turn began (archive timing)
         self.ready_at = data.get("ready_at", {})       # nation -> seconds from turn start until last set ready
         self.state = engine.GameState.from_dict(data["state"]) if data["state"] else None
@@ -100,7 +102,7 @@ class Game:
                 "reveal": self.reveal, "orders": self.orders, "ready": self.ready, "version": self.version,
                 "last_turn": self.last_turn, "deadline": self.deadline, "pause": self.pause,
                 "pause_used": self.pause_used, "notices": self.notices, "codes": self.codes, "rejoin": self.rejoin,
-                "chat": self.chat, "turn_started": self.turn_started, "ready_at": self.ready_at,
+                "chat": self.chat, "replay": self.replay, "turn_started": self.turn_started, "ready_at": self.ready_at,
                 "state": self.state.to_dict() if self.state else None}
 
 
@@ -442,6 +444,7 @@ class Games:
         events = engine.resolve_turn(st, game.orders)
         game.last_turn = {"turn": turn, "events": events, "before": before, "player_order": order,
                           "timeouts": list(timed_out)}
+        game.replay = {"turn": turn, "speed": game.replay["speed"], "skip": False}   # the host's speed stays; a skip is per turn
         row.update({"gold_after": self._gold_of(game), "resolved": time.time(),
                     "events": [{k: v for k, v in e.items() if k != "snap"} for e in events],   # copies: last_turn keeps its snaps
                     "alliances": copy.deepcopy(st.alliances), "no_attack": copy.deepcopy(st.no_attack),
@@ -500,7 +503,6 @@ class Games:
             st = game.state
             playing = nation in st.players
             my_orders = game.orders.get(nation, []) if playing else []
-            limit = st.rules["recruit_limit_per_province"] * st.players[nation]["provinces_at_turn_start"] if playing else 0
             remaining = self._remaining(game)
             host = self._is_host(game, token)
             pause = game.pause and {"by": game.pause["by"], "host": game.pause["host"],
@@ -514,7 +516,9 @@ class Games:
                 "player_order": st.player_order, "ready": dict(game.ready),
                 "players": {n: {"name": p["name"]} for n, p in st.players.items()},
                 "ai": {n: {"reason": a["reason"], "name": a["name"]} for n, a in st.ai.items()},
-                "my_gold": st.players[nation]["gold"] if playing else None, "my_recruit_limit": limit,
+                "my_gold": st.players[nation]["gold"] if playing else None,
+                "gold_breakdown": engine.gold_breakdown(st, nation, my_orders) if playing else None,
+                "replay": {**game.replay, "speeds": list(REPLAY_SPEEDS)},
                 "rules": st.rules,
                 "map": st.map, "theme": self._theme(game), "owners": st.owners,
                 "armies": {i: a if a["owner"] == nation else {k: v for k, v in a.items() if k != "route"}
@@ -536,7 +540,8 @@ class Games:
                 raise ApiError(400, "Befehle ungültig.")
             game.orders[nation] = orders
             self._save(game)
-            return {"errors": engine.validate_orders(game.state, nation, orders)}
+            return {"errors": engine.validate_orders(game.state, nation, orders),
+                    "gold_breakdown": engine.gold_breakdown(game.state, nation, orders)}
 
     def set_ready(self, gid, token, ready):
         with self.lock:
@@ -557,9 +562,24 @@ class Games:
             game, member = self._running(gid, token)
             try:
                 return engine.preview_move(game.state, member["nation"], body["army"], body["count"], body["path"],
-                                           body.get("forced_march"))
+                                           body.get("forced_march"), game.orders.get(member["nation"], []))
             except (KeyError, TypeError, ValueError):
                 raise ApiError(400, "Vorschau ungültig.")
+
+    def set_replay(self, gid, token, speed, skip):
+        """The host steers the turn summary for everybody: playback speed and skipping. Clients pick it up with the
+        next state poll (view['replay'])."""
+        with self.lock:
+            game, member = self._running(gid, token, finished_ok=True, active=False)
+            self._need_host(game, token, "steuern")
+            if speed is not None:
+                if speed not in REPLAY_SPEEDS:
+                    raise ApiError(400, "Ungültiges Tempo.")
+                game.replay["speed"] = speed
+            if skip:
+                game.replay["skip"] = True
+            self._save(game)
+            return {"ok": True}
 
     # --- surrender, kick ---------------------------------------------
     def _hand_to_ai(self, game, nation, reason):

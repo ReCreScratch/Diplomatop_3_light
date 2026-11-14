@@ -4,8 +4,6 @@ import copy
 from .config import SEA_TOKEN, fill_defaults
 from .hexgrid import is_adjacent, parse_grid, tup
 
-PLAYER_KEYS = ("name", "gold", "provinces_at_turn_start")
-
 
 class GameState:
     """Whole game. Units ("armies") are dicts {id, owner, field, divisions, fresh, forced_march, unit, [linked], [route]}.

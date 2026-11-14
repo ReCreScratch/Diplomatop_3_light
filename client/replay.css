@@ -1,6 +1,7 @@
 /* Cinematic turn replay (client/replay.js + render.js replay block). Theme variables from style.css only. */
 body.replaying #side,body.replaying #actionbar,body.replaying #topbar{opacity:.55;filter:saturate(.7);transition:opacity .4s,filter .4s}
 body.replaying #toolbar,body.replaying #ctxmenu,body.replaying #tip{display:none!important}
+body.replaying #chat{bottom:76px}   /* chat tabs stay usable above the caption bar */
 
 #rp{position:absolute;inset:0;z-index:4;overflow:hidden}
 #rp-dim{position:absolute;inset:0;pointer-events:auto;cursor:default;
@@ -51,6 +52,7 @@ border:2px solid var(--accent);border-radius:var(--r-md);box-shadow:0 0 0 1px va
 #rp-text.pop{animation:rp-pop .3s ease-out}
 @keyframes rp-pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 #rp-ctl{display:flex;gap:var(--sp-1);align-items:center;margin-left:auto}
+#rp-host{font-size:var(--fs-sm);color:var(--dim);white-space:nowrap}
 #rp-ctl .rp-sp.on{background:linear-gradient(#a8392c,var(--seal2));color:#fbeed0;border-color:#40100b;text-shadow:0 -1px 0 #000a}
 
 /* map effects (SVG; looks only) */

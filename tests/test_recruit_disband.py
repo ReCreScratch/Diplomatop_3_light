@@ -43,18 +43,12 @@ def test_recruit_invalid_places():
     assert all(errors)
 
 
-def test_recruit_limit_per_province():
-    state = make_game(start_gold=100)  # AA owns 2 provinces -> 6 per turn
-    assert engine.validate_orders(state, "AA", [recruit(A1_CAP, 6)]) == [[]]
-    assert engine.validate_orders(state, "AA", [recruit(A1_CAP, 7)])[0]
-    split = engine.validate_orders(state, "AA", [recruit(A1_CAP, 4), recruit(A2_CAP, 3), recruit(A2_CAP, 2)])
-    assert split[0] == [] and split[1] and split[2] == []
-
-
-def test_recruit_limit_uses_provinces_at_turn_start():
-    state = make_game(start_gold=100, recruit_limit_per_province=2)
-    assert engine.validate_orders(state, "AA", [recruit(A1_CAP, 4)]) == [[]]
-    assert engine.validate_orders(state, "AA", [recruit(A1_CAP, 5)])[0]
+def test_there_is_no_recruit_limit_only_gold_counts():
+    state = make_game(start_gold=1000)
+    assert "recruit_limit_per_province" not in state.rules
+    assert engine.validate_orders(state, "AA", [recruit(A1_CAP, 50), recruit(A2_CAP, 50)]) == [[], []]
+    poor = make_game(start_gold=10)
+    assert engine.validate_orders(poor, "AA", [recruit(A1_CAP, 2), recruit(A2_CAP, 1)])[1] == ["Nicht genug Gold."]
 
 
 def test_recruit_gold_check_at_entry():
@@ -69,8 +63,8 @@ def test_division_cost_comes_from_rules():
     assert engine.validate_orders(state, "AA", [recruit(A1_CAP, 4)])[0]
 
 
-def test_fresh_divisions_cannot_move():
-    state = make_game(start_gold=100)
+def test_fresh_divisions_cannot_move_when_the_setting_is_off():
+    state = make_game(start_gold=100, recruits_can_move_same_turn=False)
     put(state, "AA", A1_CAP, 2)
     engine.resolve_turn(state, {"AA": [recruit(A1_CAP, 3),
                                        {"type": "move", "army": "a1", "count": 2, "path": [A1_MID]}]})
@@ -80,7 +74,7 @@ def test_fresh_divisions_cannot_move():
 
 
 def test_move_order_for_more_than_movable_moves_only_movable():
-    state = make_game()
+    state = make_game(recruits_can_move_same_turn=False)
     put(state, "AA", A1_CAP, 5, fresh=2)
     engine.resolve_turn(state, {"AA": [{"type": "move", "army": "a1", "count": 5, "path": [A1_MID]}]})
     assert state.army_at(A1_MID)["divisions"] == 3
@@ -88,12 +82,12 @@ def test_move_order_for_more_than_movable_moves_only_movable():
 
 
 def test_all_fresh_army_cannot_be_ordered():
-    state = make_game()
+    state = make_game(recruits_can_move_same_turn=False)
     put(state, "AA", A1_CAP, 3, fresh=3)
     assert engine.validate_orders(state, "AA", [{"type": "move", "army": "a1", "count": 3, "path": [A1_MID]}])[0]
 
 
-def test_recruits_can_move_setting():
+def test_recruits_can_move_setting_on_a_standing_fresh_army():
     state = make_game(recruits_can_move_same_turn=True)
     put(state, "AA", A1_CAP, 5, fresh=2)
     engine.resolve_turn(state, {"AA": [{"type": "move", "army": "a1", "count": 5, "path": [A1_MID]}]})
@@ -163,3 +157,72 @@ def test_disband_does_not_count_against_recruit_limit():
     errors = engine.validate_orders(state, "AA", [{"type": "disband", "army": "a1", "count": 2},
                                                   recruit(A1_CAP, 6)])
     assert errors == [[], []]
+
+
+# --- recruits that move in the turn they are recruited (recruits_can_move_same_turn, on by default) ------------
+def move(army, count, *path):
+    return {"type": "move", "army": army, "count": count, "path": [list(p) for p in path]}
+
+
+def test_recruits_may_move_at_once_by_default():
+    assert make_game().rules["recruits_can_move_same_turn"] is True
+
+
+def test_recruits_join_an_army_and_move_with_it():
+    state = make_game(start_gold=100)
+    put(state, "AA", A1_CAP, 2)
+    orders = [recruit(A1_CAP, 3), move("a1", 5, A1_MID)]            # 2 standing + 3 ordered
+    assert engine.validate_orders(state, "AA", orders) == [[], []]
+    assert engine.validate_orders(state, "AA", [recruit(A1_CAP, 3), move("a1", 6, A1_MID)])[1]   # one too many
+    engine.resolve_turn(state, {"AA": orders})
+    assert state.army_at(A1_MID)["divisions"] == 5 and state.army_at(A1_CAP) is None
+
+
+def test_recruits_on_an_empty_city_move_by_field_reference():
+    state = make_game(start_gold=100)
+    orders = [recruit(A1_CAP, 4), move("@0,2", 3, A1_MID)]            # the field the units appear on
+    assert engine.validate_orders(state, "AA", orders) == [[], []]
+    engine.resolve_turn(state, {"AA": orders})
+    assert state.army_at(A1_MID)["divisions"] == 3 and state.army_at(A1_CAP)["divisions"] == 1
+    assert state.army_at(A1_MID)["owner"] == "AA"
+
+
+def test_two_moves_split_the_new_recruits_and_cannot_use_more_than_ordered():
+    state = make_game(start_gold=100)
+    orders = [recruit(A1_CAP, 3), move("@0,2", 2, A1_MID), move("@0,2", 1, A1_MID, A2_CAP)]
+    assert engine.validate_orders(state, "AA", orders) == [[], [], []]
+    assert engine.validate_orders(state, "AA", orders + [move("@0,2", 1, A1_MID)])[3]
+
+
+def test_field_reference_needs_a_recruit_order_before_the_move():
+    state = make_game(start_gold=100)
+    assert engine.validate_orders(state, "AA", [move("@0,2", 1, A1_MID)])[0] == ["Dort steht keine eigene Einheit."]
+    assert engine.validate_orders(state, "AA", [move("@0,2", 1, A1_MID), recruit(A1_CAP, 1)])[0]
+    assert engine.validate_orders(state, "AA", [recruit(A1_CAP, 1), move("@1,2", 1, A1_MID)])[1]   # another field
+    assert engine.validate_orders(state, "AA", [move("@x", 1, A1_MID)])[0]
+
+
+def test_recruits_cannot_move_at_once_when_the_setting_is_off():
+    state = make_game(start_gold=100, recruits_can_move_same_turn=False)
+    put(state, "AA", A1_CAP, 2)
+    assert engine.validate_orders(state, "AA", [recruit(A1_CAP, 3), move("a1", 5, A1_MID)])[1]
+    state = make_game(start_gold=100, recruits_can_move_same_turn=False)   # empty city: the new units cannot be named
+    assert engine.validate_orders(state, "AA", [recruit(A1_CAP, 3), move("@0,2", 1, A1_MID)])[1] == ["Dort steht keine eigene Einheit."]
+
+
+def test_new_recruits_pay_upkeep_and_the_move_survives_a_failed_recruit_at_resolution():
+    state = make_game(start_gold=5)
+    orders = [recruit(A1_CAP, 1), move("@0,2", 1, A1_MID)]
+    engine.resolve_turn(state, {"AA": orders})
+    assert state.army_at(A1_MID)["divisions"] == 1
+    assert state.players["AA"]["gold"] == 5 - 5 + 4 - 0.25
+    state = make_game(start_gold=0)   # recruit order invalid (no gold) -> skipped, the move finds nobody: skipped too
+    events = engine.resolve_turn(state, {"AA": orders})
+    assert not state.armies and [e["kind"] for e in events].count("skipped") == 2
+
+
+def test_preview_knows_units_about_to_be_recruited():
+    state = make_game(start_gold=100)
+    r = engine.preview_move(state, "AA", "@0,2", 2, [A1_MID], None, [recruit(A1_CAP, 2)])
+    assert r["valid"] and r["end_field"] == A1_MID
+    assert not engine.preview_move(state, "AA", "@0,2", 2, [A1_MID])["valid"]

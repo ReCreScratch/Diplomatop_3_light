@@ -12,7 +12,7 @@ function ruleLines(r, esc) {
     ['Startgold', r.start_gold], ['Kosten pro Division', r.division_cost],
     ['Unterhalt', `${r.upkeep_per_division} je Division${r.upkeep_per_army ? ` + ${r.upkeep_per_army} je Armee` : ''}`],
     ['Bewegung', `${r.move_range} Feld(er)`], ['Gewaltmarsch', `bis ${r.forced_march_range} Felder`],
-    ['Rekrutierung', `in eigenen Städten, max. ${r.recruit_limit_per_province} je Provinz`],
+    ['Rekrutierung', 'in eigenen Städten'],
     ['Bündnisse', `bis ${r.max_alliance_size} Spieler`], ['Zugtimer', t ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min` : 'kein Timer'],
   ].map(([k, v]) => `<li><span>${k}:</span> ${esc(v)}</li>`).join('');
 }
@@ -109,10 +109,10 @@ export function lobbyScreen(env, first) {
     // settings
     const host = isHost(), r = L.rules;
     $('lb-host-note').textContent = host ? '' : '(nur der Spielleiter ändert sie)';
-    for (const id of ['lb-min', 'lb-sec', 'lb-gold', 'lb-mode']) {
+    for (const id of ['lb-min', 'lb-sec', 'lb-mode']) {
       const el = $(id); el.disabled = !host;
       if (document.activeElement === el) continue;
-      el.value = id === 'lb-min' ? Math.floor(r.turn_timer_seconds / 60) : id === 'lb-sec' ? r.turn_timer_seconds % 60 : id === 'lb-gold' ? r.start_gold : L.nation_mode;
+      el.value = id === 'lb-min' ? Math.floor(r.turn_timer_seconds / 60) : id === 'lb-sec' ? r.turn_timer_seconds % 60 : L.nation_mode;
     }
     $('lb-draw').hidden = !host || L.nation_mode !== 'random';
     $('lb-draw').textContent = L.reveal ? 'Neu auslosen' : 'Nationen auslosen';
@@ -141,10 +141,9 @@ export function lobbyScreen(env, first) {
   const send = () => {
     const total = Math.max(0, Math.floor(+$('lb-min').value || 0)) * 60 + Math.max(0, Math.floor(+$('lb-sec').value || 0));
     const rules = { turn_timer_seconds: total };
-    if ($('lb-gold').value !== '') rules.start_gold = Math.max(0, +$('lb-gold').value);
     act(() => api.settings(gid, tok(), { rules, nation_mode: $('lb-mode').value }));
   };
-  for (const id of ['lb-min', 'lb-sec', 'lb-gold', 'lb-mode']) $(id).onchange = send;
+  for (const id of ['lb-min', 'lb-sec', 'lb-mode']) $(id).onchange = send;
   $('lb-draw').onclick = () => act(() => api.assignRandom(gid, tok()));
   $('lb-start').onclick = async () => {
     try { await api.start(gid, tok()); msg('lb-msg', 'Wird gestartet …'); poll(); } catch (e) { msg('lb-msg', e.message, true); }

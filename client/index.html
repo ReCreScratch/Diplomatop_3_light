@@ -29,6 +29,7 @@
 </section>
 
 <section id="screen-join" class="screen lobby-screen compact" hidden>
+  <a class="btn ghost sm back" href="/">← Zurück</a>
   <h1>Spiel beitreten</h1>
   <label class="field">Dein Name <input id="jn-name" maxlength="30" placeholder="Name eingeben" autocomplete="nickname"></label>
   <div id="jn-mini" class="mini"></div>
@@ -38,6 +39,7 @@
 </section>
 
 <section id="screen-rejoin" class="screen lobby-screen" hidden>
+  <a class="btn ghost sm back" href="/">← Zurück</a>
   <h1>Wieder beitreten <small id="rj-sub"></small></h1>
   <p class="lead" id="rj-lead">Das Spiel läuft schon. Wähle deine Nation – der Spielleiter bestätigt dich.</p>
   <div id="rj-nations" class="nation-grid"></div>
@@ -50,6 +52,7 @@
 </section>
 
 <section id="screen-lobby" class="screen lobby-screen" hidden>
+  <a id="lb-back" title="Zurück zur Startseite – du bleibst in der Lobby eingetragen und kommst über den Einladungslink wieder hinein" class="btn ghost sm back" href="/">← Zurück</a>
   <h1>Lobby <small id="lb-map"></small></h1>
   <div class="lobby-cols">
     <div class="lobby-main">
@@ -67,7 +70,6 @@
         <label>Zeitlimit pro Runde
           <span class="inl"><input id="lb-min" type="number" min="0" max="999"> min <input id="lb-sec" type="number" min="0" max="59"> s</span>
           <small>0 min 0 s = kein Limit</small></label>
-        <label>Startgold <input id="lb-gold" type="number" min="0"></label>
         <label>Nationen
           <select id="lb-mode"><option value="choose">jeder wählt selbst</option><option value="random">zufällig verteilen</option></select></label>
         <button id="lb-draw" type="button">Nationen auslosen</button>
@@ -104,7 +106,6 @@
     <div class="tb-group tb-mid">
       <span id="tb-order"></span>
       <span id="tb-gold"></span>
-      <span id="tb-rec"></span>
       <span id="tb-sum"></span>
       <span id="tb-victory"></span>
     </div>
@@ -128,6 +129,7 @@
         <div id="tip" hidden></div>
         <div id="ctxmenu" hidden></div>
         <div id="winbar" hidden></div>
+        <div id="chat"></div>
       </div>
       <div id="actionbar" class="panel">
         <div id="toolbar" hidden></div>
@@ -144,9 +146,9 @@
         <header class="panel-head">Spieler</header>
         <div class="panel-body flush"><table id="board"></table></div>
       </section>
-      <section id="chat" class="panel"></section>
     </aside>
   </main>
+  <div id="goldtip" role="tooltip" hidden></div>
 </section>
 
 <script type="module" src="/client/app.js"></script>

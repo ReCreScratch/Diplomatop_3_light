@@ -27,11 +27,13 @@ make_ai(state, nation, reason: "surrender" | "kick", events: list) -> None
 validate_map(map_dict)                                          # engine's map check on a dict (raises MapError)
 validate_orders(state, player_id, orders: list[dict]) -> list[list[str]]
     # one list of German error strings per order (empty = valid), checked in entry order against the
-    # current state (gold total, recruit limit, ranges, paths, ownership …)
+    # current state (gold total, ranges, paths, ownership …; there is no recruit limit)
 resolve_turn(state, orders: dict[str, list[dict]]) -> list[dict]
     # mutates state: phases from rules["phases"], then start of next turn. Returns events (section 5).
     # Invalid orders at resolution time are skipped with a "skipped" event, never raise.
-preview_move(state, player_id, army_id, count, path) -> dict    # section 6
+preview_move(state, player_id, army_id, count, path, forced_march=None, orders=()) -> dict    # section 6
+    # orders: the player's list; its valid recruit / build_ship orders count (army_id may be "@c,r", section 4)
+gold_breakdown(state, player_id, orders: list[dict]) -> dict    # section 9 (tooltip of the gold value)
 board(state) -> list[dict]                                      # section 7
 compute_stats(map_data, rules, history, chat=None, meta=None) -> dict      # section 9
     # pure statistics from the game archive (server/ stores it, section 8); STATS_VERSION = int, bumped when the output changes
@@ -44,7 +46,7 @@ GameState.to_dict() / GameState.from_dict(d)                    # JSON-safe, rou
   "turn": 1, "seed": 123,
   "rules": {"...merged rules config..."},
   "map": {"...the loaded map dict (name, grid, nations, provinces)..."},
-  "players": {"GB": {"name": "Felix", "gold": 20, "provinces_at_turn_start": 9}},
+  "players": {"GB": {"name": "Felix", "gold": 20}},
   "owners": {"GB1": "GB", "GB2": "GB", "XX3": null},
   "armies": {"a1": {"id": "a1", "owner": "GB", "field": [16, 3], "divisions": 5, "fresh": 0, "forced_march": false, "unit": "division"},
              "a2": {"id": "a2", "owner": "GB", "field": [15, 5], "divisions": 2, "fresh": 0, "forced_march": false, "unit": "ship", "linked": "a3"}},
@@ -72,7 +74,7 @@ move; each recruitment phase (after the players' orders) they recruit `ai_recrui
 (`recruit` events with `"ai": true`). `state.hostile` is true between an AI nation and every other nation. AI nations hold
 land fields but are never victory candidates. Old saves lack `ai` and load with `{}`.
 `state.hostile(a, b)`: false for the same player, allies and mutual `no_attack`; true for `None` (neutral).
-`fresh` = divisions recruited this turn (cannot move unless `recruits_can_move_same_turn`); reset to 0 at turn start.
+`fresh` = divisions recruited in this resolution (cannot move unless `recruits_can_move_same_turn`, which is on by default); reset to 0 at turn start. There is no recruit limit and `players[..]` has no `provinces_at_turn_start` any more (old saves may still carry it).
 `unit` = key of `rules.unit_types` (`division`, `ship`); a unit of ships is a fleet and `divisions` counts its ships.
 `linked` = id of the linked fleet / army (both carry it). `route` = standing march (owner only).
 
@@ -85,7 +87,7 @@ land fields but are never victory candidates. Old saves lack `ai` and load with 
 | `disband` | `army`, `count` | recruitment |
 | `forced_march` | `army`, `on` (bool) | movement (all toggles first, then moves) |
 | `halt` | `army` | movement (with the toggles, before moves): deletes the army's standing route |
-| `move` | `army`, `count`, `path` (list of fields, start field excluded) | movement |
+| `move` | `army`, `count`, `path` (list of fields, start field excluded) | movement. `army` is a unit id or, with `recruits_can_move_same_turn`, `"@c,r"` = the units that `recruit` / `build_ship` orders **earlier in the same list** put on that field (an own unit of that type already standing there is meant just the same). With a real id the count may also include such new units (divisions standing + ordered). |
 | `build_ship` | `field` (sea field next to an own port), `count` | recruitment |
 | `link` | `fleet`, `army` (same sea field) | movement (with the toggles, before moves) |
 | `unlink` | `army` (either unit of the pair) | movement (with the toggles, before moves) |
@@ -102,6 +104,9 @@ Rule details beyond RULES.md (*[default]*):
   part, or does nothing (event `move_blocked`). The unwalked fields stay in the route (`standing_marches`).
   `recruit` / `build_ship` there: "Feld ist von fremden Truppen besetzt.".
 - `recruit` on an own capital joins the own army there or creates a new army. `build_ship` likewise joins the own fleet.
+  There is no recruitment limit (only gold, `allow_spending_into_debt`). With `recruits_can_move_same_turn` (default true) the new
+  units may move in the same resolution (the recruitment phase runs before movement); errors for such a move: "Dort steht keine
+  eigene Einheit." (`"@c,r"` without a matching recruit order before it or with the setting off).
 - A `move` of a linked unit moves both whole units (`count` must be all), unless an army lands: then it moves alone and
   the link ends. Events: `move` gets `with` (partner id); `fight` gets `losses` = {unit id: lost divisions/ships}.
 - `move` with `count` < movable divisions splits; the moving part is a new army that inherits forced march.
@@ -184,15 +189,16 @@ AI nations get a row too, with `"ai": true` and `name` = `"KI"` or `"KI (former 
 | `POST /api/games/{gid}/assign_random?token=` | lobby, host only: hands out all nations at random to all players and stores the reveal `{started, pause = nation_reveal_pause_seconds, order}`; clients show entry i after (i+1) × pause seconds. 400 if more players than nations. Any join / nation change / kick clears the reveal. |
 | `POST /api/games/{gid}/start?token=` | host only, ≥1 player, every player has a nation, reveal over → `{ok: true}`. Nations nobody picked become AI nations. Creates each player's rejoin code. |
 | `POST /api/games/{gid}/pause?token=` | running: `{paused: bool}`. Pause: needs a running timer; the host any time (unlimited), a player once per game (`pause_used`); 400 "Es ist schon pausiert." / "Du hast deine Pause schon benutzt." / "Es läuft kein Zugtimer.". Resume: host only (403 otherwise). While paused the timer is frozen and does not expire; resuming moves the deadline by the paused time; the pause carries over into the next turn. Public notice for both. |
+| `POST /api/games/{gid}/replay?token=` | host only (403 otherwise), running or finished: `{speed?: 1\|2\|4, skip?: true}` → `{ok}`. Steers the turn summary for everybody: stored in the game as `replay = {turn, speed, skip}` (saved, bumps `version`); a resolution sets `turn` and clears `skip` but keeps `speed`. 400 "Ungültiges Tempo." for other speeds. |
 | `POST /api/games/{gid}/surrender?token=` | running, active players: the nation becomes AI (`make_ai`), the token stays valid as a spectator; orders / ready of the nation are dropped; resolves the turn if all remaining players are ready; the last player leaving finishes the game (no winner). Public notice. |
 | `POST /api/games/{gid}/kick?token=` | host only: `{nation}` (or `{member}` = lobby player id): lobby: the player is removed; running: the token becomes invalid, the nation becomes AI (`reason: "kick"`), requests of that nation are dropped. 400 for the host himself. Public notice. |
 | `POST /api/games/{gid}/rejoin` | no token. `{nation}` → `{request_id}` (a rejoin request for the host; one per nation) or `{nation, code}` → `{token}` (the personal rejoin code gives a new token at once, the old one dies, the code is replaced; 403 "Falscher Code."; after 8 wrong codes per 60 s: 400). 400 if the game is not running or the nation is surrendered / kicked / AI. |
 | `GET /api/games/{gid}/rejoin/{rid}` | the requester polls: `{status: "pending"}`, `{status: "declined"}` or `{status: "approved", token}` (delivered once, then the request is gone / 404). Requests older than 10 minutes are dropped when a new one is made. |
 | `POST /api/games/{gid}/rejoin/{rid}/answer?token=` | host only: `{accept: bool}`. Accept: the nation's token is replaced by a new one (the old one is invalid at once; orders and ready state stay), public notice. |
 | `GET /api/games/{gid}/state?token=&since=N` | → `{changed: false}` if `version == N`, else the view below |
-| `PUT /api/games/{gid}/orders?token=` | `{orders: [...]}` replaces own list → `{errors: [[...], ...]}` |
+| `PUT /api/games/{gid}/orders?token=` | `{orders: [...]}` replaces own list → `{errors: [[...], ...], gold_breakdown}` (section 9) |
 | `POST /api/games/{gid}/ready?token=` | `{ready: bool}` → `{ok: true}` |
-| `POST /api/games/{gid}/preview?token=` | `{army, count, path, forced_march?}` (setting after pending toggle) → preview_move result |
+| `POST /api/games/{gid}/preview?token=` | `{army, count, path, forced_march?}` (setting after pending toggle; `army` may be `"@c,r"`, the caller's saved recruit / build orders count) → preview_move result |
 | `POST /api/games/{gid}/chat?token=` | `{to: nation\|null, text, marks?: [{kind:"field", f:[c,r]} \| {kind:"arrow", path:[[c,r],...]}]}` → `{ok, message}`. `to: null` = public channel. Running game only. |
 | `GET /api/games/{gid}/stats?token=` | **finished games only** (else 400 "Die Statistik gibt es erst am Spielende."): `compute_stats` of the archive and the game's chat, plus `nations` = {code: {name, player}}, `map` (name) and `video_seconds_per_turn`. The token is optional; a given token must belong to a member or spectator (403 otherwise). Cached in `saves/{gid}.stats.json` as `{key: {version, rows, chat}, result}`; a different `STATS_VERSION`, archive length or chat length recomputes it. |
 | `GET /api/tunnel` | → `{local: bool, available?, running?, url}`. Optional Cloudflare Quick Tunnel (`server/tunnel.py`, child process `cloudflared tunnel --url http://localhost:{port}`). `local` = the request comes from a browser on the host PC itself: Host header `localhost` / `127.0.0.1` / `[::1]`, loopback client IP, no `cf-connecting-ip` / `cf-ray` / `x-forwarded-for` header, no foreign `Origin` (a loopback IP alone is not enough: cloudflared connects from 127.0.0.1 too). Non-local callers get only `{local: false, url}`. `available` = cloudflared found (PATH, winget / Program Files folders; looked up on every call). |
@@ -236,7 +242,9 @@ and bumps `version`.
 `last_turn.before` is the board (armies, owners) at the start of that resolved turn and `last_turn.player_order` the order
 in which it was resolved; the client replay starts there
 and applies each group's `snap`. (Saves from before this feature have no `before`; the client then skips the auto-replay.)
-`my_recruit_limit` (= `recruit_limit_per_province` × own provinces at turn start) is also in the view.
+`gold_breakdown` (own gold effects, section 9; `null` for spectators) and `replay` = `{turn, speed, skip, speeds: [1, 2, 4]}` are in the view:
+the host steers the turn summary with `POST replay`, every client follows `speed` and `skip` of the summary whose `turn` it is playing
+(`skip` ends it for everybody). The view no longer has `my_recruit_limit`. While a summary plays the client polls every 0.5 s instead of 2 s.
 Milestone 4 view fields: `me` is `null` for a **spectator** (surrendered player; `spectator: true`, `my_nation` = the nation he had,
 `my_gold` null, `my_orders` / `order_errors` empty; `PUT orders`, `ready`, `preview`, `surrender` and `chat` answer 400 "Du schaust nur noch zu.").
 `ai` = {nation: {reason, name}}; `members` = {nation: player name} of everybody who joined (also surrendered); `host` flag `is_host`;
@@ -296,3 +304,20 @@ Result (JSON-safe; nation codes are keys; `order` lists all map nations):
 - `heat[metric]["c,r"]`: `divisions_died` (fights and conquest costs), `ships_died`, `fights`, `conquests`, `recruits` (divisions and ships), `traffic` (divisions walking over a field).
 - `titles`: best nation per category (`TITLES`), skipped when nobody has a value > 0 (`Blitzmerker` = lowest `avg_ready_seconds`); `tied` lists equal nations.
 - How to add a statistic: see the module docstring (`@on(kind)` handlers, `@series(name)`, `@derived`, `TITLES`).
+
+## 9. Gold breakdown (`engine.gold_breakdown`, view `gold_breakdown`, `PUT orders` answer)
+A projection for the coming resolution, from the engine's own numbers (rules, map incomes, the player's valid orders):
+```json
+{"gold": 60, "income": {"total": 4, "items": [{"province": "A1", "name": "Nordaland", "amount": 2}]},
+ "upkeep": {"total": 1.75, "items": [{"kind": "division", "count": 7, "each": 0.25, "amount": 1.75},
+                                      {"kind": "army", "count": 1, "each": 0, "amount": 0}, {"kind": "ship", "count": 0, "each": 0.25, "amount": 0}]},
+ "orders": [{"kind": "recruit", "count": 2, "amount": -10, "divisions": 2}, {"kind": "disband", "count": 1, "amount": 2, "divisions": -1},
+            {"kind": "send_gold", "to": "BB", "amount": -7}, {"kind": "buy", "province": "A2", "from": "BB", "amount": -5},
+            {"kind": "build_ship", "count": 2, "amount": -10, "ships": 2}],
+ "net": -13.75, "after": 46.25}
+```
+Only valid orders count. `upkeep` is the one of the units standing after recruiting and disbanding (the gold phase runs after
+the recruitment phase); per-army upkeep counts the armies standing now; `net` = income - upkeep + the order amounts; combat
+losses are not foreseen. Each order class gives its entries through `Order.gold_items(state, player)` (so a new order type
+with a gold effect only needs that method). Gold received from others is not part of it (secret until the resolution);
+the client adds last turn's numbers from the public events of `last_turn`.

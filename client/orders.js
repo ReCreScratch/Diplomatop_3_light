@@ -1,17 +1,18 @@
 // Own order list: budget, validation helpers, undo stack and saving. The server stays the judge:
 // after every PUT an order that just got an error is taken out again and the German text is shown.
 import { api } from './api.js';
-import { ctx, rules, P, tokenAt, movable, pName, isFleet, isSea } from './ctx.js';
+import { ctx, rules, P, tokenAt, movable, pName, isFleet, isSea, unitsAt } from './ctx.js';
+import { key } from './hex.js';
 
-export const book = { list: [], errors: [] };
+export const book = { list: [], errors: [], breakdown: null };   // breakdown: gold ledger of the list (server: engine.gold_breakdown)
 let undo = [], inflight = 0, seq = 0, check = null;
 let hooks = { onChange() {}, toast() {} };
 
 export const init = h => { hooks = h; };
-export function fromServer(list, errors) { if (!inflight) { book.list = list; book.errors = errors; } }
+export function fromServer(list, errors, breakdown) { if (!inflight) { book.list = list; book.errors = errors; book.breakdown = breakdown || null; } }
 export function newTurn() { undo = []; check = null; }
 
-// ---------- derived numbers (everything from state.rules / my_gold / my_recruit_limit) ----------
+// ---------- derived numbers (everything from state.rules / my_gold; there is no recruitment limit) ----------
 export function budget() {
   const r = rules(), G = ctx.G, debt = r.allow_spending_into_debt;
   let recruits = 0, ships = 0, sent = 0;
@@ -19,12 +20,11 @@ export function budget() {
     if (o.type === 'recruit') recruits += o.count; else if (o.type === 'build_ship') ships += o.count; else if (o.type === 'send_gold') sent += o.amount;
     else if (o.type === 'buy') sent += (offerFor(o.province) || { price: 0 }).price;   // bought provinces are paid like sent gold
   }
-  const gold = G.my_gold - recruits * r.division_cost - ships * r.ship_cost - sent, limit = G.my_recruit_limit ?? 0;
-  const recLeft = Math.max(0, limit - recruits - ships);   // divisions and ships share the limit
+  const gold = G.my_gold - recruits * r.division_cost - ships * r.ship_cost - sent;
   return {
-    gold, recruits: recruits + ships, limit, recLeft,
-    canRecruit: Math.min(recLeft, debt ? Infinity : Math.floor(Math.max(0, gold) / r.division_cost)),
-    canBuild: Math.min(recLeft, debt ? Infinity : Math.floor(Math.max(0, gold) / r.ship_cost)),
+    gold, recruits: recruits + ships,
+    canRecruit: debt ? Infinity : Math.floor(Math.max(0, gold) / r.division_cost),
+    canBuild: debt ? Infinity : Math.floor(Math.max(0, gold) / r.ship_cost),
     canSend: debt ? Infinity : Math.floor(Math.max(0, gold)),
   };
 }
@@ -57,8 +57,33 @@ export function thisTurn(a, path) {
   return n;
 }
 // several moves may split one army (G56); together they use at most its movable divisions
-export const movableLeft = a => Math.max(0, movable(a) - sum('disband', a.id) - sum('move', a.id));
-export const disbandMax = a => Math.max(0, a.divisions - sum('disband', a.id) - sum('move', a.id));
+export const movableLeft = a => Math.max(0, movable(a) + incoming(a) - sum('disband', a.id) - sum('move', a.id));
+export const disbandMax = a => a.virtual ? 0 : Math.max(0, a.divisions - sum('disband', a.id) - sum('move', a.id));
+// units of this unit on the field that this turn's valid recruit / build orders add (they may move at once: recruits_can_move_same_turn)
+export function incoming(a) {
+  if (!rules().recruits_can_move_same_turn || a.virtual) return 0;
+  return pendingNew(a.field, isFleet(a) ? 'build_ship' : 'recruit');
+}
+const pendingNew = (f, type) => book.list.reduce((n, o, i) => n + (o.type === type && o.field[0] === f[0] && o.field[1] === f[1] && !(book.errors[i] || []).length ? o.count : 0), 0);
+export const totalOf = a => a.divisions + incoming(a);
+// Units that will exist after the recruit / build orders and have no unit of their type on the field yet: stand-ins in the
+// field index so they can be selected and ordered to move (their id is '@c,r', which the server accepts in move orders).
+export function syncVirtual() {
+  for (const list of ctx.armyIdx.values()) for (let i = list.length - 1; i >= 0; i--) if (list[i].virtual) list.splice(i, 1);
+  if (!ctx.G || !ctx.G.me || !rules().recruits_can_move_same_turn) return;
+  const fields = new Map();
+  book.list.forEach((o, i) => {
+    if ((o.type === 'recruit' || o.type === 'build_ship') && !(book.errors[i] || []).length) fields.set(`${o.type}|${key(o.field)}`, [o.type, o.field]);
+  });
+  for (const [type, f] of fields.values()) {
+    const fleet = type === 'build_ship', unit = rules()[fleet ? 'sea_unit' : 'land_unit'];
+    if (unitsAt(f).some(u => u.owner === ctx.G.me && (u.unit || rules().land_unit) === unit)) continue;   // a real unit takes them (incoming)
+    const n = pendingNew(f, type), k = key(f);
+    if (!ctx.armyIdx.has(k)) ctx.armyIdx.set(k, []);
+    ctx.armyIdx.get(k).push({ id: `@${f[0]},${f[1]}`, owner: ctx.G.me, field: [f[0], f[1]], divisions: n, fresh: n, forced_march: false, unit, virtual: true });
+    ctx.armyIdx.get(k).sort((x, y) => isFleet(y) - isFleet(x));
+  }
+}
 export const halted = a => book.list.some(o => o.type === 'halt' && o.army === a.id);
 // standing march (army.route from the server) still in force next turn: not replaced by a new move, not halted
 export const marching = a => !!(a.route && a.route.length) && !moveOf(a.id) && !halted(a);
@@ -115,6 +140,7 @@ async function save() {
     const r = await api.putOrders(ctx.gid, ctx.token, book.list);
     if (n !== seq) return;
     book.errors = r.errors || [];
+    if (r.gold_breakdown) book.breakdown = r.gold_breakdown;
     const chk = check; check = null;
     const i = chk ? book.list.indexOf(chk) : -1;
     if (i >= 0 && (book.errors[i] || []).length) {
@@ -134,6 +160,11 @@ export function describe(o) {
   const pn = f => { const p = P()[tokenAt(f)]; return p ? p.name : isSea(f) ? 'Meer' : 'Feld'; };
   switch (o.type) {
     case 'move': {
+      const ref = /^@(\d+),(\d+)$/.exec(o.army || '');
+      if (ref && !army) {   // units that are recruited / built this turn
+        const f = [+ref[1], +ref[2]];
+        return `Zug: ${o.count} ${isSea(f) ? 'Schiffe' : 'Div.'} von ${pn(f)} nach ${pn(o.path[o.path.length - 1] || f)} (neu)`;
+      }
       if (!army) return 'Zug';
       const r = rangeOf(army, groupMove(army, o.path)), what = isFleet(army) ? 'Schiffe' : 'Div.';
       return `Zug: ${o.count} ${what} von ${pn(army.field)} nach ${pn(o.path[o.path.length - 1] || army.field)}${o.path.length > r ? ` (ca. ${Math.ceil(o.path.length / r)} Runden)` : ''}`;

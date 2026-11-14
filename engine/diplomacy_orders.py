@@ -181,6 +181,10 @@ class Buy(Order):
         pending.spent += sale["price"]
         pending.bought.add(self.data["province"])
 
+    def gold_items(self, state, player):
+        sale = offer(state, self.data["province"])
+        return [{"kind": "buy", "province": self.data["province"], "from": sale["from"], "amount": -sale["price"]}]
+
     def apply(self, state, player, events):
         code = self.data["province"]
         sale = offer(state, code)

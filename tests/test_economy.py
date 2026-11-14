@@ -7,7 +7,6 @@ def test_no_income_before_first_resolution():
     state = make_game()
     assert state.players["AA"]["gold"] == 10
     assert state.players["BB"]["gold"] == 10
-    assert state.players["AA"]["provinces_at_turn_start"] == 2
 
 
 def test_income_and_upkeep_at_turn_end():
@@ -133,7 +132,6 @@ def test_give_province_and_gift_record():
     events = engine.resolve_turn(state, {"AA": [{"type": "give_province", "province": "A2", "to": "BB"}]})
     assert state.owners["A2"] == "BB"
     assert state.gifts == [{"province": "A2", "from": "AA", "to": "BB", "turn": 1}]
-    assert state.players["BB"]["provinces_at_turn_start"] == 3
     assert of_kind(events, "give_province")[0]["to"] == "BB"
     assert state.players["BB"]["gold"] == 10 + 3  # income was paid before the gift
 
@@ -159,3 +157,26 @@ def test_recruitment_runs_before_transfers():
     army = state.army_at(A2_CAP)
     assert army["owner"] == "AA"  # recruited before the gift was carried out (4.0 phase order)
     assert state.owners["A2"] == "BB"
+
+
+# --- gold breakdown (tooltip of the gold value) ---------------------------------------------------------------
+def test_gold_breakdown_lists_income_upkeep_and_the_orders():
+    state = make_game(start_gold=100)
+    put(state, "AA", A1_CAP, 6)
+    orders = [{"type": "recruit", "field": A1_CAP, "count": 2},                         # -10, +2 divisions upkeep
+              {"type": "disband", "army": "a1", "count": 1},                            # +2 refund, -1 division
+              {"type": "send_gold", "to": "BB", "amount": 7},
+              {"type": "recruit", "field": [0, 0], "count": 1}]                         # invalid: left out
+    b = engine.gold_breakdown(state, "AA", orders)
+    assert b["gold"] == 100 and b["income"]["total"] == 4 and [i["province"] for i in b["income"]["items"]] == ["A1", "A2"]
+    divisions = next(i for i in b["upkeep"]["items"] if i["kind"] == "division")
+    assert divisions["count"] == 7 and divisions["each"] == 0.25 and b["upkeep"]["total"] == 1.75   # 6 + 2 - 1
+    assert [(o["kind"], o["amount"]) for o in b["orders"]] == [("recruit", -10), ("disband", 2), ("send_gold", -7)]
+    assert b["net"] == 4 - 1.75 - 10 + 2 - 7 and b["after"] == 100 + b["net"]
+
+
+def test_gold_breakdown_of_ships_and_purchases():
+    state = make_game(start_gold=100)
+    b = engine.gold_breakdown(state, "AA", [{"type": "build_ship", "field": [0, 4], "count": 2}])
+    ships = next(i for i in b["upkeep"]["items"] if i["kind"] == "ship")
+    assert b["orders"][0]["amount"] == -10 and ships["count"] == 2 and ships["amount"] == 0.5

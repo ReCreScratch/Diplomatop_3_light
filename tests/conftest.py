@@ -22,7 +22,9 @@ def map_data():
 
 
 def make_game(players=("AA", "BB"), seed=1, **rule_overrides):
-    """New game on the test map; players get the names 'p_<nation>'."""
+    """New game on the test map; players get the names 'p_<nation>'. The tests pin start_gold to 10 (the default of
+    rules/default.json is higher) unless they pass their own."""
+    rule_overrides.setdefault("start_gold", 10)
     map_data = engine.load_map(TEST_MAP)
     rules = engine.load_rules(map_data.get("rules", {}), rule_overrides)
     state = engine.new_game(map_data, {n: "p_" + n for n in players}, rules, seed)

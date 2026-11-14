@@ -59,14 +59,34 @@ def test_build_ship_invalid_places_and_limits():
     assert all(e for e in errors(state, "AA", ship(S2, 1), ship(PORT_A, 1), ship([4, 4], 1), ship(S1, 1),
                                  ship(S0, 0)))
     both = errors(state, "AA", {"type": "recruit", "field": A1_CAP, "count": 4}, ship(S0, 2), ship(S0, 1))
-    assert both[0] == [] and both[1] == [] and both[2] == ["Rekrutierungslimit überschritten."]
+    assert both == [[], [], []]   # no recruitment limit: only gold counts
 
 
-def test_new_ships_join_fleet_and_cannot_move():
-    state = make_game(start_gold=100)
+def test_new_ships_join_fleet_and_cannot_move_when_the_setting_is_off():
+    state = make_game(start_gold=100, recruits_can_move_same_turn=False)
     put(state, "AA", S0, 2, unit="ship")
     engine.resolve_turn(state, {"AA": [ship(S0, 1), move("a1", 3, S1)]})
     assert state.army_at(S0)["divisions"] == 1 and state.army_at(S1)["divisions"] == 2
+
+
+def test_new_ships_can_move_in_the_turn_they_are_built():
+    state = make_game(start_gold=100)
+    put(state, "AA", S0, 2, unit="ship")
+    both = errors(state, "AA", ship(S0, 1), move("a1", 3, S1))
+    assert both == [[], []]                                   # 2 ships standing + 1 ordered
+    assert errors(state, "AA", ship(S0, 1), move("a1", 4, S1))[1]   # more than there will be
+    engine.resolve_turn(state, {"AA": [ship(S0, 1), move("a1", 3, S1)]})
+    assert state.army_at(S1)["divisions"] == 3 and state.army_at(S0) is None
+
+
+def test_ships_built_at_an_empty_sea_field_move_at_once_by_field_reference():
+    state = make_game(start_gold=100)
+    orders = [ship(S0, 2), move("@0,4", 2, S1, S2)]
+    assert errors(state, "AA", *orders) == [[], []]
+    assert errors(state, "AA", move("@0,4", 1, S1))[0]        # nothing is built there
+    engine.resolve_turn(state, {"AA": orders})
+    fleet = state.army_at(S2)
+    assert fleet["unit"] == "ship" and fleet["divisions"] == 2 and state.army_at(S0) is None
 
 
 def test_disband_ships_only_next_to_own_port():

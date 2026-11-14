@@ -109,8 +109,8 @@ def test_split_carries_route_and_rest_stays():
     assert state.armies["a2"]["field"] == A2_CAP and state.armies["a1"]["field"] == A1_CAP
 
 
-def test_fresh_divisions_stay_behind():
-    state = make_game()
+def test_fresh_divisions_stay_behind_when_recruits_cannot_move():
+    state = make_game(recruits_can_move_same_turn=False)
     put(state, "AA", A1_CAP, 4)
     turn(state, AA=[move("a1", 4, A1_MID, A2_CAP)])
     state.armies["a1"]["divisions"] += 1

@@ -22,7 +22,7 @@ def test_flow(tmp_path):
     gid, t1, t2 = setup_game(c)
     lob = c.get(f"/api/games/{gid}/lobby", params={"token": t1}).json()
     assert lob["status"] == "lobby" and lob["me"] == "GB" and lob["is_host"]
-    assert lob["rules"]["start_gold"] == 10 and "division_cost" in lob["rules"]
+    assert lob["rules"]["start_gold"] == 60 and "division_cost" in lob["rules"]
     assert lob["joined"] == {"GB": "Felix", "FR": "Anna"}
     assert not c.get(f"/api/games/{gid}/lobby", params={"token": t2}).json()["is_host"]
     assert c.get(f"/api/games/{gid}/state", params={"token": t1}).json()["status"] == "lobby"
@@ -30,7 +30,7 @@ def test_flow(tmp_path):
     assert c.post(f"/api/games/{gid}/start", params={"token": t1}).json() == {"ok": True}
 
     v = c.get(f"/api/games/{gid}/state", params={"token": t1}).json()
-    for key in ("version", "me", "turn", "ready", "players", "my_gold", "my_recruit_limit", "rules", "map",
+    for key in ("version", "me", "turn", "ready", "players", "my_gold", "gold_breakdown", "replay", "rules", "map",
                 "theme", "owners", "armies", "board", "my_orders", "order_errors", "incoming", "last_turn",
                 "player_order", "timer_remaining", "is_host"):
         assert key in v

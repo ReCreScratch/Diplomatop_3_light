@@ -1,7 +1,7 @@
 """Read-only views: preview_move and the public board."""
 from .combat import preview_fight
 from .conquest import can_pay, conquest_cost, conquest_target
-from .orders import Move, Pending, moves_as_group, plural, this_turn
+from .orders import Move, Pending, check_list, move_source, moves_as_group, plural, this_turn
 from .phases.gold import income_of, upkeep_of
 from .victory import fields_of
 
@@ -21,17 +21,21 @@ def first_enemy(state, player, path):
     return None, []
 
 
-def preview_move(state, player, army_id, count, path, forced_march=None):
-    """What a move would do on the current board (other orders ignored).
+def preview_move(state, player, army_id, count, path, forced_march=None, orders=()):
+    """What a move would do on the current board (other orders ignored, except the player's recruit and build orders
+    in `orders`: with recruits_can_move_same_turn the new units may move at once; army_id may be '@c,r' for them).
     forced_march: the army's setting after this turn's pending toggle (None = current setting)."""
     order = Move({"type": "move", "army": army_id, "count": count, "path": path})
     pending = Pending()
+    for new, errors in check_list(state, player, [o for o in orders if isinstance(o, dict) and o.get("type") in ("recruit", "build_ship")]):
+        if new and not errors:
+            new.reserve(state, pending)
     if forced_march is not None:
         pending.toggles[army_id] = bool(forced_march)
     errors = order.validate(state, player, pending)
     if errors:
         return empty_preview(errors)
-    army = state.armies[army_id]
+    army = move_source(state, player, army_id, pending)   # a copy with the units about to be recruited added
     if forced_march is not None:
         army = {**army, "forced_march": bool(forced_march)}
     partner = state.partner(army)

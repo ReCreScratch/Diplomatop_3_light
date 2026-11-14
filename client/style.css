@@ -8,7 +8,7 @@
 --wood-grad:linear-gradient(#4a3020,#2c1a0e);--head-grad:linear-gradient(#d9c38a,#c7ac6c);
 --font-head:"Cinzel","Palatino Linotype","Book Antiqua",Georgia,serif;--font-body:"EB Garamond","Palatino Linotype","Book Antiqua",Georgia,serif;
 /* type scale */
---fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:19px;--fs-xl:26px;--fs-2xl:32px;
+--fs-xs:13.5px;--fs-sm:15.5px;--fs-md:18px;--fs-lg:21px;--fs-xl:29px;--fs-2xl:36px;
 /* spacing scale */
 --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
 /* radii, control heights */
@@ -16,7 +16,7 @@
 --h-sm:28px;--h-md:34px;--h-lg:44px;
 /* panel look and fixed game-screen dimensions */
 --panel-border:1px solid var(--edge);--shadow-panel:0 2px 8px #0008;--shadow-pop:0 0 0 1px var(--edge-dark),0 6px 20px #000c;
---topbar-h:56px;--actionbar-h:96px;--side-w:clamp(320px,24vw,420px);
+--topbar-h:60px;--actionbar-h:76px;--side-w:clamp(340px,25vw,450px);
 --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .24 0 0 0 0 .1 0 0 0 .7 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
 body{margin:0;display:flow-root;color:var(--fg);font:var(--fs-md)/1.35 var(--font-body);min-height:100vh;
@@ -90,9 +90,9 @@ border-bottom:3px solid var(--gold);box-shadow:0 3px 0 #1a0f09,0 6px 14px #000a}
 #tb-timer{display:inline-flex;align-items:center;min-height:var(--h-md);padding:0 var(--sp-3);border-radius:var(--r-pill);background:#0000003d;border:1px solid #d9b25a55;
 font:700 var(--fs-md) var(--font-head);font-variant-numeric:tabular-nums;white-space:nowrap}
 #tb-order{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-2);align-items:center;min-width:0}
-#topbar :is(#tb-gold,#tb-rec,#tb-sum,#tb-victory){display:inline-flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;min-height:40px;
+#topbar :is(#tb-gold,#tb-sum,#tb-victory){display:inline-flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;min-height:40px;
 padding:2px var(--sp-3);border-radius:var(--r-md);background:#0000003d;border:1px solid #d9b25a55;white-space:nowrap}
-#topbar :is(#tb-gold,#tb-rec,#tb-sum,#tb-victory):empty{display:none}
+#topbar :is(#tb-gold,#tb-sum,#tb-victory):empty{display:none}
 #tb-sum{max-width:260px}#tb-victory{max-width:300px}
 #topbar #tb-victory.lead{border-color:var(--gold);box-shadow:inset 0 0 0 1px #d9b25a55}
 .lbl{font:600 var(--fs-xs)/1.1 var(--font-head);letter-spacing:.1em;text-transform:uppercase;color:#cdb98f}
@@ -113,7 +113,7 @@ padding:2px var(--sp-3);border-radius:var(--r-md);background:#0000003d;border:1p
 #mapbox::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:multiply;
 background:radial-gradient(ellipse at center,#0000 50%,#3a200a55 80%,#1c0e0299 100%),var(--grain)}
 /* the svg always fills the box; its viewBox (render.js) is fitted with preserveAspectRatio "meet", so any box size works without JS */
-#map{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;cursor:grab;touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;cursor:default;touch-action:none}
 #map.picking{cursor:crosshair}
 #tip{position:absolute;z-index:6;pointer-events:none;max-width:320px;background:#2b1a10ee;color:#f6ead0;border:1px solid var(--gold);border-radius:var(--r-sm);padding:var(--sp-1) var(--sp-3);font-size:var(--fs-sm);box-shadow:0 3px 10px #000a}
 #tip.bad{border-color:#ff7a68;color:#ffd6cc}
@@ -129,7 +129,8 @@ font:var(--fs-lg)/1.3 var(--font-head);text-align:center}
 /* bottom action bar: fixed height, holds #toolbar (shown while a unit is selected) and #infobar, so nothing below the map ever changes size */
 #actionbar{flex:none;height:var(--actionbar-h);display:grid;grid-template-rows:minmax(0,1fr) auto}
 #toolbar,#tb-empty{grid-row:1;min-height:0}
-#toolbar{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:var(--sp-2) var(--sp-4);padding:var(--sp-2) var(--sp-3);overflow:auto}
+#toolbar{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:var(--sp-1) var(--sp-3);padding:var(--sp-1) var(--sp-3);overflow:auto}
+#toolbar button{min-height:var(--h-sm);padding:0 var(--sp-3);font-size:var(--fs-xs)}
 #tb-empty{display:flex;align-items:center;padding:0 var(--sp-3);color:var(--dim);font-style:italic;font-size:var(--fs-sm)}
 #toolbar:not([hidden])+#tb-empty{display:none}
 #toolbar button:disabled{opacity:.4}
@@ -137,23 +138,20 @@ font:var(--fs-lg)/1.3 var(--font-head);text-align:center}
 .tb-info,.tb-von,.tb-rest{font-size:var(--fs-sm);color:var(--dim)}
 .tb-step{display:inline-flex;align-items:center;gap:var(--sp-1)}.tb-step b{min-width:2em;text-align:center;font-size:var(--fs-md)}
 .tb-rest b{color:var(--seal)}.tb-rest.done b{color:var(--dim)}
-.tb-help{max-width:340px;font-size:var(--fs-xs);font-style:italic;color:var(--dim);line-height:1.25}
-#infobar{grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:var(--sp-4);padding:var(--sp-2) var(--sp-3);
+#infobar{grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:var(--sp-4);padding:var(--sp-1) var(--sp-3);
 font-size:var(--fs-sm);line-height:1.3;color:var(--dim);border-top:1px solid var(--soft);background:#8a6a2e14;border-radius:0 0 var(--r-md) var(--r-md)}
-#ib-hover,#ib-hint{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;align-content:center}
+#ib-hover,#ib-hint{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:1.3em}
 #ib-hint{color:var(--fg);opacity:.8;font-style:italic}
 #replay:empty{display:none}
 
-/* sidebar: its own scroll; chat takes the free height, orders and players shrink (and scroll inside) before the sidebar does */
+/* sidebar: its own scroll; players take the free height, orders shrink (and scroll inside) before the sidebar does */
 #side{min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--sp-3);overflow-y:auto;overflow-x:hidden;padding:0 2px 2px 0;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
 #olist-panel{flex:none;max-height:160px}
 #board-panel{flex:1 1 0;min-height:150px}
-#chat{flex:1.3 1 0;min-height:250px}
-#chat:has(#chat-body[hidden]){flex:none;min-height:0}
 #olist ul{margin:0;padding:0;list-style:none}
 #olist li{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-1) var(--sp-1);font-size:var(--fs-md);line-height:1.25;border-bottom:1px solid var(--soft)}
 #olist li:last-child{border-bottom:0}#olist li:hover{background:#b8893b33}
-#olist a,.pend a,#chat-marks a{flex:none;display:inline-block;min-width:22px;text-align:center;cursor:pointer;color:var(--bad);border-radius:var(--r-sm)}
+#olist a,.pend a{flex:none;display:inline-block;min-width:22px;text-align:center;cursor:pointer;color:var(--bad);border-radius:var(--r-sm)}
 #olist a:hover,.pend a:hover{background:#a3261c22}
 
 /* player board: header row + one <tbody> per player (name row, figures row, optional diplomacy row) */
@@ -246,7 +244,19 @@ svg text{pointer-events:none;font-family:var(--font-body);fill:var(--badge-fg);p
   #actionbar{height:auto;min-height:var(--actionbar-h)}
   #infobar{grid-template-columns:minmax(0,1fr)}
   #side{overflow:visible}
-  #olist-panel,#board-panel,#chat{flex:none;max-height:none}
-  #chat #chat-msgs{flex:none;height:240px}
+  #olist-panel,#board-panel{flex:none;max-height:none}
   .tb-menuwrap #gamemenu{right:auto;left:0}
 }
+
+/* gold tooltip (game.js renderGoldTip): income, upkeep and the gold effect of the entered orders */
+#goldtip{position:fixed;z-index:70;min-width:280px;max-width:min(380px,calc(100vw - 16px));max-height:calc(100vh - 80px);overflow:auto;padding:var(--sp-3);
+color:var(--ink);font-size:var(--fs-sm);line-height:1.35;background-color:var(--panel);background-image:var(--grain);border:2px solid var(--accent);border-radius:var(--r-md);box-shadow:var(--shadow-pop)}
+#goldtip table{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums}
+#goldtip td{padding:1px 0;vertical-align:top}
+#goldtip td:last-child{text-align:right;white-space:nowrap;padding-left:var(--sp-3)}
+#goldtip .gh td{padding-top:var(--sp-2);font:700 var(--fs-xs)/1.2 var(--font-head);letter-spacing:.1em;text-transform:uppercase;color:var(--seal);border-bottom:1px solid var(--soft)}
+#goldtip .gs td{padding-left:var(--sp-3);color:var(--dim)}
+#goldtip .gt td{padding-top:var(--sp-1);font-weight:700;border-top:1px solid var(--soft)}
+#goldtip .pos{color:#2d6a1f}#goldtip .neg{color:var(--bad)}
+#goldtip small{display:block;margin-top:var(--sp-2);font-style:italic}
+#topbar #tb-gold{cursor:help}

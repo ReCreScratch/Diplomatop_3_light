@@ -11,15 +11,24 @@ def income_of(state, player):
     return sum(state.map["provinces"][code]["income"] for code in state.provinces_of(player))
 
 
-def upkeep_of(state, player):
-    """Upkeep for the player's divisions, armies and ships, rounded (or not) on the nation total."""
+def upkeep_lines(state, player, extra_divisions=0, extra_ships=0):
+    """(lines, total): upkeep of the player's units as [{kind, count, each, amount}], and the total, rounded (or not)
+    on the nation total. extra_*: units about to be added (negative: removed) for a projection."""
     rules = state.rules
     units = [a for a in state.armies.values() if a["owner"] == player]
     armies = [a for a in units if not state.is_fleet(a)]
-    ships = sum(a["divisions"] for a in units if state.is_fleet(a))
-    total = (exact(rules["upkeep_per_division"]) * sum(a["divisions"] for a in armies)
-             + exact(rules["upkeep_per_army"]) * len(armies) + exact(rules["upkeep_per_ship"]) * ships)
-    return as_number(round_by(rules["upkeep_rounding"], total))
+    counts = {"division": sum(a["divisions"] for a in armies) + extra_divisions, "army": len(armies),
+              "ship": sum(a["divisions"] for a in units if state.is_fleet(a)) + extra_ships}
+    each = {"division": rules["upkeep_per_division"], "army": rules["upkeep_per_army"], "ship": rules["upkeep_per_ship"]}
+    lines = [{"kind": kind, "count": counts[kind], "each": each[kind], "amount": as_number(exact(each[kind]) * counts[kind])}
+             for kind in ("division", "army", "ship")]
+    total = sum(exact(each[kind]) * counts[kind] for kind in counts)
+    return lines, as_number(round_by(rules["upkeep_rounding"], total))
+
+
+def upkeep_of(state, player):
+    """Upkeep for the player's divisions, armies and ships, rounded (or not) on the nation total."""
+    return upkeep_lines(state, player)[1]
 
 
 def pay(state, events):

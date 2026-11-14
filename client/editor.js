@@ -12,11 +12,29 @@ const SEA = '~~';
 const RULE_FIELDS = [
   ['max_alliance_size', 'Maximale Bündnisgröße', 1], ['victory_share_single', 'Sieg allein ab Anteil (0–1)', 0.01],
   ['victory_share_alliance', 'Sieg im Bündnis ab Anteil (0–1)', 0.01], ['alliance_min_turns', 'Mindestalter eines Bündnisses (Runden)', 1],
-  ['victory_hold_turns', 'Siegbedingung halten (Runden)', 1], ['ai_recruit_per_city', 'KI: Rekruten pro Stadt und Runde', 1],
+  ['ai_recruit_per_city', 'KI: Rekruten pro Stadt und Runde', 1],
   ['start_gold', 'Startgold (Standard aller Nationen)', 1],
 ];
 
 let M = null, T = {}, grid = [], defaults = {}, S = 14, tool = 'select', sel = null, cells = [], painting = false, dirty = false;
+let curOwner = '';   // the "current player": owner preselected for new provinces; set by the picker
+// Undo/redo: snapshots of the whole editable model (map, grid, nation colours, selection) before each change.
+const UNDO_MAX = 100; let undo = [], redo = [], strokeRec = false, inputEl = null;
+const snap = () => JSON.stringify({ M, grid, nc: T.nation_colors, sel });
+// Call right before every model change. A paint stroke (pointer held down) is one step; so is a run of edits in one input field.
+function record() {
+  if (painting) { if (strokeRec) return; strokeRec = true; }
+  undo.push(snap()); if (undo.length > UNDO_MAX) undo.shift(); redo.length = 0;
+}
+const recInput = el => { if (inputEl !== el) { record(); inputEl = el; } };
+function restore(str) {
+  const o = JSON.parse(str); M = o.M; grid = o.grid; T.nation_colors = o.nc;
+  sel = o.sel && provs()[o.sel] ? o.sel : Object.keys(provs())[0] || null; dirty = true; inputEl = null; buildAll();
+}
+function stepHistory(from, to, what) {
+  if (!from.length) { msg(`Nichts ${what === 'undo' ? 'rückgängig zu machen' : 'wiederherzustellen'}.`); return; }
+  to.push(snap()); restore(from.pop()); msg(what === 'undo' ? 'Rückgängig gemacht (Strg+Z). Wiederholen mit Strg+Y.' : 'Wiederhergestellt.');
+}
 let svg, gCells, gBorders, gMarks;
 
 const msg = (text, err) => { $('ed-msg').textContent = text || ''; $('ed-msg').className = 'msg' + (err ? ' err' : ''); };
@@ -38,7 +56,9 @@ async function loadMapByName(name) {
 }
 function setMap(m, t) {
   M = m; T = t; M.rules = M.rules || {}; M.start_armies = M.start_armies || []; T.nation_colors = T.nation_colors || {};
-  grid = parseGrid(M.grid); sel = Object.keys(provs())[0] || null; dirty = false;
+  delete M.rules.victory_hold_turns;   // no longer an editor setting
+  grid = parseGrid(M.grid); sel = Object.keys(provs())[0] || null; dirty = false; undo = []; redo = []; inputEl = null;
+  curOwner = Object.keys(M.nations)[0] || '';
   $('ed-title').value = M.name || '';
   buildAll();
 }
@@ -122,21 +142,22 @@ function drawOverlay() {
 }
 
 // ---------- editing ----------
-function setCell(c, r, token) {
+function setCell(c, r, token, rec = true) {
   if (tok(c, r) === token || tok(c, r) === undefined) return;
+  if (rec) record();
   grid[r][c] = token; cells[r][c].setAttribute('fill', cellFill(token)); dirty = true;
 }
 function onCell(c, r, first) {
   const t = tok(c, r);
-  if (tool === 'select') { if (isLand(t)) { sel = t; renderProv(); drawOverlay(); } return; }
+  if (tool === 'select' || tool === 'pick') { pick(c, r); return; }
   if (!sel && tool !== 'paint') return;
   const p = provs()[sel];
   if (tool === 'capital') {
-    if (t === sel) { p.capital = [c, r]; dirty = true; drawOverlay(); renderProv(); } else msg('Die Hauptstadt muss in der gewählten Provinz liegen.', true);
+    if (t === sel) { record(); p.capital = [c, r]; dirty = true; drawOverlay(); renderProv(); } else msg('Die Hauptstadt muss in der gewählten Provinz liegen.', true);
   } else if (tool === 'port') {
     if (t !== sel) { msg('Der Hafen muss in der gewählten Provinz liegen.', true); return; }
     if (!neighbours(c, r).some(n => tok(...n) === SEA)) { msg('Ein Hafen braucht ein Nachbarfeld mit Meer.', true); return; }
-    p.ports = p.ports || [];
+    record(); p.ports = p.ports || [];
     const i = p.ports.findIndex(q => same(q, [c, r]));
     if (i >= 0) p.ports.splice(i, 1); else p.ports.push([c, r]);
     dirty = true; drawOverlay(); renderProv();
@@ -144,10 +165,19 @@ function onCell(c, r, first) {
     const brush = document.querySelector('input[name=brush]:checked').value, token = brush === 'prov' ? sel : brush;
     if (!token) { if (first) msg('Erst eine Provinz wählen oder anlegen.', true); return; }
     setCell(c, r, token);
-    if (token === sel && !p.capital) p.capital = [c, r];
+    if (token === sel && p && !p.capital) { record(); p.capital = [c, r]; }
   }
 }
+// Picker: make the clicked field's province the current province and its owner the current player.
+function pick(c, r) {
+  const t = tok(c, r);
+  if (!isLand(t)) { if (tool === 'pick') msg('Pipette: bitte ein Provinzfeld anklicken.', true); return; }
+  sel = t; curOwner = provs()[t].owner || '';
+  if (tool === 'pick') msg(`Provinz ${t} (${provs()[t].name}) gewählt · Spieler: ${curOwner ? M.nations[curOwner].name : 'neutral'}.`);
+  renderProv(); renderNations(); drawOverlay();
+}
 function newProvince() {
+  record();
   const owner = $('ed-newowner').value || null, prefix = owner || 'N';
   let n = 1; while (provs()[prefix + n]) n++;
   const code = prefix + n;
@@ -158,7 +188,8 @@ function newProvince() {
 }
 function deleteProvince() {
   if (!sel || !confirm(`Provinz ${sel} (${provs()[sel].name}) löschen? Ihre Felder werden zu Meer.`)) return;
-  grid.forEach((row, r) => row.forEach((t, c) => { if (t === sel) setCell(c, r, SEA); }));
+  record();
+  grid.forEach((row, r) => row.forEach((t, c) => { if (t === sel) setCell(c, r, SEA, false); }));
   delete provs()[sel]; sel = Object.keys(provs())[0] || null; dirty = true;
   renderProv(); drawOverlay();
 }
@@ -167,7 +198,9 @@ function deleteProvince() {
 function renderProv() {
   const keys = Object.keys(provs());
   $('ed-prov').innerHTML = keys.map(k => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(k)} – ${esc(provs()[k].name)}</option>`).join('');
+  if (curOwner && !M.nations[curOwner]) curOwner = Object.keys(M.nations)[0] || '';
   $('ed-newowner').innerHTML = Object.entries(M.nations).map(([c, n]) => `<option value="${esc(c)}">${esc(n.name)}</option>`).join('') + '<option value="">neutral</option>';
+  $('ed-newowner').value = curOwner;
   const p = sel && provs()[sel];
   $('ed-provform').innerHTML = !p ? '<p class="hint">Keine Provinz gewählt.</p>' :
     `<label>Name <input data-f="name" value="${esc(p.name)}"></label>` +
@@ -178,16 +211,40 @@ function renderProv() {
     '<button data-del="1" type="button" class="danger">Provinz löschen</button>';
 }
 function renderNations() {
-  const count = {}; for (const p of Object.values(provs())) if (p.owner) count[p.owner] = (count[p.owner] || 0) + 1;
+  const count = {}, gold = {};
+  for (const p of Object.values(provs())) if (p.owner) { count[p.owner] = (count[p.owner] || 0) + 1; gold[p.owner] = (gold[p.owner] || 0) + (+p.income || 0); }
   $('ed-nations').innerHTML = '<table>' + Object.entries(M.nations).map(([c, n]) =>
-    `<tr data-n="${esc(c)}"><td><input type="color" data-nf="color" value="${esc(colorOfNation(c).length === 7 ? colorOfNation(c) : '#888888')}" title="Farbe (theme.json)"></td>` +
+    `<tr data-n="${esc(c)}"${c === curOwner ? ' class="cur" title="Aktueller Spieler"' : ''}><td><input type="color" data-nf="color" value="${esc(colorOfNation(c).length === 7 ? colorOfNation(c) : '#888888')}" title="Farbe (theme.json)"></td>` +
     `<td><b>${esc(c)}</b></td><td><input data-nf="name" value="${esc(n.name)}" size="14"></td>` +
     `<td><input data-nf="start_gold" type="number" min="0" step="1" value="${esc(n.start_gold ?? '')}" placeholder="Startgold" title="Startgold dieser Nation (leer = Standard)"></td>` +
-    `<td><small>${count[c] || 0} Prov.</small></td><td>${count[c] ? '' : '<button data-ndel="1" type="button" title="Nation löschen">✕</button>'}</td></tr>`).join('') + '</table>';
+    `<td><small>${count[c] || 0} Prov. · ${gold[c] || 0} Gold</small></td><td>${count[c] ? '' : '<button data-ndel="1" type="button" title="Nation löschen">✕</button>'}</td></tr>`).join('') + '</table>';
 }
 function renderRules() {
   $('ed-rules').innerHTML = RULE_FIELDS.map(([k, label, step]) =>
     `<label>${esc(label)} <input data-r="${k}" type="number" min="0" step="${step}" value="${esc(M.rules[k] ?? '')}" placeholder="${esc(defaults[k] ?? '')}"></label>`).join('');
+}
+
+// Same income for every player: split the entered value over the player's provinces in proportion to their field counts
+// (integers, largest-remainder method), so each player's provinces sum to exactly the value. Neutral provinces are left alone.
+function distributeIncome() {
+  const raw = $('ed-incval').value.trim(), v = Math.round(+raw);
+  if (raw === '' || !(v >= 0)) { msg('Bitte ein Einkommen (ganze Zahl ≥ 0) eingeben.', true); $('ed-incval').focus(); return; }
+  const fields = {};
+  grid.forEach(row => row.forEach(t => { if (isLand(t)) fields[t] = (fields[t] || 0) + 1; }));
+  record();
+  let done = 0;
+  for (const nat of Object.keys(M.nations)) {
+    const codes = Object.keys(provs()).filter(k => provs()[k].owner === nat && fields[k]);
+    if (!codes.length) continue;
+    const total = codes.reduce((sum, k) => sum + fields[k], 0);
+    const parts = codes.map(k => ({ k, base: Math.floor(v * fields[k] / total), rem: (v * fields[k]) % total }));
+    let rest = v - parts.reduce((sum, x) => sum + x.base, 0);
+    parts.sort((a, b) => b.rem - a.rem || fields[b.k] - fields[a.k] || (a.k < b.k ? -1 : 1));
+    for (const x of parts) { if (rest > 0) { x.base++; rest--; } provs()[x.k].income = x.base; }
+    done++;
+  }
+  dirty = true; renderProv(); renderNations();
+  msg(`Einkommen ${v} auf die Provinzen von ${done} Nation(en) verteilt.`);
 }
 
 // ---------- wiring ----------
@@ -199,7 +256,11 @@ function setTool(t) {
 function wire() {
   $('ed-toolbtns').onclick = e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); };
   const wrap = $('ed-map');
-  wrap.addEventListener('pointerdown', e => { const p = e.target.closest('.ed-cell'); if (!p || e.button) return; painting = true; onCell(+p.dataset.c, +p.dataset.r, true); });
+  wrap.addEventListener('pointerdown', e => {
+    const p = e.target.closest('.ed-cell'); if (!p || e.button) return;
+    if (tool === 'pick' || e.altKey) { pick(+p.dataset.c, +p.dataset.r); return; }   // Alt+click picks with any tool
+    painting = true; strokeRec = false; onCell(+p.dataset.c, +p.dataset.r, true);
+  });
   wrap.addEventListener('pointermove', e => {
     const p = e.target.closest('.ed-cell'); if (!p) return;
     const c = +p.dataset.c, r = +p.dataset.r, t = tok(c, r);
@@ -207,17 +268,21 @@ function wire() {
     if (painting && tool === 'paint') onCell(c, r, false);
   });
   window.addEventListener('pointerup', () => { if (painting) { painting = false; if (tool === 'paint') { normalize(); drawOverlay(); renderProv(); renderNations(); } } });
-  $('ed-prov').onchange = e => { sel = e.target.value; renderProv(); drawOverlay(); };
+  $('ed-prov').onchange = e => { sel = e.target.value; curOwner = provs()[sel].owner || ''; renderProv(); renderNations(); drawOverlay(); };
+  $('ed-newowner').onchange = e => { curOwner = e.target.value; renderNations(); };
   $('ed-provform').oninput = e => {
     const f = e.target.dataset.f, p = provs()[sel]; if (!f || !p) return;
+    recInput(e.target);
     p[f] = f === 'income' ? Math.max(0, +e.target.value || 0) : f === 'owner' ? (e.target.value || null) : e.target.value;
-    dirty = true; if (f === 'owner') { recolor(); renderNations(); }
+    dirty = true; if (f === 'owner') recolor();
+    if (f === 'owner' || f === 'income') renderNations();
     if (f === 'name') $('ed-prov').selectedOptions[0].textContent = `${sel} – ${p.name}`;
   };
   $('ed-provform').onclick = e => { if (e.target.dataset.del) deleteProvince(); };
   $('ed-newprov').onclick = newProvince;
   $('ed-nations').oninput = e => {
     const tr = e.target.closest('tr'), c = tr && tr.dataset.n, f = e.target.dataset.nf; if (!c || !f) return;
+    recInput(e.target);
     if (f === 'color') { T.nation_colors[c] = e.target.value; recolor(); }
     else if (f === 'name') M.nations[c].name = e.target.value;
     else if (e.target.value === '') delete M.nations[c].start_gold; else M.nations[c].start_gold = Math.max(0, +e.target.value || 0);
@@ -228,6 +293,7 @@ function wire() {
     const c = tr.dataset.n;
     if (Object.keys(M.nations).length <= 2) { msg('Mindestens zwei Nationen bleiben.', true); return; }
     if (!confirm(`Nation ${c} löschen?`)) return;
+    record();
     delete M.nations[c]; delete T.nation_colors[c]; M.start_armies = M.start_armies.filter(a => a.owner !== c);
     dirty = true; renderNations(); renderProv();
   };
@@ -236,16 +302,29 @@ function wire() {
     if (!/^[A-Z]{2,3}$/.test(c)) { msg('Kürzel: 2–3 Buchstaben.', true); return; }
     if (M.nations[c]) { msg('Dieses Kürzel gibt es schon.', true); return; }
     if (!name) { msg('Bitte einen Namen eingeben.', true); return; }
-    M.nations[c] = { name }; T.nation_colors[c] = T.neutral_color || '#888888';
+    record(); M.nations[c] = { name }; T.nation_colors[c] = T.neutral_color || '#888888';
     $('ed-ncode').value = $('ed-nname').value = ''; dirty = true; msg(`Nation ${c} hinzugefügt – Farbe links wählen.`);
     renderNations(); renderProv();
   };
   $('ed-rules').oninput = e => {
     const k = e.target.dataset.r; if (!k) return;
+    recInput(e.target);
     if (e.target.value === '') delete M.rules[k]; else M.rules[k] = +e.target.value;
     dirty = true;
   };
   $('ed-load').onchange = () => { if (!dirty || confirm('Ungespeicherte Änderungen verwerfen?')) loadMapByName($('ed-load').value); else listMaps(); };
+  $('ed-incgo').onclick = distributeIncome;
+  document.addEventListener('change', () => { inputEl = null; }, true);   // an edit run in one field ends when it is committed
+  document.addEventListener('focusout', () => { inputEl = null; });
+  window.addEventListener('keydown', e => {   // Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z redo; text fields keep the browser's own undo
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase(), isUndo = k === 'z' && !e.shiftKey, isRedo = k === 'y' || (k === 'z' && e.shiftKey);
+    if (!isUndo && !isRedo) return;
+    const t = e.target;
+    if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !['color', 'checkbox', 'radio', 'button', 'range'].includes(t.type)))) return;
+    e.preventDefault(); if (painting || !M) return;
+    if (isUndo) stepHistory(undo, redo, 'undo'); else stepHistory(redo, undo, 'redo');
+  });
   $('ed-save').onclick = save;
   $('ed-new').onclick = () => { $('ed-newform').hidden = false; };
   $('ed-new-cancel').onclick = () => { $('ed-newform').hidden = true; };

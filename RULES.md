@@ -1,6 +1,6 @@
 # Diplomatio – Rulebook (prototype)
 
-Status: consolidated rules for the prototype, as of 2026-10-28 (reworked for `Diplomatio 4.0.docx`).
+Status: consolidated rules for the prototype, as of 2026-11-14 (reworked for `Diplomatio 4.0.docx`; 2026-11-14: no recruit limit, recruits move at once, start gold 60, host-steered turn summary).
 How the rules are implemented is described in [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
 **Sources, in order of priority:**
@@ -65,10 +65,16 @@ After the last phase: members who left an alliance are out, old invitations and 
 (section 11.5).
 
 Then the next turn starts and a new player order is drawn.
-- Turn 1 starts with `start_gold`; the first income is paid at the end of turn 1 *[default]*.
+- Turn 1 starts with `start_gold` (60) *[decided]*; the first income is paid at the end of turn 1 *[default]*.
 - Gold received during resolution (income, transfers, disband refunds) can be spent in the **next** turn's
   orders *[decided, G8/G40]*.
-- The replay shows recruitments and moves one by one with `animation_pause_seconds` (0.5) between them *[4.0]*.
+- The turn summary (replay) shows recruitments and moves one by one with `animation_pause_seconds` (0.4) between them
+  *[4.0; pause shortened by 20 % from 0.5, decided]*. The recruiting of AI nations (8.2) is not shown step by step: the
+  board simply updates *[decided]*.
+- Only the **host** steers the summary: he alone sees the speed buttons (1× / 2× / 4×) and "Überspringen"; his choice
+  applies to every player's summary (skipping ends it for everybody, the speed stays for later turns). Other players can
+  only pause their own view. A player who re-watches the last turn by himself via the button has all controls for that
+  private run *[decided]*.
 
 ### 3.3 Player order
 - Random each turn *[3.0/4.0]*.
@@ -82,6 +88,11 @@ Then the next turn starts and a new player order is drawn.
 ### 4.1 Gold
 - Gold may have **decimals** *[4.0]*. Nothing is rounded.
 - Gold may go **negative (debt)** *[decided, G5]*. Debt has no extra penalty for now.
+- **Gold breakdown** *[decided]*: hovering the gold value in the top bar shows the exact numbers: gold now, income per
+  province, upkeep per unit kind (counted for the units standing after this turn's recruiting and disbanding),
+  the gold effect of the entered orders (recruit and ship costs, disband refunds, gold sent, provinces bought), the
+  forecast for the end of the turn (without combat losses) and what came in and went out last turn. Gold others send
+  you or pay for provinces becomes visible only after the resolution.
 - Recruiting needs enough gold at the time the order is entered *[default]*: the total cost of all recruit orders
   plus all gold sent must not be more than the player's current gold *[decided, G52]*. Setting: `allow_spending_into_debt` (off).
 - A player's gold is secret; only they see it *[4.0, decided G51]*.
@@ -94,15 +105,18 @@ Then the next turn starts and a new player order is drawn.
 - New divisions can be recruited only on an **own city** *[decided, 4.0 – replaces G11]*. They join the army standing
   there, or create a new army if the field is empty.
 - Cost: `division_cost` (5) per division *[4.0]*. An army has no size limit.
-- Limit per turn: `recruit_limit_per_province` (3) × number of provinces owned at turn start, counting all
-  divisions recruited that turn *[default, G7 – not in 4.0]*.
-- Recruitment is resolved first, so new divisions are on the map from the next turn on and **cannot move** in the
-  turn they were ordered. If an army was reinforced, only the divisions that were already there can move *[decided, G50]*.
+- **No recruitment limit** *[decided, 2026-11-14 – replaces G7]*: only gold limits how many divisions (and ships) can be
+  recruited per turn. The setting `recruit_limit_per_province` no longer exists.
+- Recruitment is resolved first, so new divisions are on the map before the movement phase and **can move in the turn
+  they were ordered** (from turn 1 on) *[decided, 2026-11-14 – replaces G50; setting `recruits_can_move_same_turn`, true]*.
+  A move order may use them: for a city with an army the order counts the divisions standing there plus those ordered
+  earlier in the same list; for an empty city the order names the field instead of an army (`"@c,r"`, API.md section 4).
+  The recruit order must come first in the list. With the setting off, divisions recruited in a turn cannot move that
+  turn and a reinforced army moves only with the divisions that were already there (old G50).
 
 ### 4.4 Disbanding (Abrüsten)
 - Only an own army standing on an **own city** can disband, any number of its divisions *[decided, 4.0]*.
 - Refund: `disband_refund` (2 gold) per division, received during resolution.
-- Disbanding doesn't count against the recruitment limit.
 
 ### 4.5 Transfers
 - A player can send gold to another player.
@@ -196,7 +210,7 @@ Applies to nations without a player and to nations of surrendered players. Set i
 - hostile to all other nations
 - builds no ships
 
-Details *[default]*: the AI recruits for free (no gold, no recruit limit) during the recruitment phase, after the players'
+Details *[default]*: the AI recruits for free (no gold) during the recruitment phase, after the players'
 orders, and joins the army that already stands in the city. It can be attacked and conquered like any nation; its units
 stay where they are. AI nations hold land (they count for the shares) but can never win. Every nation nobody picked when
 the game starts is an AI nation (map provinces with owner `null` stay neutral, section 2).
@@ -210,7 +224,14 @@ the game starts is an AI nation (map provinces with owner `null` stay neutral, s
   nation and per alliance. (3.0's public board with income/upkeep of all players: these are shown for oneself only
   in 4.0; the land-field share is public.)
 - **Chat** at the bottom *[4.0]*: a group chat for all players ("Schwarzes Brett") and direct chats with every other
-  player. Both can be minimized.
+  player. Docked along the bottom edge of the map like web chats *[decided]*: by default every chat is a minimized tab,
+  several can be open at once as small windows, the tabs can be rearranged by drag and drop (the all-players chat always
+  stays leftmost), unread chats are marked on their tab. Order and open state are remembered per browser.
+- **Hotkeys and clicks** *[decided]*: hovering a city (or a port / a sea field next to an own port) is enough: `R` recruits
+  one division (ship at a port), `D` disbands one unit, `Shift` changes by 5 instead of 1; no selection needed. A unit
+  that can reach a field this turn is moved there by clicking it, also when an own unit already stands there (they
+  merge); clicking the unit's own field or an own unit out of reach selects that unit instead. The mouse cursor over the
+  map is the normal arrow.
 - **Keys** *[4.0]*: `f` shows the coordinates of every field (letters horizontal, numbers vertical); `h` centres the map.
 - **End of game statistics** *[4.0]*: the game tracks as many values as possible and shows them at the end
   (e.g. heatmap of fields where most divisions and ships died, gold generated per nation, enemy divisions and ships
@@ -236,8 +257,9 @@ the game starts is an AI nation (map provinces with owner `null` stay neutral, s
 
 ### 10.3 Fleets
 - **Fleets** consist of **ships** *[4.0]*. A ship is built in an own port: the player picks a sea field next to the
-  port, the ship appears there in the recruitment phase and cannot move that turn (like divisions). Cost `ship_cost` (5),
-  upkeep `upkeep_per_ship` (0.25). Ships count against the recruit limit *[default]*. No size limit.
+  port, the ship appears there in the recruitment phase and can move in the same turn like new divisions
+  (`recruits_can_move_same_turn`; a move order names the new ships by their sea field, `"@c,r"`). Cost `ship_cost` (5),
+  upkeep `upkeep_per_ship` (0.25). No recruitment limit *[decided]*. No size limit.
 - Ships are disbanded only on a sea field next to an own port; refund `ship_disband_refund` (2) per ship *[decided, G60]*.
 - Per ship: combat value 4, hit points 4 (`unit_types.ship`). Range `fleet_move_range` (3) *[4.0]*.
   Fleets have no forced march *[decided]*. Fleets never enter land.
@@ -326,7 +348,7 @@ Resolution gets a **diplomacy phase** before the recruitment phase: diplomacy �
   are chosen by each player, or the host sets the mode to "zufällig" and draws them: the draw is revealed one by one with
   `nation_reveal_pause_seconds` (1) between the nations (the first after one pause), animated for everybody *[4.0]*.
   The game cannot start before the reveal is over and everybody has a nation *[default]*. The host sets the settings the
-  lobby offers (turn time limit in minutes and seconds = `turn_timer_seconds`, start gold, and a few more, see
+  lobby offers (turn time limit in minutes and seconds = `turn_timer_seconds`, and a few more, see
   `LOBBY_SETTINGS` in `server/games.py`).
 - **Timer** *[4.0]*: players who let the time run out are named to everybody in the next turn (public notice). A player who
   has made no input for `idle_warning_seconds` (40) and isn't ready gets a written prompt to press Ready (client only).
@@ -338,7 +360,10 @@ Resolution gets a **diplomacy phase** before the recruitment phase: diplomacy �
 - **Editor** *[4.0]*: separate page `/editor`: load and change maps, incl. provinces' gold values (income), names and
   capitals, borders (assigning fields to provinces by painting), ports, the nations' start gold (`start_gold` per
   nation overrides the rules' `start_gold`), the nations' colours (theme), the victory conditions (max. alliance size,
-  shares, `alliance_min_turns`, hold turns) and the AI ruleset (`ai_recruit_per_city`) as the map's `rules` overrides.
+  shares, `alliance_min_turns`; the hold turns are no longer offered in the editor *[decided]*) and the AI ruleset
+  (`ai_recruit_per_city`) as the map's `rules` overrides. Ctrl+Z / Ctrl+Y undo and redo the last edits; a pipette tool
+  (or Alt+click) picks a field's province and owner; one income value can be set for all nations and distributed over
+  each nation's provinces in proportion to their field count (integers, largest remainder) *[decided]*.
   New maps can be created from scratch. Saving goes through the server, which validates the map with the engine's
   map loader before anything is written and refuses names that are not plain folder names; new maps show up in the lobby.
 - **Saving** *[4.0]*: an importable save is written at the end of every turn, so a game can continue after a crash
@@ -380,15 +405,14 @@ Resolution gets a **diplomacy phase** before the recruitment phase: diplomacy �
 
 | Setting | Start value | Meaning |
 |---|---|---|
-| `start_gold` | per map | gold at game start |
+| `start_gold` | 60 (a nation may override it in the map) | gold at game start *[decided]* |
 | `division_cost` | 5 | gold per recruited division |
 | `disband_refund` | 2 | gold back per disbanded division |
 | `upkeep_per_division` | 0.25 | per division per turn |
 | `upkeep_per_army` | 0 | per army per turn (removed in 4.0) |
 | `upkeep_rounding` | none | `none`, `half_up`, `up` or `down`, applied to the nation total |
 | `allow_spending_into_debt` | false | may recruit/send gold beyond current gold |
-| `recruit_limit_per_province` | 3 | divisions per owned province per turn |
-| `recruits_can_move_same_turn` | false | G50 |
+| `recruits_can_move_same_turn` | true | recruits / new ships may move in the turn they are ordered *[decided]* (replaces G50). There is no recruitment limit setting any more. |
 | `move_range` | 1 | fields per turn |
 | `standing_marches` | true | move orders beyond the range keep marching in later turns (G58) |
 | `forced_march_range` | 3 | fields per turn on forced march |
@@ -402,7 +426,7 @@ Resolution gets a **diplomacy phase** before the recruitment phase: diplomacy �
 | `turn_order_rule` | no_repeat_position | which turn-order module is used |
 | `phases` | diplomacy, recruitment, gold, movement | resolution phases in order (milestone 3 added `diplomacy`) |
 | `turn_timer_seconds` | 0 | 0 = wait until all are ready |
-| `animation_pause_seconds` | 0.5 | pause between replay steps |
+| `animation_pause_seconds` | 0.4 | pause between replay steps (0.5 before 2026-11-14) |
 | `show_other_players_gold` | false | G51 |
 | `ai_recruit_per_city` | 1 | AI ruleset, section 8.2: divisions per own city per turn (0 = none) |
 | `ship_cost` / `upkeep_per_ship` | 5 / 0.25 | milestone 2 |
@@ -426,7 +450,7 @@ Resolution gets a **diplomacy phase** before the recruitment phase: diplomacy �
 
 **Milestone 1:** none open. New defaults from the 4.0 rework – object if they feel wrong:
 - First income at the end of turn 1 (turn 1 is played with `start_gold` only).
-- Recruit limit per province (3) kept, although 4.0 doesn't mention one.
+- Recruit limit per province: removed *[decided, 2026-11-14]*.
 - Forced march stays a per-army toggle; 4.0 says "divisions" but gives no values.
 - `survivor_rounding` up, and G59: if both sides survive a fight, the attacker stays where it came from.
 
@@ -486,7 +510,7 @@ Resolution gets a **diplomacy phase** before the recruitment phase: diplomacy �
 | Tank rule | – | – | neighbouring fields too | same sea field only | 4.0 |
 | Fleet carries army | – | – | no | linking | 4.0 |
 | Ports | open question | only buildable building | fixed, nothing buildable | fixed field | 4.0 |
-| Recruit limit | – | per army | per turn total | not mentioned | 3.0 |
+| Recruit limit | – | per army | per turn total | not mentioned | none (decided 2026-11-14) |
 | Neutral provinces | – | – | possible | AI nations | 4.0 |
 | Who ends a pause | – | – | anyone | host | 4.0 |
 

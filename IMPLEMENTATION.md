@@ -119,15 +119,15 @@ for actions. Nothing illegal can be entered.
 - **Splitting:** after a confirmed move the army stays selected with N = the divisions without order, so the next
   route sends the rest (or part of it) elsewhere – any number of splits (G56).
 - **Default N:** all movable divisions for moves/disband, 1 for recruiting; clamped to what is possible.
-- **Prevention:** a client `budget()` computes gold left (gold − recruits × cost − gold sent) and recruits left
-  (`my_recruit_limit` − pending recruits); all counts are clamped to it. If the server still returns an error for
+- **Prevention:** a client `budget()` computes gold left (gold − recruits × cost − gold sent); counts are clamped to what the gold buys
+  (there is no recruitment limit). If the server still returns an error for
   the order just added, the client removes it again and shows the server text as a toast. Orders that became
   invalid later (rare) stay red with the reason.
 - **Delete / undo:** clicking an order's marker (the numbered badge on an arrow, "+3", "−2") deletes that order
   (arrows themselves are not clickable, so clicks on fields under them still work); Ctrl+Z undoes the
   last change. A compact order list in the side area (hover = highlight on map, ✕ = delete) reaches hidden markers.
 - **Feedback:** context hint line below the map ("Felder anklicken für den Weg · G Gewaltmarsch · Esc"),
-  cursor tooltip, top bar "Gold 33 → 18", "Rekruten 4/27"; next to Ready an info "2 Armeen ohne Befehl" (no dialog).
+  cursor tooltip, top bar "Gold 33 → 18" (hover: exact breakdown from the server's `gold_breakdown`, API.md section 9); next to Ready an info "2 Armeen ohne Befehl" (no dialog).
 - **Transfers:** clicking a board row opens an inline gold field in that row (max = gold left, Enter sends).
   Right-click on an own province opens a small on-map menu "Provinz verschenken an …" – the only menu.
 - Own orders are drawn on the map: numbered move arrows with division count, "+3" recruit and "−2" disband
@@ -169,14 +169,23 @@ consistent (empty provinces vanish, capital and ports stay inside their province
 `PUT /api/maps/{name}`; the server validates with the engine's loader and the map appears in the lobby. "Neue Karte …" starts a
 blank sea map of a chosen size.
 
-**Last turn:** step-by-step replay (◀ ▶) through the resolution in player order, highlighting each move, fight
-and conquest on the map, with a one-line text per step.
+**Last turn:** step-by-step replay through the resolution in player order, highlighting each move, fight
+and conquest on the map, with a one-line text per step (`client/replay.js`). The pause between steps is the rule
+`animation_pause_seconds`; AI recruiting is skipped. Speed and skip belong to the host (`POST /replay`, view `replay`):
+non-hosts see no such buttons, and poll every 0.5 s while a summary plays so the host's choice reaches them quickly.
+A "Letzte Runde ansehen" re-watch is private and has all controls.
+**Units recruited this turn** that may move at once (`recruits_can_move_same_turn`) appear in the client as stand-in
+units (`virtual: true`, id `"@c,r"`, `orders.js syncVirtual`) on fields without a unit of that type, so they can be
+selected and given route orders; with a real unit there the movable count simply includes the pending recruits.
 
 ### 3.4 Chat
 In-game diplomacy chat (`client/chat.js`, `client/chat.css`, server `POST /chat`, see API.md). Most diplomacy
 is meant to be secret, so the default is private two-player channels.
-- **Panel** at the top of the side column, collapsible, scrollable (max height). Channel chips: "Alle" (public) plus
-  one per other player (nation colour dot, name, unread badge). Own messages right-aligned, sender in nation colour,
+- **Dock** along the bottom edge of the map (inside `#mapbox`, like web chats): one window per channel, "Alle" (public)
+  leftmost and fixed, then one per other player (nation colour dot, name, unread badge). By default every window is a
+  minimized tab; clicking a tab opens it as a small window growing upward, several can be open at once; tabs are
+  reordered by drag and drop (nothing can be dropped in front of "Alle"); unread tabs pulse. Order and open windows are
+  kept in `localStorage` per game (`dipl-chat-ui-<gid>`). Own messages right-aligned, sender in nation colour,
   turn number small. Enter sends, Shift+Enter newline. Unread = messages with id above the last seen id, kept in
   `localStorage` per game.
 - **Map references:** Alt+click on a field toggles it as a mark on the draft; the pin button switches a pin mode

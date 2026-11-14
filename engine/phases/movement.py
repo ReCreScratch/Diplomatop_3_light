@@ -30,6 +30,7 @@ def split_off(state, army, count):
         return army
     state.unlink(army)   # splitting ends a link
     army["divisions"] -= count
+    army["fresh"] = min(army["fresh"], army["divisions"])
     return state.new_army(army["owner"], army["field"], count, forced_march=army["forced_march"],
                           unit=state.unit_of(army))
 

@@ -47,8 +47,8 @@ const selArmy = () => {
 };
 const canRecruitHere = () => !!sel && !!ownCapitalAt(sel.f) && !blocksEndAt(sel.f);   // recruiting only in own cities (4.0), not under foreign troops
 const canBuildHere = () => !!sel && nextToOwnPort(sel.f) && !isEnemyAt(sel.f);
-const canDisband = a => isFleet(a) ? nextToOwnPort(a.field) : !!ownCapitalAt(a.field);   // ships only next to an own port
-const otherHere = a => ownUnitsAt(a.field).find(u => u.id !== a.id && isFleet(u) !== isFleet(a)) || null;
+const canDisband = a => !a.virtual && (isFleet(a) ? nextToOwnPort(a.field) : !!ownCapitalAt(a.field));   // ships only next to an own port
+const otherHere = a => a.virtual ? null : ownUnitsAt(a.field).find(u => u.id !== a.id && !u.virtual && isFleet(u) !== isFleet(a)) || null;
 const canLink = a => isSea(a.field) && !!otherHere(a);
 const unitWord = a => isFleet(a) ? ['Schiff', 'Schiffe'] : ['Division', 'Divisionen'];
 const selectable = f => ownUnitsAt(f).length > 0 || !!ownCapitalAt(f) || nextToOwnPort(f);
@@ -193,6 +193,9 @@ function onField(f, e) {
     return;
   }
   const a = selArmy();
+  // a field the selected unit can reach this turn is a move target even if an own unit stands there (the units merge);
+  // clicking the unit's own field or an own unit out of reach selects that unit instead
+  if (routing() && !same(f, sel.f) && ownUnitsAt(f).length && reach && reach.kind.has(key(f))) { addWp(f); return; }
   if (routing() && isSea(f) && !same(f, sel.f) && !ownUnitsAt(f).some(u => isFleet(u) === isFleet(a))) { addWp(f); return; }   // put to sea / sail there
   if (selectable(f)) {
     const own = ownUnitsAt(f);
@@ -234,8 +237,44 @@ function doRecruit() {
 function doBuild() {
   if (!canBuildHere()) return;
   const b = O.budget(), k = Math.min(sel.n, b.canBuild);
-  if (k < 1) { hooks.toast(b.recLeft < 1 ? 'Rekrutierungslimit erreicht.' : 'Kein Gold mehr.'); return; }
+  if (k < 1) { hooks.toast('Kein Gold mehr.'); return; }
   O.add({ type: 'build_ship', field: sel.f, count: k });
+}
+// ---------- hotkeys R / D / B: the field under the cursor is the target, no selection needed ----------
+// A city (R) or a sea field next to an own port (R / B) takes ships or divisions; D disbands from an own unit that may disband.
+// A plain press changes by 1, Shift by 5 (hotStep). Without a target under the cursor they use the selection like the buttons.
+const hotStep = e => e.shiftKey ? 5 : 1;
+const freeSeaNextTo = port => {
+  const seas = neighbours(port[0], port[1]).filter(n => isSea(n) && !isEnemyAt(n) && !blocksEndAt(n));
+  return seas.find(n => ownUnitsAt(n).some(isFleet)) || seas[0] || null;
+};
+function hotBuild(f, n) {   // f: a sea field next to an own port, or the own port itself
+  const at = isOwnPort(f) ? freeSeaNextTo(f) : f;
+  if (!at || !nextToOwnPort(at) || isEnemyAt(at) || blocksEndAt(at)) return false;
+  const b = O.budget(), k = Math.min(n, b.canBuild);
+  if (k < 1) hooks.toast('Kein Gold mehr.'); else O.add({ type: 'build_ship', field: at, count: k });
+  return true;
+}
+function hotRecruit(n) {
+  const f = hoverF;
+  if (!f) return false;
+  if (ownCapitalAt(f) && !blocksEndAt(f) && !isEnemyAt(f)) {
+    const b = O.budget(), k = Math.min(n, b.canRecruit);
+    if (k < 1) hooks.toast(recruitReason(b)); else O.add({ type: 'recruit', field: f, count: k });
+    return true;
+  }
+  return (nextToOwnPort(f) || isOwnPort(f)) && hotBuild(f, n);
+}
+function hotDisband(n) {
+  const f = hoverF;
+  if (!f) return false;
+  const here = ownUnitsAt(f).filter(canDisband);
+  const near = !here.length && isOwnPort(f) ? neighbours(f[0], f[1]).flatMap(q => ownUnitsAt(q).filter(u => isFleet(u) && canDisband(u))) : [];
+  const a = here[0] || near.find(u => O.disbandMax(u) > 0) || near[0];
+  if (!a) return false;
+  const k = Math.min(n, O.disbandMax(a));
+  if (k < 1) hooks.toast(disbandReason(a)); else O.add({ type: 'disband', army: a.id, count: k });
+  return true;
 }
 function doLink() {
   const a = selArmy(); if (!a || !canLink(a)) return;
@@ -250,7 +289,7 @@ function doDisband() {
   O.add({ type: 'disband', army: a.id, count: k });
 }
 function doForcedMarch() {
-  const a = selArmy(); if (!a || isFleet(a)) return;
+  const a = selArmy(); if (!a || a.virtual || isFleet(a)) return;
   O.setForcedMarch(a, !O.fmOn(a));
 }
 function doHalt() {
@@ -262,7 +301,7 @@ const act = name => ({ dec: () => step(-1), inc: () => step(1), q1: () => setN(1
   swap: () => { const a = selArmy(), o = a && otherHere(a); if (o) select(o.field, o.id); } })[name]();
 function setN(v) { if (sel) { sel.n = Math.max(1, Math.min(nMax(), v)); renderToolbar(); if (hoverF) onHover(hoverF, null); } }
 function step(d) { if (sel) setN(sel.n + d); }
-const recruitReason = b => b.recLeft < 1 ? 'Rekrutierungslimit erreicht.' : 'Kein Gold mehr.';
+const recruitReason = () => 'Kein Gold mehr.';
 const disbandReason = a => !canDisband(a) ? (isFleet(a) ? 'Schiffe werden nur neben einem eigenen Hafen abgerüstet.' : 'Abrüsten geht nur in eigenen Städten.') : O.moveOf(a.id) ? 'Alle übrigen Divisionen haben einen Zugbefehl.' : 'Keine Division zum Abrüsten.';
 
 // ---------- keyboard ----------
@@ -276,6 +315,9 @@ function onKey(e) {
     if (Chat.cancelPin()) { /* pin mode off */ } else if (wps.length) { wps = []; update(); } else if (sel) select(null); else hooks.onEscape();
     hideMenu();
   } else if (k === 'Enter' && !sel && e.target === document.body) { e.preventDefault(); Chat.focusInput(); }
+  else if (k === 'r' || k === 'R') { if (!hotRecruit(hotStep(e))) doRecruit(); }
+  else if (k === 'd' || k === 'D') { if (!hotDisband(hotStep(e))) doDisband(); }
+  else if (k === 'b' || k === 'B') { if (!(hoverF && (nextToOwnPort(hoverF) || isOwnPort(hoverF)) && hotBuild(hoverF, hotStep(e)))) doBuild(); }
   else if (!sel) return;
   else if (k === 'Backspace') { if (wps.length) { e.preventDefault(); wps.pop(); update(); } }
   else if (k === 'Enter') { if (routing() && e.target.tagName !== 'BUTTON') { e.preventDefault(); confirmRoute(hoverF && passable(hoverF) ? hoverF : null); } }
@@ -285,10 +327,7 @@ function onKey(e) {
     const now = Date.now(), v = now - digitAt < 700 && sel.n < 10 ? sel.n * 10 + +k : +k;
     digitAt = now; setN(v || 1);
   }
-  else if (k === 'r' || k === 'R') doRecruit();
-  else if (k === 'd' || k === 'D') doDisband();
   else if (k === 'g' || k === 'G') doForcedMarch();
-  else if (k === 'b' || k === 'B') doBuild();
   else if (k === 'v' || k === 'V') doLink();
   else if (k === 'w' || k === 'W') act('swap');
   else if (k === 'h' || k === 'H') doHalt();
@@ -303,26 +342,26 @@ function renderToolbar() {
   let h = '';
   if (a) {
     const other = otherHere(a), p = O.partnerOf(a);
-    h += `<div class="tb-row"><span class="tb-info">${isFleet(a) ? 'Flotte' : 'Armee'} ${esc(a.id)}: ${a.divisions} ${isFleet(a) ? 'Schiffe' : 'Div.'}${a.fresh ? ` (${a.fresh} neu)` : ''}` +
+    const tot = O.totalOf(a), neu = a.virtual ? 0 : tot - a.divisions;
+    h += `<div class="tb-row"><span class="tb-info">${a.virtual ? (isFleet(a) ? 'Neue Flotte' : 'Neue Armee') : `${isFleet(a) ? 'Flotte' : 'Armee'} ${esc(a.id)}`}: ${tot} ${isFleet(a) ? 'Schiffe' : 'Div.'}${a.virtual ? ' (rekrutiert)' : neu ? ` (${neu} neu)` : ''}` +
       `${p ? ' · verbunden' : ''}${a.route ? ` · unterwegs nach ${esc(fieldName(a.route[a.route.length - 1]))}` : ''}</span>` +
       `${other ? `<button data-act="swap" title="Andere Einheit auf diesem Feld wählen">${isFleet(other) ? 'Zur Flotte' : 'Zur Armee'} <kbd>W</kbd></button>` : ''}</div>`;
   }
   h += `<div class="tb-row"><span class="tb-step"><button data-act="dec" ${sel.n > 1 ? '' : 'disabled'}>−</button><b>${sel.n}</b>` +
     `<button data-act="inc" ${sel.n < mx ? '' : 'disabled'}>+</button></span><span class="tb-von">von ${base}</span>` +
     `<button data-act="q1" title="Eine Division">1</button><button data-act="qh" title="Die Hälfte">½</button><button data-act="qa" title="Alle">Alle</button></div>`;
-  if (a) h += `<div class="tb-row tb-rest ${left ? '' : 'done'}">Ohne Befehl: <b>${left}</b> von ${a.divisions} ${isFleet(a) ? 'Schiffen' : 'Div.'}</div>`;
+  if (a) h += `<div class="tb-row tb-rest ${left ? '' : 'done'}">Ohne Befehl: <b>${left}</b> von ${O.totalOf(a)} ${isFleet(a) ? 'Schiffen' : 'Div.'}</div>`;
   let row = '';
   if (canRecruitHere()) row += btn('rec', `Rekrutieren +${Math.max(1, Math.min(sel.n, b.canRecruit))}`, 'R', b.canRecruit > 0, recruitReason(b));
-  if (canBuildHere()) row += btn('ship', `Schiff bauen +${Math.max(1, Math.min(sel.n, b.canBuild))}`, 'B', b.canBuild > 0, recruitReason({ recLeft: b.recLeft }));
+  if (canBuildHere()) row += btn('ship', `Schiff bauen +${Math.max(1, Math.min(sel.n, b.canBuild))}`, 'B', b.canBuild > 0, recruitReason());
   if (a) {
     const dm = O.disbandMax(a);
     row += btn('dis', `Abrüsten ${Math.max(1, Math.min(sel.n, dm))}`, 'D', dm > 0 && canDisband(a), disbandReason(a));
-    if (!isFleet(a) && !isSea(a.field)) row += btn('fm', `Gewaltmarsch ${O.fmOn(a) ? 'aus' : 'an'}`, 'G', true, '');
+    if (!a.virtual && !isFleet(a) && !isSea(a.field)) row += btn('fm', `Gewaltmarsch ${O.fmOn(a) ? 'aus' : 'an'}`, 'G', true, '');
     if (canLink(a)) row += btn('link', O.partnerOf(a) ? 'Trennen' : 'Verbinden', 'V', true, '');
     if (O.marching(a)) row += btn('halt', 'Halt', 'H', true, '');
   }
   if (row) h += `<div class="tb-row">${row}</div>`;
-  if (left) h += '<div class="tb-help">Anzahl wählen · Felder anklicken für den Weg · gleiches Feld nochmal = bestätigen</div>';
   tb.innerHTML = h; tb.hidden = false;
 }
 
@@ -335,7 +374,8 @@ function hideTip() {
 function onHover(f, e) {
   hoverF = f;
   if (e) mouse = { x: e.clientX, y: e.clientY };
-  $('ib-hover').textContent = f ? fieldInfo(f) : '';
+  const info = f ? fieldInfo(f) : '';
+  $('ib-hover').textContent = info; $('ib-hover').title = info;
   const rt = f && routing() && passable(f) ? buildRoute(f) : null;
   if (!rt) { hideTip(); return; }
   drawRoute(rt);
@@ -367,7 +407,11 @@ function moveTip(text, cls) {
 }
 function hint() {
   const a = sel && selArmy();
-  $('ib-hint').textContent = !sel ? 'Eigene Armee oder Hauptstadt anklicken · Tab: nächste Armee · Strg+Z: rückgängig'
+  const t = hintText(a);
+  $('ib-hint').textContent = t; $('ib-hint').title = t;
+}
+function hintText(a) {
+  return !sel ? 'Eigene Armee anklicken · über Stadt/Hafen: R rekrutieren, D abrüsten (Umschalt = 5) · Tab: nächste Armee · Strg+Z: rückgängig'
     : a ? (reach ? (wps.length ? 'Weiter klicken · letztes Feld nochmal oder Enter = bestätigen · Rücktaste/Rechtsklick: Wegpunkt zurück · Esc: Weg verwerfen'
         : `Felder anklicken für den Weg · ${isFleet(a) || isSea(a.field) ? 'V verbinden/trennen · W andere Einheit' : 'G Gewaltmarsch'} · +/− Anzahl · Esc`) : 'Keine beweglichen Divisionen · R rekrutieren · D abrüsten · Esc')
       : canBuildHere() ? 'B Schiff bauen · +/− Anzahl · Esc' : 'R rekrutieren · +/− Anzahl · Esc';
@@ -380,7 +424,7 @@ function fieldInfo(f) {
     s = `${prov.name} (${o ? nName(o) : 'neutral'}) · Hauptstadt ${prov.capital_name} · Einkommen ${prov.income} · Eroberung kostet ${prov.income * rules().conquest_cost_factor} Div.`;
     if ((prov.ports || []).some(q => same(q, f))) s += ' · Hafen';
   } else s = isSea(f) ? 'Meer' : 'Nicht passierbar';
-  for (const a of unitsAt(f)) {
+  for (const a of unitsAt(f).filter(u => !u.virtual)) {
     s += isFleet(a) ? ` · Flotte ${a.id} (${nName(a.owner)}): ${a.divisions} Schiffe`
       : ` · Armee ${a.id} (${nName(a.owner)}): ${a.divisions} Div.${a.forced_march && !isSea(f) ? ', Gewaltmarsch' : ''}`;
     if (a.linked) s += ', verbunden';

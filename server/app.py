@@ -101,6 +101,10 @@ def create_app(save_dir=None, maps_dir=None, tunnel=None):
     def pause(gid: str, token: str = "", body: dict = Body(...)):
         return games.set_pause(gid, token, bool(body.get("paused")))
 
+    @app.post("/api/games/{gid}/replay")
+    def replay(gid: str, token: str = "", body: dict = Body(...)):
+        return games.set_replay(gid, token, body.get("speed"), bool(body.get("skip")))
+
     @app.post("/api/games/{gid}/surrender")
     def surrender(gid: str, token: str = ""):
         return games.surrender(gid, token)

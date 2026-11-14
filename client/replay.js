@@ -1,9 +1,11 @@
 // Cinematic turn replay: banner, then every order step by step (look in replay.css, drawing in render.js).
 // Starts from last_turn.before and applies each order group's "snap" (API.md section 5).
+// Speed and skipping belong to the host: he sets them on the server (api.replay) and every client follows them (view.replay).
 import * as R from './render.js';
-import { $, esc, ctx, P, nName, pName } from './ctx.js';
+import { api } from './api.js';
+import { $, esc, ctx, P, nName, pName, rules } from './ctx.js';
 
-const MS_HEX = 250, SPEEDS = [1, 2, 4];
+const MS_HEX = 250;
 const STOP = { stop: true };
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ls = {
@@ -12,6 +14,11 @@ const ls = {
 };
 
 let hooks = {}, ui = null, run = null, speed = 1, seenMem = null;
+const isHost = () => !!ctx.G && !!ctx.G.is_host;
+const controls = () => !!run && (run.local || isHost());   // who may change speed / skip: the host; anybody in his own re-watch
+const speeds = () => (ctx.G && ctx.G.replay && ctx.G.replay.speeds) || [1];
+// pause between two shown items (rules: animation_pause_seconds)
+const pauseMs = () => Math.round(1000 * ((ctx.G && rules().animation_pause_seconds) ?? 0.4));
 
 export const active = () => !!run;
 export const canReplay = lt => !!(lt && lt.before && lt.events && lt.events.length);
@@ -27,7 +34,33 @@ export function maybeAuto(G) {
   else if (lt.turn > seenMem) seenMem = lt.turn;
 }
 
-export function skip() { if (run) { run.abort = true; run.paused = false; document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* infinite */ } }); } }
+// Everybody's summary ends when the host skips (server flag, picked up by sync); only the host's skip is sent.
+export function skip() {
+  if (!run) return;
+  if (!run.local) {   // the shared summary: only the host skips, for everybody
+    if (!isHost()) return;
+    api.replay(ctx.gid, ctx.token, { skip: true }).catch(() => {});
+  }
+  stop();
+}
+function stop() {
+  if (!run) return;
+  run.abort = true; run.paused = false;
+  document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* infinite */ } });
+}
+// Called after every state update: follow the host's speed and skip while a summary runs.
+export function sync(G) {
+  const r = G.replay;
+  if (!run || run.local || !r || r.turn !== run.turn) return;
+  setSpeed(r.speed);
+  if (r.skip) stop();
+}
+function setSpeed(v) {
+  speed = v;
+  if (!ui) return;
+  ui.el.querySelectorAll('.rp-sp').forEach(b => b.classList.toggle('on', +b.dataset.sp === speed));
+  const t = ui.el.querySelector('#rp-host b'); if (t) t.textContent = speed + '×';
+}
 function onKey(e) {
   if (!run || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.key === 'Escape') { e.preventDefault(); skip(); }
@@ -49,15 +82,18 @@ function build() {
   el.id = 'rp';
   el.innerHTML = `<div id="rp-dim"></div><div id="rp-banner" hidden></div><div id="rp-toast" hidden></div>
     <div id="rp-bar"><span id="rp-dot"></span><span id="rp-text"></span>
-      <span id="rp-ctl"><button id="rp-pause" title="Pause (Leertaste)">⏸</button>
-      ${SPEEDS.map(s => `<button class="rp-sp${s === speed ? ' on' : ''}" data-sp="${s}" title="Tempo">${s}×</button>`).join('')}
-      <button id="rp-skip" title="Überspringen (Esc)">⏭ Überspringen</button></span></div>`;
+      <span id="rp-ctl"><button id="rp-pause" title="Pause nur bei dir (Leertaste)">⏸</button>
+      ${controls() ? speeds().map(s => `<button class="rp-sp${s === speed ? ' on' : ''}" data-sp="${s}" title="${run.local ? 'Tempo' : 'Tempo für alle Spieler'}">${s}×</button>`).join('') +
+        `<button id="rp-skip" title="${run.local ? 'Überspringen' : 'Für alle überspringen'} (Esc)">⏭ Überspringen</button>`
+        : `<span id="rp-host" title="Tempo und Überspringen bestimmt der Spielleiter">Tempo: <b>${speed}×</b> (Spielleiter)</span>`}</span></div>`;
   box.appendChild(el);
   ui = { el, dim: el.querySelector('#rp-dim'), banner: el.querySelector('#rp-banner'), toast: el.querySelector('#rp-toast'),
     dot: el.querySelector('#rp-dot'), text: el.querySelector('#rp-text'), pause: el.querySelector('#rp-pause') };
   ui.pause.onclick = togglePause;
-  el.querySelector('#rp-skip').onclick = skip;
-  el.querySelectorAll('.rp-sp').forEach(b => { b.onclick = () => { speed = +b.dataset.sp; el.querySelectorAll('.rp-sp').forEach(x => x.classList.toggle('on', x === b)); }; });
+  if (controls()) {
+    el.querySelector('#rp-skip').onclick = skip;
+    el.querySelectorAll('.rp-sp').forEach(b => { b.onclick = () => { setSpeed(+b.dataset.sp); if (!run.local) api.replay(ctx.gid, ctx.token, { speed }).catch(() => {}); }; });
+  }
   el.onwheel = e => e.preventDefault();
 }
 
@@ -100,9 +136,13 @@ function caption(e, dim) {
 }
 
 // ---------- the replay ----------
-export async function start(lt) {
+// local = a re-watch started by the player himself: not shared, so he has all controls and the host's skip does not end it.
+export async function start(lt, local = false) {
   if (run || !canReplay(lt)) return;
-  run = { abort: false, paused: false };
+  const r = ctx.G.replay;
+  if (!local && r && r.turn === lt.turn) speed = r.speed;                 // the host's choice
+  if (!local && r && r.turn === lt.turn && r.skip && !isHost()) return;    // the host already skipped this summary
+  run = { abort: false, paused: false, turn: lt.turn, local };
   build();
   document.body.classList.add('replaying');
   R.setReplayMode(true);
@@ -117,14 +157,17 @@ export async function start(lt) {
     const { groups, rest } = split(lt.events);
     for (const g of groups) {
       chk();
-      try { await playGroup(g, board); } catch (e) { if (e === STOP) throw e; console.error('replay', e); }
+      const quiet = g.events.every(isAiRecruit);   // the AI nations' recruiting is not shown step by step: the board just updates
+      if (!quiet) try { await playGroup(g, board); } catch (e) { if (e === STOP) throw e; console.error('replay', e); }
       if (g.snap) { board.armies = JSON.parse(JSON.stringify(g.snap.armies)); board.owners = { ...g.snap.owners }; R.drawBoard(board.armies, board.owners); R.clearFx(); }
-      await wait(g.events.length === 1 && g.events[0].kind === 'skipped' ? 200 : 450);
+      if (!quiet) await wait(g.events.length === 1 && g.events[0].kind === 'skipped' ? Math.min(200, pauseMs()) : pauseMs());
     }
     await showBanner(`<div class="rp-seal"></div><div class="rp-title">Runde ${lt.turn + 1} beginnt</div>${incomeLine(rest)}`, reduced() ? 1000 : 2200, 'end');
   } catch (e) { if (e !== STOP) console.error('replay', e); }
   finish(home);
 }
+
+const isAiRecruit = e => (e.kind === 'recruit' || e.kind === 'build_ship') && !!e.ai;
 
 function finish(home) {
   R.setReplayMode(false);

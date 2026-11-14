@@ -278,6 +278,34 @@ def test_view_of_pause_is_public(tmp_path):
     assert t.state(p1)["pause"]["by"] == "DE" and t.state(p1)["pause"]["name"] == "P2"
 
 
+# --- turn summary: only the host steers it ---------------------------------
+def test_only_the_host_steers_the_turn_summary_and_everybody_sees_it(tmp_path):
+    t, (host, p1, p2) = running(tmp_path)
+    assert t.state(p1)["replay"] == {"turn": 0, "speed": 1, "skip": False, "speeds": [1, 2, 4]}
+    assert t.post("replay", p1, speed=2).status_code == 403 and t.post("replay", p1, skip=True).status_code == 403
+    assert t.post("replay", host, speed=3).status_code == 400
+    assert t.post("replay", host, speed=4).status_code == 200
+    v0 = t.state(p1)["version"]
+    assert t.post("replay", host, skip=True).status_code == 200
+    seen = t.state(p1)
+    assert seen["replay"]["speed"] == 4 and seen["replay"]["skip"] is True and seen["version"] > v0
+    for token in (host, p1, p2):   # a resolution starts a new summary: speed stays, the skip is gone
+        t.ready(token)
+    after = t.state(p1)["replay"]
+    assert after["turn"] == 1 and after["speed"] == 4 and after["skip"] is False
+
+
+def test_the_view_has_a_gold_breakdown_that_follows_the_orders(tmp_path):
+    t, (host, p1, p2) = running(tmp_path)
+    plain = t.state(host)["gold_breakdown"]
+    assert plain["gold"] == t.state(host)["my_gold"] and plain["income"]["items"]
+    r = t.orders(host, [{"type": "send_gold", "to": "FR", "amount": 3}]).json()
+    assert r["errors"] == [[]] and r["gold_breakdown"]["orders"] == [{"kind": "send_gold", "to": "FR", "amount": -3}]
+    assert r["gold_breakdown"]["after"] == plain["after"] - 3
+    assert t.state(host)["gold_breakdown"] == r["gold_breakdown"]
+    assert t.state(host)["rules"].get("recruit_limit_per_province") is None and "my_recruit_limit" not in t.state(host)
+
+
 # --- surrender ------------------------------------------------------------
 def test_surrender_makes_a_spectator_and_the_nation_ai(tmp_path):
     t, (host, p1, p2) = running(tmp_path)
