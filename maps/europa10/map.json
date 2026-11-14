@@ -1,0 +1,1555 @@
+{
+ "name": "Europa (10 Nationen)",
+ "version": 1,
+ "layout": {
+  "orientation": "flat-top",
+  "odd_columns": "raised half a field",
+  "coords": "[column,row] counted from the top-left token"
+ },
+ "legend": {
+  "~~": "Meer",
+  "##": "Rand (nicht spielbar)",
+  "..": "kein Feld",
+  "andere": "Provinzcode"
+ },
+ "nations": {
+  "ES": {
+   "name": "Spanien"
+  },
+  "FR": {
+   "name": "Frankreich"
+  },
+  "IT": {
+   "name": "Italien"
+  },
+  "EN": {
+   "name": "England"
+  },
+  "MA": {
+   "name": "Marokko"
+  },
+  "PR": {
+   "name": "Preußen"
+  },
+  "OE": {
+   "name": "Österreich-Ungarn"
+  },
+  "OS": {
+   "name": "Osmanisches Reich"
+  },
+  "SK": {
+   "name": "Skandinavien"
+  },
+  "RU": {
+   "name": "Russland"
+  }
+ },
+ "provinces": {
+  "ES1": {
+   "name": "Kastilien",
+   "capital_name": "Kastilien",
+   "capital": [
+    9,
+    27
+   ],
+   "income": 5,
+   "owner": "ES",
+   "ports": [
+    [
+     9,
+     26
+    ]
+   ]
+  },
+  "ES2": {
+   "name": "Katalonien",
+   "capital_name": "Katalonien",
+   "capital": [
+    14,
+    28
+   ],
+   "income": 7,
+   "owner": "ES",
+   "ports": [
+    [
+     14,
+     29
+    ]
+   ]
+  },
+  "ES3": {
+   "name": "Leon",
+   "capital_name": "Leon",
+   "capital": [
+    12,
+    28
+   ],
+   "income": 7,
+   "owner": "ES",
+   "ports": [
+    [
+     12,
+     27
+    ]
+   ]
+  },
+  "ES4": {
+   "name": "Extremadura",
+   "capital_name": "Extremadura",
+   "capital": [
+    8,
+    28
+   ],
+   "income": 6,
+   "owner": "ES",
+   "ports": [
+    [
+     7,
+     28
+    ]
+   ]
+  },
+  "ES5": {
+   "name": "Madrid",
+   "capital_name": "Madrid",
+   "capital": [
+    11,
+    30
+   ],
+   "income": 7,
+   "owner": "ES",
+   "ports": []
+  },
+  "ES6": {
+   "name": "Portugal",
+   "capital_name": "Portugal",
+   "capital": [
+    7,
+    30
+   ],
+   "income": 6,
+   "owner": "ES",
+   "ports": [
+    [
+     6,
+     30
+    ]
+   ]
+  },
+  "ES7": {
+   "name": "Valencia",
+   "capital_name": "Valencia",
+   "capital": [
+    13,
+    31
+   ],
+   "income": 7,
+   "owner": "ES",
+   "ports": [
+    [
+     13,
+     32
+    ]
+   ]
+  },
+  "ES8": {
+   "name": "Andalusien",
+   "capital_name": "Andalusien",
+   "capital": [
+    8,
+    31
+   ],
+   "income": 7,
+   "owner": "ES",
+   "ports": [
+    [
+     8,
+     32
+    ]
+   ]
+  },
+  "ES9": {
+   "name": "Murcia",
+   "capital_name": "Murcia",
+   "capital": [
+    11,
+    32
+   ],
+   "income": 5,
+   "owner": "ES",
+   "ports": [
+    [
+     10,
+     32
+    ]
+   ]
+  },
+  "FR1": {
+   "name": "Grand-Est",
+   "capital_name": "Grand-Est",
+   "capital": [
+    21,
+    21
+   ],
+   "income": 5,
+   "owner": "FR",
+   "ports": []
+  },
+  "FR2": {
+   "name": "Paris",
+   "capital_name": "Paris",
+   "capital": [
+    19,
+    21
+   ],
+   "income": 7,
+   "owner": "FR",
+   "ports": [
+    [
+     19,
+     20
+    ]
+   ]
+  },
+  "FR3": {
+   "name": "Normandie",
+   "capital_name": "Normandie",
+   "capital": [
+    17,
+    22
+   ],
+   "income": 6,
+   "owner": "FR",
+   "ports": [
+    [
+     17,
+     21
+    ]
+   ]
+  },
+  "FR4": {
+   "name": "Bretagne",
+   "capital_name": "Bretagne",
+   "capital": [
+    15,
+    22
+   ],
+   "income": 6,
+   "owner": "FR",
+   "ports": [
+    [
+     14,
+     22
+    ]
+   ]
+  },
+  "FR5": {
+   "name": "La Loire",
+   "capital_name": "La Loire",
+   "capital": [
+    16,
+    23
+   ],
+   "income": 7,
+   "owner": "FR",
+   "ports": [
+    [
+     15,
+     23
+    ]
+   ]
+  },
+  "FR6": {
+   "name": "Bourgogne",
+   "capital_name": "Bourgogne",
+   "capital": [
+    21,
+    24
+   ],
+   "income": 6,
+   "owner": "FR",
+   "ports": []
+  },
+  "FR7": {
+   "name": "Centre",
+   "capital_name": "Centre",
+   "capital": [
+    19,
+    24
+   ],
+   "income": 8,
+   "owner": "FR",
+   "ports": []
+  },
+  "FR8": {
+   "name": "Aquitanien",
+   "capital_name": "Aquitanien",
+   "capital": [
+    15,
+    26
+   ],
+   "income": 6,
+   "owner": "FR",
+   "ports": [
+    [
+     15,
+     26
+    ]
+   ]
+  },
+  "FR9": {
+   "name": "Provence",
+   "capital_name": "Provence",
+   "capital": [
+    20,
+    26
+   ],
+   "income": 6,
+   "owner": "FR",
+   "ports": [
+    [
+     20,
+     27
+    ]
+   ]
+  },
+  "FR10": {
+   "name": "Okzitanien",
+   "capital_name": "Okzitanien",
+   "capital": [
+    18,
+    26
+   ],
+   "income": 6,
+   "owner": "FR",
+   "ports": [
+    [
+     18,
+     26
+    ]
+   ]
+  },
+  "FR11": {
+   "name": "Korsika",
+   "capital_name": "Korsika",
+   "capital": [
+    23,
+    28
+   ],
+   "income": 2,
+   "owner": "FR",
+   "ports": [
+    [
+     23,
+     28
+    ]
+   ]
+  },
+  "IT1": {
+   "name": "Lombardei",
+   "capital_name": "Lombardei",
+   "capital": [
+    23,
+    26
+   ],
+   "income": 6,
+   "owner": "IT",
+   "ports": [
+    [
+     23,
+     26
+    ]
+   ]
+  },
+  "IT2": {
+   "name": "Toskana",
+   "capital_name": "Toskana",
+   "capital": [
+    25,
+    27
+   ],
+   "income": 6,
+   "owner": "IT",
+   "ports": [
+    [
+     25,
+     27
+    ]
+   ]
+  },
+  "IT3": {
+   "name": "Apulien",
+   "capital_name": "Apulien",
+   "capital": [
+    28,
+    29
+   ],
+   "income": 5,
+   "owner": "IT",
+   "ports": [
+    [
+     28,
+     29
+    ]
+   ]
+  },
+  "IT4": {
+   "name": "Rom",
+   "capital_name": "Rom",
+   "capital": [
+    26,
+    29
+   ],
+   "income": 4,
+   "owner": "IT",
+   "ports": [
+    [
+     26,
+     29
+    ]
+   ]
+  },
+  "IT5": {
+   "name": "Sardinien",
+   "capital_name": "Sardinien",
+   "capital": [
+    23,
+    31
+   ],
+   "income": 4,
+   "owner": "IT",
+   "ports": [
+    [
+     23,
+     31
+    ]
+   ]
+  },
+  "IT6": {
+   "name": "Kalabrien",
+   "capital_name": "Kalabrien",
+   "capital": [
+    30,
+    31
+   ],
+   "income": 4,
+   "owner": "IT",
+   "ports": [
+    [
+     30,
+     31
+    ]
+   ]
+  },
+  "IT7": {
+   "name": "Sizilien",
+   "capital_name": "Sizilien",
+   "capital": [
+    28,
+    33
+   ],
+   "income": 4,
+   "owner": "IT",
+   "ports": [
+    [
+     28,
+     33
+    ]
+   ]
+  },
+  "EN1": {
+   "name": "Nordschottland",
+   "capital_name": "Nordschottland",
+   "capital": [
+    17,
+    12
+   ],
+   "income": 7,
+   "owner": "EN",
+   "ports": [
+    [
+     17,
+     12
+    ]
+   ]
+  },
+  "EN2": {
+   "name": "Südschottland",
+   "capital_name": "Südschottland",
+   "capital": [
+    15,
+    14
+   ],
+   "income": 5,
+   "owner": "EN",
+   "ports": [
+    [
+     15,
+     14
+    ]
+   ]
+  },
+  "EN3": {
+   "name": "Nordengland",
+   "capital_name": "Nordengland",
+   "capital": [
+    17,
+    15
+   ],
+   "income": 4,
+   "owner": "EN",
+   "ports": [
+    [
+     17,
+     15
+    ]
+   ]
+  },
+  "EN4": {
+   "name": "Nordirland",
+   "capital_name": "Nordirland",
+   "capital": [
+    12,
+    15
+   ],
+   "income": 4,
+   "owner": "EN",
+   "ports": [
+    [
+     12,
+     14
+    ]
+   ]
+  },
+  "EN5": {
+   "name": "Midlands",
+   "capital_name": "Midlands",
+   "capital": [
+    16,
+    16
+   ],
+   "income": 5,
+   "owner": "EN",
+   "ports": [
+    [
+     15,
+     16
+    ]
+   ]
+  },
+  "EN6": {
+   "name": "Irland",
+   "capital_name": "Irland",
+   "capital": [
+    11,
+    17
+   ],
+   "income": 5,
+   "owner": "EN",
+   "ports": [
+    [
+     11,
+     17
+    ]
+   ]
+  },
+  "EN7": {
+   "name": "London",
+   "capital_name": "London",
+   "capital": [
+    17,
+    18
+   ],
+   "income": 6,
+   "owner": "EN",
+   "ports": [
+    [
+     17,
+     19
+    ]
+   ]
+  },
+  "EN8": {
+   "name": "Wales",
+   "capital_name": "Wales",
+   "capital": [
+    15,
+    18
+   ],
+   "income": 5,
+   "owner": "EN",
+   "ports": [
+    [
+     14,
+     18
+    ]
+   ]
+  },
+  "MA1": {
+   "name": "Annaba",
+   "capital_name": "Annaba",
+   "capital": [
+    21,
+    35
+   ],
+   "income": 6,
+   "owner": "MA",
+   "ports": [
+    [
+     21,
+     35
+    ]
+   ]
+  },
+  "MA2": {
+   "name": "Oujda",
+   "capital_name": "Oujda",
+   "capital": [
+    12,
+    35
+   ],
+   "income": 6,
+   "owner": "MA",
+   "ports": [
+    [
+     11,
+     35
+    ]
+   ]
+  },
+  "MA3": {
+   "name": "Tanger",
+   "capital_name": "Tanger",
+   "capital": [
+    10,
+    35
+   ],
+   "income": 7,
+   "owner": "MA",
+   "ports": [
+    [
+     9,
+     35
+    ]
+   ]
+  },
+  "MA4": {
+   "name": "Tunis",
+   "capital_name": "Tunis",
+   "capital": [
+    23,
+    36
+   ],
+   "income": 5,
+   "owner": "MA",
+   "ports": [
+    [
+     23,
+     36
+    ]
+   ]
+  },
+  "MA5": {
+   "name": "Algier",
+   "capital_name": "Algier",
+   "capital": [
+    19,
+    36
+   ],
+   "income": 6,
+   "owner": "MA",
+   "ports": [
+    [
+     19,
+     36
+    ]
+   ]
+  },
+  "MA6": {
+   "name": "Oran",
+   "capital_name": "Oran",
+   "capital": [
+    15,
+    36
+   ],
+   "income": 6,
+   "owner": "MA",
+   "ports": [
+    [
+     15,
+     36
+    ]
+   ]
+  },
+  "MA7": {
+   "name": "Marrakesch",
+   "capital_name": "Marrakesch",
+   "capital": [
+    7,
+    36
+   ],
+   "income": 7,
+   "owner": "MA",
+   "ports": [
+    [
+     7,
+     36
+    ]
+   ]
+  },
+  "PR1": {
+   "name": "Schleswig",
+   "capital_name": "Schleswig",
+   "capital": [
+    24,
+    15
+   ],
+   "income": 7,
+   "owner": "PR",
+   "ports": [
+    [
+     24,
+     15
+    ]
+   ]
+  },
+  "PR2": {
+   "name": "Ostpreußen",
+   "capital_name": "Ostpreußen",
+   "capital": [
+    31,
+    17
+   ],
+   "income": 7,
+   "owner": "PR",
+   "ports": [
+    [
+     31,
+     17
+    ]
+   ]
+  },
+  "PR3": {
+   "name": "Brandenburg",
+   "capital_name": "Brandenburg",
+   "capital": [
+    27,
+    18
+   ],
+   "income": 7,
+   "owner": "PR",
+   "ports": [
+    [
+     27,
+     17
+    ]
+   ]
+  },
+  "PR4": {
+   "name": "Posen",
+   "capital_name": "Posen",
+   "capital": [
+    30,
+    18
+   ],
+   "income": 7,
+   "owner": "PR",
+   "ports": []
+  },
+  "PR5": {
+   "name": "Niederlande",
+   "capital_name": "Niederlande",
+   "capital": [
+    22,
+    18
+   ],
+   "income": 8,
+   "owner": "PR",
+   "ports": [
+    [
+     21,
+     18
+    ]
+   ]
+  },
+  "PR6": {
+   "name": "Sachsen",
+   "capital_name": "Sachsen",
+   "capital": [
+    27,
+    20
+   ],
+   "income": 7,
+   "owner": "PR",
+   "ports": []
+  },
+  "PR7": {
+   "name": "Westphalen",
+   "capital_name": "Westphalen",
+   "capital": [
+    25,
+    20
+   ],
+   "income": 8,
+   "owner": "PR",
+   "ports": []
+  },
+  "PR8": {
+   "name": "Schlesien",
+   "capital_name": "Schlesien",
+   "capital": [
+    30,
+    20
+   ],
+   "income": 8,
+   "owner": "PR",
+   "ports": []
+  },
+  "PR9": {
+   "name": "Bayern",
+   "capital_name": "Bayern",
+   "capital": [
+    28,
+    21
+   ],
+   "income": 7,
+   "owner": "PR",
+   "ports": []
+  },
+  "PR10": {
+   "name": "Württemberg",
+   "capital_name": "Württemberg",
+   "capital": [
+    25,
+    22
+   ],
+   "income": 8,
+   "owner": "PR",
+   "ports": []
+  },
+  "OE1": {
+   "name": "Bukowina",
+   "capital_name": "Bukowina",
+   "capital": [
+    38,
+    22
+   ],
+   "income": 9,
+   "owner": "OE",
+   "ports": []
+  },
+  "OE2": {
+   "name": "Galizien",
+   "capital_name": "Galizien",
+   "capital": [
+    36,
+    23
+   ],
+   "income": 20,
+   "owner": "OE",
+   "ports": []
+  },
+  "OE3": {
+   "name": "Mähren",
+   "capital_name": "Mähren",
+   "capital": [
+    33,
+    24
+   ],
+   "income": 7,
+   "owner": "OE",
+   "ports": []
+  },
+  "OE4": {
+   "name": "Böhmen",
+   "capital_name": "Böhmen",
+   "capital": [
+    31,
+    24
+   ],
+   "income": 6,
+   "owner": "OE",
+   "ports": []
+  },
+  "OE5": {
+   "name": "Kärnten",
+   "capital_name": "Kärnten",
+   "capital": [
+    28,
+    24
+   ],
+   "income": 6,
+   "owner": "OE",
+   "ports": [
+    [
+     28,
+     25
+    ]
+   ]
+  },
+  "OE6": {
+   "name": "Tirol",
+   "capital_name": "Tirol",
+   "capital": [
+    26,
+    24
+   ],
+   "income": 6,
+   "owner": "OE",
+   "ports": []
+  },
+  "OE7": {
+   "name": "Siebenbürgen",
+   "capital_name": "Siebenbürgen",
+   "capital": [
+    37,
+    25
+   ],
+   "income": 6,
+   "owner": "OE",
+   "ports": []
+  },
+  "OE8": {
+   "name": "Ungarn",
+   "capital_name": "Ungarn",
+   "capital": [
+    34,
+    25
+   ],
+   "income": 10,
+   "owner": "OE",
+   "ports": []
+  },
+  "OE9": {
+   "name": "Kroatien",
+   "capital_name": "Kroatien",
+   "capital": [
+    30,
+    25
+   ],
+   "income": 8,
+   "owner": "OE",
+   "ports": [
+    [
+     30,
+     26
+    ]
+   ]
+  },
+  "OE10": {
+   "name": "Bosnien",
+   "capital_name": "Bosnien",
+   "capital": [
+    31,
+    27
+   ],
+   "income": 7,
+   "owner": "OE",
+   "ports": [
+    [
+     31,
+     28
+    ]
+   ]
+  },
+  "OE11": {
+   "name": "Galizien",
+   "capital_name": "Galizien",
+   "capital": [
+    7,
+    27
+   ],
+   "income": 5,
+   "owner": "OE",
+   "ports": [
+    [
+     7,
+     27
+    ]
+   ]
+  },
+  "OS1": {
+   "name": "Bulgarien",
+   "capital_name": "Bulgarien",
+   "capital": [
+    40,
+    24
+   ],
+   "income": 6,
+   "owner": "OS",
+   "ports": [
+    [
+     40,
+     24
+    ]
+   ]
+  },
+  "OS2": {
+   "name": "Armenien",
+   "capital_name": "Armenien",
+   "capital": [
+    51,
+    27
+   ],
+   "income": 6,
+   "owner": "OS",
+   "ports": [
+    [
+     50,
+     26
+    ]
+   ]
+  },
+  "OS3": {
+   "name": "Trapezunt",
+   "capital_name": "Trapezunt",
+   "capital": [
+    48,
+    27
+   ],
+   "income": 8,
+   "owner": "OS",
+   "ports": [
+    [
+     48,
+     27
+    ]
+   ]
+  },
+  "OS4": {
+   "name": "Serbien",
+   "capital_name": "Serbien",
+   "capital": [
+    35,
+    28
+   ],
+   "income": 6,
+   "owner": "OS",
+   "ports": []
+  },
+  "OS5": {
+   "name": "Ankara",
+   "capital_name": "Ankara",
+   "capital": [
+    42,
+    28
+   ],
+   "income": 12,
+   "owner": "OS",
+   "ports": [
+    [
+     42,
+     28
+    ]
+   ]
+  },
+  "OS6": {
+   "name": "Istanbul",
+   "capital_name": "Istanbul",
+   "capital": [
+    40,
+    28
+   ],
+   "income": 7,
+   "owner": "OS",
+   "ports": [
+    [
+     40,
+     28
+    ]
+   ]
+  },
+  "OS7": {
+   "name": "Kurdistan",
+   "capital_name": "Kurdistan",
+   "capital": [
+    51,
+    29
+   ],
+   "income": 6,
+   "owner": "OS",
+   "ports": []
+  },
+  "OS8": {
+   "name": "Rumelien",
+   "capital_name": "Rumelien",
+   "capital": [
+    37,
+    29
+   ],
+   "income": 7,
+   "owner": "OS",
+   "ports": [
+    [
+     37,
+     29
+    ]
+   ]
+  },
+  "OS9": {
+   "name": "Albanien",
+   "capital_name": "Albanien",
+   "capital": [
+    34,
+    30
+   ],
+   "income": 6,
+   "owner": "OS",
+   "ports": [
+    [
+     33,
+     30
+    ]
+   ]
+  },
+  "OS10": {
+   "name": "Karaman",
+   "capital_name": "Karaman",
+   "capital": [
+    47,
+    31
+   ],
+   "income": 17,
+   "owner": "OS",
+   "ports": [
+    [
+     47,
+     32
+    ]
+   ]
+  },
+  "OS11": {
+   "name": "Anatolien",
+   "capital_name": "Anatolien",
+   "capital": [
+    41,
+    32
+   ],
+   "income": 14,
+   "owner": "OS",
+   "ports": [
+    [
+     40,
+     32
+    ]
+   ]
+  },
+  "OS12": {
+   "name": "Griechenland",
+   "capital_name": "Griechenland",
+   "capital": [
+    37,
+    32
+   ],
+   "income": 7,
+   "owner": "OS",
+   "ports": [
+    [
+     37,
+     32
+    ]
+   ]
+  },
+  "OS13": {
+   "name": "Kreta",
+   "capital_name": "Kreta",
+   "capital": [
+    39,
+    34
+   ],
+   "income": 3,
+   "owner": "OS",
+   "ports": [
+    [
+     39,
+     34
+    ]
+   ]
+  },
+  "SK1": {
+   "name": "Finnmark",
+   "capital_name": "Finnmark",
+   "capital": [
+    31,
+    4
+   ],
+   "income": 5,
+   "owner": "SK",
+   "ports": [
+    [
+     31,
+     3
+    ]
+   ]
+  },
+  "SK2": {
+   "name": "Troms",
+   "capital_name": "Troms",
+   "capital": [
+    29,
+    5
+   ],
+   "income": 6,
+   "owner": "SK",
+   "ports": [
+    [
+     29,
+     4
+    ]
+   ]
+  },
+  "SK3": {
+   "name": "Norrbotten",
+   "capital_name": "Norrbotten",
+   "capital": [
+    29,
+    7
+   ],
+   "income": 7,
+   "owner": "SK",
+   "ports": [
+    [
+     29,
+     7
+    ]
+   ]
+  },
+  "SK4": {
+   "name": "Nordland",
+   "capital_name": "Nordland",
+   "capital": [
+    27,
+    7
+   ],
+   "income": 8,
+   "owner": "SK",
+   "ports": [
+    [
+     26,
+     7
+    ]
+   ]
+  },
+  "SK5": {
+   "name": "Innlandet",
+   "capital_name": "Innlandet",
+   "capital": [
+    24,
+    9
+   ],
+   "income": 9,
+   "owner": "SK",
+   "ports": [
+    [
+     23,
+     9
+    ]
+   ]
+  },
+  "SK6": {
+   "name": "Dalarnas",
+   "capital_name": "Dalarnas",
+   "capital": [
+    27,
+    11
+   ],
+   "income": 9,
+   "owner": "SK",
+   "ports": [
+    [
+     26,
+     11
+    ]
+   ]
+  },
+  "SK7": {
+   "name": "Vestland",
+   "capital_name": "Vestland",
+   "capital": [
+    23,
+    11
+   ],
+   "income": 7,
+   "owner": "SK",
+   "ports": [
+    [
+     22,
+     11
+    ]
+   ]
+  },
+  "SK8": {
+   "name": "Stockholm",
+   "capital_name": "Stockholm",
+   "capital": [
+    29,
+    12
+   ],
+   "income": 7,
+   "owner": "SK",
+   "ports": [
+    [
+     29,
+     12
+    ]
+   ]
+  },
+  "SK9": {
+   "name": "Jönköping",
+   "capital_name": "Jönköping",
+   "capital": [
+    27,
+    14
+   ],
+   "income": 6,
+   "owner": "SK",
+   "ports": [
+    [
+     26,
+     14
+    ]
+   ]
+  },
+  "RU1": {
+   "name": "Murmansk",
+   "capital_name": "Murmansk",
+   "capital": [
+    35,
+    4
+   ],
+   "income": 13,
+   "owner": "RU",
+   "ports": [
+    [
+     35,
+     4
+    ]
+   ]
+  },
+  "RU2": {
+   "name": "Karelien",
+   "capital_name": "Karelien",
+   "capital": [
+    33,
+    8
+   ],
+   "income": 18,
+   "owner": "RU",
+   "ports": [
+    [
+     32,
+     8
+    ]
+   ]
+  },
+  "RU3": {
+   "name": "Archangelsk",
+   "capital_name": "Archangelsk",
+   "capital": [
+    37,
+    9
+   ],
+   "income": 17,
+   "owner": "RU",
+   "ports": [
+    [
+     37,
+     8
+    ]
+   ]
+  },
+  "RU4": {
+   "name": "Leningrad",
+   "capital_name": "Leningrad",
+   "capital": [
+    34,
+    11
+   ],
+   "income": 10,
+   "owner": "RU",
+   "ports": [
+    [
+     34,
+     11
+    ]
+   ]
+  },
+  "RU5": {
+   "name": "Moskau",
+   "capital_name": "Moskau",
+   "capital": [
+    38,
+    14
+   ],
+   "income": 19,
+   "owner": "RU",
+   "ports": []
+  },
+  "RU6": {
+   "name": "Baltikum",
+   "capital_name": "Baltikum",
+   "capital": [
+    34,
+    14
+   ],
+   "income": 10,
+   "owner": "RU",
+   "ports": [
+    [
+     33,
+     14
+    ]
+   ]
+  },
+  "RU7": {
+   "name": "Kursk",
+   "capital_name": "Kursk",
+   "capital": [
+    41,
+    18
+   ],
+   "income": 15,
+   "owner": "RU",
+   "ports": []
+  },
+  "RU8": {
+   "name": "Belarus",
+   "capital_name": "Belarus",
+   "capital": [
+    35,
+    18
+   ],
+   "income": 12,
+   "owner": "RU",
+   "ports": []
+  },
+  "RU9": {
+   "name": "Woronesch",
+   "capital_name": "Woronesch",
+   "capital": [
+    46,
+    19
+   ],
+   "income": 13,
+   "owner": "RU",
+   "ports": [
+    [
+     47,
+     21
+    ]
+   ]
+  },
+  "RU10": {
+   "name": "Nordukraine",
+   "capital_name": "Nordukraine",
+   "capital": [
+    35,
+    20
+   ],
+   "income": 14,
+   "owner": "RU",
+   "ports": []
+  },
+  "RU11": {
+   "name": "Dnjepr",
+   "capital_name": "Dnjepr",
+   "capital": [
+    42,
+    20
+   ],
+   "income": 8,
+   "owner": "RU",
+   "ports": [
+    [
+     42,
+     21
+    ]
+   ]
+  },
+  "RU12": {
+   "name": "Rostow",
+   "capital_name": "Rostow",
+   "capital": [
+    48,
+    23
+   ],
+   "income": 12,
+   "owner": "RU",
+   "ports": [
+    [
+     47,
+     23
+    ]
+   ]
+  },
+  "RU13": {
+   "name": "Wolgograd",
+   "capital_name": "Wolgograd",
+   "capital": [
+    51,
+    24
+   ],
+   "income": 13,
+   "owner": "RU",
+   "ports": []
+  },
+  "RU14": {
+   "name": "Krim",
+   "capital_name": "Krim",
+   "capital": [
+    44,
+    24
+   ],
+   "income": 9,
+   "owner": "RU",
+   "ports": [
+    [
+     44,
+     24
+    ]
+   ]
+  }
+ },
+ "grid": [
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     SK2    SK1    SK1    RU1    RU1    ~~     RU1    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     SK2    SK2    SK2    SK1    SK1    RU1    RU1    RU1    RU1    RU1    RU1    ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     SK4    SK4    SK2    SK2    SK1    RU2    RU1    RU1    RU1    ~~     RU1    ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     SK4    SK4    SK4    SK3    SK3    SK3    RU2    RU2    RU2    RU2    RU3    ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     SK4    SK4    SK3    SK3    ~~     ~~     RU2    RU2    RU2    RU3    RU3    RU3    ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN1    ~~     ~~     ~~     ~~     ~~     ~~     ~~     SK5    SK5    SK5    SK4    SK3    SK3    ~~     ~~     RU2    RU2    RU2    RU3    RU3    RU3    RU3    ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     SK7    SK5    SK5    SK5    SK6    SK6    SK6    ~~     ~~     RU2    RU2    RU2    RU2    RU3    RU3    RU3    RU3    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN1    ~~     ~~     ~~     SK7    SK7    SK5    SK5    SK6    SK6    SK8    ~~     ~~     RU2    RU2    RU2    ~~     RU3    RU3    RU3    RU3    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN1    ~~     ~~     ~~     ~~     ~~     SK7    SK7    SK7    SK5    SK6    SK6    SK8    SK8    ~~     ~~     ~~     ~~     RU4    ~~     RU4    RU3    RU5    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN1    EN1    EN1    ~~     ~~     ~~     ~~     ~~     SK7    ~~     ~~     SK6    SK6    SK8    SK8    ~~     ~~     ~~     RU4    RU4    RU4    RU4    RU5    RU5    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN2    EN2    EN2    EN1    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     SK9    SK9    SK8    ~~     SK8    ~~     RU6    ~~     RU4    RU4    RU4    RU5    RU5    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN4    ~~     ~~     EN2    EN2    ~~     ~~     ~~     ~~     ~~     ~~     ~~     PR1    ~~     SK9    SK9    SK9    ~~     ~~     ~~     RU6    RU6    RU6    RU4    RU5    RU5    RU5    RU5    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN6    EN4    EN4    ~~     EN5    EN3    EN3    ~~     ~~     ~~     ~~     ~~     PR1    PR1    ~~     ~~     SK9    ~~     ~~     ~~     ~~     PR2    RU6    RU6    RU6    RU5    RU5    RU5    RU5    RU5    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN6    EN6    EN6    EN4    ~~     EN5    EN5    EN3    ~~     ~~     ~~     ~~     ~~     PR1    PR1    ~~     ~~     ~~     ~~     ~~     PR2    ~~     PR2    RU6    RU6    RU6    RU8    RU5    RU5    RU5    RU5    RU5    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN6    ~~     ~~     EN8    EN5    EN5    EN3    EN7    ~~     ~~     ~~     PR5    ~~     PR1    PR1    PR3    PR3    PR3    PR2    PR2    PR2    PR2    RU8    RU8    RU8    RU8    RU8    RU7    RU7    RU7    RU7    RU7    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN8    EN8    EN7    EN7    EN7    ~~     PR5    PR5    PR5    PR5    PR7    PR3    PR3    PR3    PR6    PR3    PR4    PR4    PR4    RU8    RU8    RU8    RU8    RU8    RU7    RU7    RU7    RU7    RU7    RU7    RU9    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     EN8    ~~     EN8    EN7    EN7    ~~     ~~     FR2    PR5    PR5    PR5    PR7    PR7    PR6    PR6    PR6    PR4    PR4    PR4    RU10   RU10   RU10   RU8    RU10   RU10   RU10   RU7    RU7    RU7    RU11   RU7    RU9    RU9    RU9    RU9    RU9    ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     FR3    FR2    FR2    FR1    FR1    PR7    PR7    PR7    PR6    PR6    PR6    PR4    PR8    PR8    PR8    RU10   RU10   RU10   RU10   RU10   OE1    OE1    OE1    RU11   RU11   RU11   RU9    RU9    RU9    RU9    RU9    RU12   RU13   ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     FR4    FR4    FR4    FR4    FR3    FR3    FR2    FR2    FR1    FR1    PR7    PR10   PR7    PR9    PR9    PR9    PR8    PR8    PR8    PR8    RU10   RU10   RU10   OE2    OE2    OE1    OE1    OE1    RU11   RU11   RU11   RU14   RU9    RU14   RU9    RU12   RU12   RU13   RU13   ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     FR4    FR4    FR5    FR3    FR3    FR2    FR2    FR1    FR6    PR10   PR10   PR10   PR10   PR9    PR9    PR9    OE4    PR8    OE4    OE3    OE3    OE2    OE2    OE2    OE1    OE1    OS1    RU11   ~~     RU14   RU14   RU14   ~~     ~~     RU12   RU12   RU13   RU13   ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     FR5    FR5    FR5    FR3    FR7    FR7    FR6    FR6    PR10   PR10   PR10   OE6    PR9    OE5    OE4    OE4    OE4    OE3    OE3    OE3    OE2    OE2    OE2    OE7    OE1    OS1    OS1    ~~     ~~     RU14   ~~     ~~     RU12   RU12   RU12   RU13   RU13   RU13   ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     FR5    FR5    FR5    FR7    FR7    FR7    FR6    FR6    IT1    OE6    OE6    OE6    OE6    OE5    OE5    OE9    OE4    OE3    OE3    OE8    OE2    OE2    OE2    OE7    OE7    OS1    ~~     ~~     RU14   RU14   RU14   ~~     RU12   RU12   RU12   RU13   RU13   RU13   ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     OE11   ~~     ~~     ~~     ~~     ~~     ~~     FR8    FR8    FR7    FR7    FR7    FR9    FR6    IT1    IT1    IT1    OE6    OE5    OE5    OE5    OE9    OE9    OE9    OE8    OE8    OE8    OE8    OE8    OE7    OE7    OS1    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     RU12   OS2    RU13   RU13   ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     OE11   OE11   ES1    ES1    ~~     ~~     ~~     FR8    FR8    FR8    FR10   FR10   FR9    FR9    FR9    IT1    IT1    IT2    IT2    IT2    ~~     ~~     OE9    OE9    OE9    OE10   OE8    OE8    OE8    OE8    OE7    OS8    OS1    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     OS2    OS2    OS2    ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     OE11   OE11   ES1    ES1    ES3    ES3    ES3    ES2    FR8    FR10   FR10   ~~     FR10   FR9    FR9    ~~     ~~     ~~     IT2    IT2    ~~     ~~     ~~     OE9    OE10   OE10   OE10   OS4    OS4    OS8    OS8    OS6    OS6    OS6    ~~     ~~     ~~     OS5    OS5    OS5    OS3    OS3    OS3    OS3    OS2    OS2    ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ES6    ES4    ES4    ES1    ES5    ES3    ES3    ES3    ES2    ES2    ES2    FR10   ~~     ~~     ~~     ~~     ~~     FR11   ~~     IT2    IT4    IT4    ~~     ~~     ~~     OE10   OE10   OS4    OS4    OS4    OS8    OS8    OS6    OS6    OS6    ~~     OS5    OS5    OS5    OS5    OS5    OS3    OS3    OS3    OS7    OS7    OS7    ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ES6    ES4    ES4    ES4    ES5    ES5    ES5    ES3    ES2    ES2    ~~     ~~     ~~     ~~     ~~     ~~     ~~     FR11   ~~     ~~     IT4    IT4    IT3    ~~     ~~     ~~     ~~     OE10   OS9    OS4    OS8    OS8    ~~     OS6    ~~     ~~     OS5    OS5    OS5    OS5    OS10   OS3    OS10   OS7    OS7    OS7    ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ES6    ES6    ES8    ES4    ES5    ES5    ES7    ES7    ES7    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     IT3    IT3    IT3    IT6    ~~     ~~     OS9    OS9    OS9    ~~     ~~     ~~     ~~     OS11   OS11   OS11   OS11   OS10   OS10   OS10   OS10   OS10   OS10   ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ES6    ES6    ES8    ES8    ES9    ES5    ES7    ES7    ES7    ~~     ~~     ES2    ~~     ~~     ~~     ~~     IT5    IT5    ~~     ~~     ~~     ~~     ~~     IT3    IT6    IT6    ~~     OS9    OS9    OS12   OS12   ~~     ~~     ~~     OS11   OS11   OS11   OS11   OS10   OS10   OS10   OS10   OS10   OS10   ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ES8    ES8    ES8    ES9    ES9    ES9    ES7    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     IT5    IT5    ~~     ~~     ~~     ~~     ~~     ~~     IT6    ~~     ~~     ~~     ~~     OS12   OS12   OS12   ~~     ~~     OS11   OS11   OS11   OS11   ~~     OS10   OS10   OS10   ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ES8    ~~     ES9    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     IT7    ~~     IT7    ~~     ~~     ~~     ~~     ~~     ~~     OS12   OS12   ~~     ~~     ~~     ~~     OS11   ~~     OS11   ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     MA7    ~~     MA3    ~~     MA2    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     IT7    IT7    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     OS13   OS13   OS13   ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     ~~     MA7    MA7    MA7    MA3    MA3    MA2    MA2    MA2    MA6    MA6    MA6    MA5    MA5    MA1    MA1    MA1    MA1    MA4    MA4    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "~~     ~~     ~~     ~~     ~~     MA7    MA7    MA7    MA3    MA3    MA3    MA3    MA2    MA2    MA6    MA6    MA6    MA5    MA5    MA5    MA5    MA1    MA1    MA4    MA4    MA4    ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ~~     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##     ##",
+  "..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ~~     ..     ##     ..     ##     ..     ##     ..     ##     ..     ##     .."
+ ],
+ "start_armies": [],
+ "rules": {}
+}
