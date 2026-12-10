@@ -2,6 +2,7 @@
 // and the AI ruleset, then save through PUT /api/maps/{name} (the server validates with the engine's map loader).
 // Looks come from the map's theme.json; nothing here is game logic beyond keeping the map self-consistent.
 import { api } from './api.js';
+import * as R from './render.js';
 import { neighbours, parseGrid } from './hex.js';
 
 const $ = id => document.getElementById(id);
@@ -20,7 +21,8 @@ let M = null, T = {}, grid = [], defaults = {}, S = 14, tool = 'select', sel = n
 let curOwner = '';   // the "current player": owner preselected for new provinces; set by the picker
 // Undo/redo: snapshots of the whole editable model (map, grid, nation colours, selection) before each change.
 const UNDO_MAX = 100; let undo = [], redo = [], strokeRec = false, inputEl = null;
-const snap = () => JSON.stringify({ M, grid, nc: T.nation_colors, sel });
+const seaOf = () => ({ fill: seaFill(), spots: T.sea_spots || [], amount: T.sea_spot_amount ?? 0.6 });
+const snap = () => JSON.stringify({ M, grid, nc: T.nation_colors, sea: seaOf(), sel });
 // Call right before every model change. A paint stroke (pointer held down) is one step; so is a run of edits in one input field.
 function record() {
   if (painting) { if (strokeRec) return; strokeRec = true; }
@@ -29,6 +31,7 @@ function record() {
 const recInput = el => { if (inputEl !== el) { record(); inputEl = el; } };
 function restore(str) {
   const o = JSON.parse(str); M = o.M; grid = o.grid; T.nation_colors = o.nc;
+  (T.terrain = T.terrain || {})[SEA] = { ...(T.terrain[SEA] || {}), fill: o.sea.fill }; T.sea_spots = o.sea.spots; T.sea_spot_amount = o.sea.amount;
   sel = o.sel && provs()[o.sel] ? o.sel : Object.keys(provs())[0] || null; dirty = true; inputEl = null; buildAll();
 }
 function stepHistory(from, to, what) {
@@ -36,6 +39,26 @@ function stepHistory(from, to, what) {
   to.push(snap()); restore(from.pop()); msg(what === 'undo' ? 'Rückgängig gemacht (Strg+Z). Wiederholen mit Strg+Y.' : 'Wiederhergestellt.');
 }
 let svg, gCells, gBorders, gMarks;
+// "Echte Ansicht": the game's own renderer (render.js) on the map as edited, read-only. Rebuilt (debounced) when colours change.
+let preview = false, previewReady = false, previewTimer = 0;
+function showPreview() {
+  const owners = {}, provinces = {};
+  for (const [c, p] of Object.entries(provs())) { owners[c] = p.owner || null; if (p.capital) provinces[c] = p; }
+  R.resetLook();
+  const view = previewReady ? R.getView() : null;
+  R.drawMap({ map: { ...M, grid: grid.map(r => r.join(' ')), provinces }, theme: T, owners, armies: {}, rules: {} });
+  R.setView(view);
+  previewReady = true;
+}
+function refreshPreview() {
+  if (!preview) return;
+  clearTimeout(previewTimer); previewTimer = setTimeout(showPreview, 300);
+}
+function setPreview(on) {
+  preview = on; $('ed-map').toggleAttribute('hidden', on); $('ed-preview').toggleAttribute('hidden', !on);   // SVG elements have no .hidden property
+  if (on) { if (!previewReady) R.init($('ed-preview'), {}); previewReady = false; showPreview(); }
+  renderSea();
+}
 
 const msg = (text, err) => { $('ed-msg').textContent = text || ''; $('ed-msg').className = 'msg' + (err ? ' err' : ''); };
 const provs = () => M.provinces;
@@ -46,7 +69,8 @@ const center = (c, r) => [c * 1.5 * S + S, (r + (c % 2 ? 0 : 0.5)) * SQ3 * S + S
 const hexPoints = (c, r) => { const [x, y] = center(c, r); return [0, 1, 2, 3, 4, 5].map(i => `${(x + S * Math.cos(i * Math.PI / 3)).toFixed(1)},${(y + S * Math.sin(i * Math.PI / 3)).toFixed(1)}`).join(' '); };
 const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
-const cellFill = t => isLand(t) ? colorOfNation(provs()[t].owner) : ((T.terrain || {})[t] || {}).fill || (t === SEA ? '#3d6670' : (t[0] === '#' || t[0] === '.') ? (T.background || '#222') : (T.neutral_color || '#888'));
+const seaFill = () => ((T.terrain || {})[SEA] || {}).fill || '#7ea09b';
+const cellFill = t => isLand(t) ? colorOfNation(provs()[t].owner) : ((T.terrain || {})[t] || {}).fill || (t === SEA ? seaFill() : (t[0] === '#' || t[0] === '.') ? (T.background || '#222') : (T.neutral_color || '#888'));
 
 // ---------- load / save ----------
 async function loadMapByName(name) {
@@ -104,7 +128,18 @@ async function listMaps(select) {
 
 // ---------- drawing ----------
 function buildAll() {
-  buildMap(); renderProv(); renderNations(); renderRules();
+  buildMap(); renderProv(); renderNations(); renderSea(); renderRules(); refreshPreview();
+}
+// Water colours: base colour = theme terrain "~~" fill; optional patches of further colours (theme sea_spots) woven into it in the game.
+function renderSea() {
+  const spots = T.sea_spots || [], amount = T.sea_spot_amount ?? 0.6;
+  $('ed-sea').innerHTML =
+    `<label class="inline">Grundfarbe <input type="color" data-sea="base" value="${esc(seaFill())}" title="Hauptfarbe des Wassers"></label>` +
+    `<div class="spots">${spots.map((c, i) => `<span class="spot"><input type="color" data-sea="spot" data-i="${i}" value="${esc(c)}" title="Farbe der Flecken"><button type="button" data-sea="del" data-i="${i}" title="Fleckenfarbe entfernen">✕</button></span>`).join('')}` +
+    `<button type="button" data-sea="add">+ Fleckenfarbe</button>` +
+    `<button type="button" data-sea="preview" class="${preview ? 'on' : ''}" title="Zeigt die Karte so, wie sie im Spiel aussieht (nur ansehen, zoomen mit Mausrad)">${preview ? 'Editor-Ansicht' : 'Echte Ansicht'}</button></div>` +
+    (spots.length ? `<label class="inline">Flecken-Menge <input type="range" data-sea="amount" min="0" max="1" step="0.05" value="${amount}"></label>` : '') +
+    '<p class="hint">Die Flecken sind weich ins Wasser eingewebt und erscheinen im Spiel; der Editor zeigt nur die Grundfarbe.</p>';
 }
 function buildMap() {
   const cols = Math.max(...grid.map(r => r.length));
@@ -283,7 +318,7 @@ function wire() {
   $('ed-nations').oninput = e => {
     const tr = e.target.closest('tr'), c = tr && tr.dataset.n, f = e.target.dataset.nf; if (!c || !f) return;
     recInput(e.target);
-    if (f === 'color') { T.nation_colors[c] = e.target.value; recolor(); }
+    if (f === 'color') { T.nation_colors[c] = e.target.value; recolor(); refreshPreview(); }
     else if (f === 'name') M.nations[c].name = e.target.value;
     else if (e.target.value === '') delete M.nations[c].start_gold; else M.nations[c].start_gold = Math.max(0, +e.target.value || 0);
     dirty = true;
@@ -305,6 +340,23 @@ function wire() {
     record(); M.nations[c] = { name }; T.nation_colors[c] = T.neutral_color || '#888888';
     $('ed-ncode').value = $('ed-nname').value = ''; dirty = true; msg(`Nation ${c} hinzugefügt – Farbe links wählen.`);
     renderNations(); renderProv();
+  };
+  $('ed-sea').oninput = e => {
+    const k = e.target.dataset.sea; if (!k) return;
+    recInput(e.target); refreshPreview();
+    if (k === 'base') { (T.terrain = T.terrain || {})[SEA] = { ...(T.terrain[SEA] || {}), fill: e.target.value }; recolor(); }
+    else if (k === 'spot') { T.sea_spots = [...(T.sea_spots || [])]; T.sea_spots[+e.target.dataset.i] = e.target.value; }
+    else if (k === 'amount') T.sea_spot_amount = +e.target.value;
+    dirty = true;
+  };
+  $('ed-sea').onclick = e => {
+    const k = e.target.dataset.sea;
+    if (k === 'preview') { setPreview(!preview); return; }
+    if (k !== 'add' && k !== 'del') return;
+    record(); T.sea_spots = [...(T.sea_spots || [])];
+    if (k === 'add') T.sea_spots.push('#1f5a82'); else T.sea_spots.splice(+e.target.dataset.i, 1);
+    if (T.sea_spot_amount == null) T.sea_spot_amount = 0.6;
+    dirty = true; renderSea(); refreshPreview();
   };
   $('ed-rules').oninput = e => {
     const k = e.target.dataset.r; if (!k) return;
@@ -333,8 +385,13 @@ function wire() {
     if (!(w >= 3 && w <= 120 && h >= 3 && h <= 80)) { msg('Größe: Breite 3–120, Höhe 3–80.', true); return; }
     newMap(w, h); $('ed-newform').hidden = true;
   };
-  $('ed-zoom-in').onclick = () => { S = Math.min(40, S + 3); buildMap(); };
-  $('ed-zoom-out').onclick = () => { S = Math.max(6, S - 3); buildMap(); };
+  const zoom = (dS, f) => {   // editor map: field size; real view: camera around the centre
+    if (!preview) { S = Math.max(6, Math.min(40, S + dS)); buildMap(); return; }
+    const v = R.getView(); if (!v) return;
+    R.setView({ x: v.x + v.w * (1 - f) / 2, y: v.y + v.h * (1 - f) / 2, w: v.w * f, h: v.h * f });
+  };
+  $('ed-zoom-in').onclick = () => zoom(3, 0.8);
+  $('ed-zoom-out').onclick = () => zoom(-3, 1.25);
   window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 }
 

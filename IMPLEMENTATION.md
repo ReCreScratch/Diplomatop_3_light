@@ -1,6 +1,6 @@
 # Diplomatio 3.0 – Implementation Plan
 
-Status: agreed plan, nothing built yet (2026-10-26). The rules themselves are in [RULES.md](RULES.md).
+Status: milestones 1–5 built, milestone 6 is next (2026-12-10). The rules themselves are in [RULES.md](RULES.md).
 
 ## 1. Goals and constraints
 - Playable online prototype for up to 12 players, each on their own device. Diplomacy runs over voice chat.
@@ -104,7 +104,8 @@ for actions. Nothing illegal can be entered.
 - **Floating toolbar** (HTML overlay next to the selected field, follows pan/zoom): count control `− N + von M`
   with quick buttons "1", "½", "Alle", the line "Ohne Befehl: R von M Div.", buttons "Rekrutieren +N" (R),
   "Abrüsten N" (D), "Gewaltmarsch an/aus" (G) and a short hint. Impossible buttons are disabled with the reason as
-  tooltip. Hotkeys: digits, +/−, Shift+wheel change N. On a capital without army only the recruit part is shown.
+  tooltip. Hotkeys: digits, +/−, mouse wheel (Ctrl+wheel zooms) change N. Click on the selected city = recruit 1, right-click = take 1 back;
+  click on a target = move order ends there, Shift+click = waypoint, right-click = last waypoint back. On a capital without army only the recruit part is shown.
 - **Move (route drawing):** with an army selected the route always follows the mouse: shortest passable path
   (province land, no range limit) from the army, or from the last waypoint, to the cursor field. A click fixes a
   waypoint; clicking the last waypoint again (or double-click, or Enter) confirms. Backspace / right-click removes
@@ -235,6 +236,8 @@ settings of the right kind. Connectivity is not checked, because provinces may h
   (panels, input, server calls) talks to it only through functions like `drawMap(state)`, `highlight(field)`,
   `showArrows(orders)`. A graphics update (textures, icons, a different renderer such as canvas or a game engine)
   means replacing this module and the theme – nothing else.
+- Look of the board: `client/texture.js` draws the paper textures (no image files). The sea base colour is `theme.json` `terrain["~~"].fill`;
+  optional `sea_spots` (list of colours) and `sea_spot_amount` (0–1) weave soft patches into the water. The map editor sets all three (section "Wasser").
 - Icons and textures go to `client/assets/` and are referenced by name from `theme.json`
   (e.g. `"textures": {"~~": "sea.png"}`), so new art drops in without code changes.
 
@@ -256,6 +259,13 @@ settings of the right kind. Connectivity is not checked, because provinces may h
 | 3 | Alliances, province selling, victory display with 10-turn rule | RULES.md section 11 works |
 | 4 | Comfort: lobby map preview, random nation reveal, pause, idle warning, surrender/spectator, kick, rejoin (G62), map editor | RULES.md section 12 works |
 | 5 | Turn archive, end-of-game statistics (curves, totals, heatmaps, titles, JSON download), video export | RULES.md 12 "Recording", "Video", "End-of-game statistics" work |
+| 6 | First big playtest on `maps/europa10`: settle the open rule questions, balance the map, rehearsal, full game, evaluation | At least six people played a game to victory, nobody dropped out because of a bug, there was enough time for diplomacy, and the five pre-game decisions are in RULES.md |
+
+Milestone 6 steps: 1) the user and their friend settle the five pre-game decisions (income per nation, start armies, turn
+time, solo victory against an ally, free AI recruits; proposals in [docs/Roadmap.html](docs/Roadmap.html)), 2) balance the
+incomes of `europa10`, 3) rehearsal with 2–3 players over the invite link (10 turns), 4) full game with 6–10 players until
+somebody wins, 5) evaluate feedback and end-of-game statistics into the list for the next milestone. Anything later is not
+decided yet.
 
 Milestone 1 build order: engine with tests on a tiny test map → server → client → real map → playtest.
 

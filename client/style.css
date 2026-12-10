@@ -193,17 +193,22 @@ svg text{pointer-events:none;font-family:var(--font-body);fill:var(--badge-fg);p
 .army .divs{font-size:15px;font-weight:700;fill:#2b1a10;stroke:none}
 .fresh{fill:#ffd24a}.army .fresh{fill:#a35c00}
 .has-fresh .badge{stroke:#ffe48a}
-.army.fleet .badge{fill:#dfe9ef;stroke:#7fa3b8}
+.army.fleet .badge{fill:#d6c192;stroke:var(--gold)}
+.army .divs2{font-size:11px;font-weight:700;fill:#2b1a10;stroke:none}
+.army .sail{stroke:#1d1008;stroke-width:1.3;stroke-linejoin:round;pointer-events:none}
+.army.fleet .divs{fill:var(--badge-fg);stroke:#2b1a10;stroke-width:2.6px}
+.army .mast{stroke:#1d1008;stroke-width:2;fill:none;pointer-events:none}
 .port{font-size:9px;fill:#1d1008;opacity:.75;pointer-events:none}
-.linkflag{font-size:9px;pointer-events:none}
+.linkflag{font-size:13px;pointer-events:none}
 .fmseal{fill:var(--seal);stroke:var(--gold);stroke-width:1;pointer-events:none}
 .fmflag{font-size:10px;font-weight:700;stroke-width:0;fill:#fbeed0}
 .cap{pointer-events:none;filter:drop-shadow(0 1px 1px #000a)}
 .border{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .ord-move{fill:none;stroke:var(--arrow);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:.95;pointer-events:none;filter:drop-shadow(0 0 2px #f6e6b8) drop-shadow(0 0 1px #f6e6b8)}
+.ord-move:not(.focus):not(.sel){opacity:.4}.mk.bare:not(.focus):not(.sel) text{opacity:.55}
 .ord-move.err,.mk.err rect,.mk.err circle{stroke:var(--bad)}
 .arrowhead{fill:var(--arrow)}.arrowhead.err{fill:var(--bad)}.arrowhead.chat{fill:#2d5fa8}
-.mk{cursor:pointer;filter:drop-shadow(0 1px 1.5px #0009)}.mk rect,.mk circle{fill:#f0e1b6;stroke:var(--seal);stroke-width:1.6}
+.mk{cursor:default;filter:drop-shadow(0 1px 1.5px #0009)}.mkx{cursor:pointer}.mk .mkx circle{fill:#a8554d;stroke:none}.mk .mkx:hover circle{fill:#c0645a}.mk .hit{fill:transparent;stroke:none}.mk.bare .mkx{opacity:0}.mk.bare:hover .mkx{opacity:1}.mk.bare text{font-size:14px}.mkx text{fill:#fff;stroke:none;font-size:9px}.mk rect,.mk circle{fill:#f0e1b6;stroke:var(--seal);stroke-width:1.6}
 .mk text{font-size:11px;font-weight:700;fill:var(--ink);stroke:#f0e1b6;stroke-width:1.2px;font-family:var(--font-head)}
 .draft{fill:none;stroke:var(--draft);stroke-width:3.2;stroke-dasharray:7 5;stroke-linecap:round;pointer-events:none;filter:drop-shadow(0 0 2px #f6e6b8)}
 .draft.bad{stroke:var(--bad)}.wp{fill:var(--draft);stroke:#f6e6b8;stroke-width:1.5;pointer-events:none}
@@ -211,8 +216,8 @@ svg text{pointer-events:none;font-family:var(--font-body);fill:var(--badge-fg);p
 .hx[data-kind=sel]{stroke:var(--sel);filter:drop-shadow(0 0 3px #ffb300);animation:pulse 1.2s ease-in-out infinite}
 .hx[data-kind=rp-from]{stroke:#7fd1ff}.hx[data-kind=rp-path]{stroke:#fff;stroke-dasharray:4 3}
 .hx[data-kind=rp-to]{stroke:#6bff8a}.hx[data-kind=rp-field]{stroke:#ff9a3a}
-.reach{pointer-events:none;fill:#ffd98a;fill-opacity:.12;stroke:#fff0c0;stroke-opacity:.3;stroke-width:1}
-.reach.attack{fill:#b3261a;fill-opacity:.2;stroke:#ff8a78}
+.reach{pointer-events:none;fill:#ffe9a8;fill-opacity:.3;stroke:#fff6d6;stroke-opacity:.95;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 2px #0008)}
+.reach.attack{fill:#d12e1f;fill-opacity:.38;stroke:#ff9d8c;stroke-opacity:1}
 .ord-move.focus{stroke-width:6}.mk.focus rect{stroke-width:3;stroke:var(--sel)}
 @keyframes pulse{50%{stroke-opacity:.4}}
 /* route drawing (input.js / render.js showRoute) */

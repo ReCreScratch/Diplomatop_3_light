@@ -68,7 +68,10 @@ function apply(v) {
 
 function refresh() {
   O.syncVirtual();   // stand-ins for units recruited this turn (they may move at once)
-  if (!Replay.active()) { R.showArrows(O.book.list, O.book.errors, ctx.G); drawStanding(); In.update(); }
+  if (!Replay.active()) {
+    // shields incl. units recruited this turn (own units only; they show as "+n" and may move at once)
+    R.drawUnits([...ctx.armyIdx.values()].flat().map(a => { const k = a.virtual ? 0 : O.incoming(a); return k ? { ...a, divisions: a.divisions + k, fresh: (a.fresh || 0) + k } : a; }));
+    R.showArrows(O.book.list, O.book.errors, ctx.G); drawStanding(); In.update(); }
   renderTop(); renderOrderList(); renderBoard(); renderReplay();
 }
 

@@ -47,15 +47,16 @@
     <select id="ed-prov" size="1"></select>
     <div id="ed-provform"></div>
     <div class="row"><select id="ed-newowner"></select> <button id="ed-newprov" type="button">Neue Provinz</button></div>
-    <h4>Ansicht</h4>
-    <div class="row"><button id="ed-zoom-out" type="button">−</button><button id="ed-zoom-in" type="button">+</button></div>
     <p class="hint" id="ed-hover">&nbsp;</p>
   </aside>
-  <div id="ed-mapwrap"><svg id="ed-map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="ed-mapcol"><div id="ed-zoom"><button id="ed-zoom-in" type="button" title="Vergrößern">+</button><button id="ed-zoom-out" type="button" title="Verkleinern">−</button></div>
+  <div id="ed-mapwrap"><svg id="ed-map" xmlns="http://www.w3.org/2000/svg"></svg><svg id="ed-preview" xmlns="http://www.w3.org/2000/svg" hidden></svg></div></div>
   <aside id="ed-side" class="panel">
     <h4>Nationen</h4>
     <div id="ed-nations"></div>
     <div class="row"><input id="ed-ncode" maxlength="3" placeholder="Kürzel" size="5"> <input id="ed-nname" maxlength="30" placeholder="Name" size="14"> <button id="ed-nadd" type="button">Hinzufügen</button></div>
+    <h4>Wasser</h4>
+    <div id="ed-sea"></div>
     <h4>Einkommen</h4>
     <p class="hint">Gleiches Einkommen für alle Spieler: wird nach Feldzahl auf die Provinzen jedes Spielers verteilt (ganze Zahlen, Summe exakt).</p>
     <div class="row"><input id="ed-incval" type="number" min="0" step="1" placeholder="Einkommen" aria-label="Einkommen je Spieler"> <button id="ed-incgo" type="button">Auf Provinzen verteilen</button></div>

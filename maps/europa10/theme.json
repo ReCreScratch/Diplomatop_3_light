@@ -6,6 +6,8 @@
  "capital_icon": "castle",
  "neutral_color": "#a39d85",
  "sea_wave": "#8fb3a6",
+ "sea_spots": [],
+ "sea_spot_amount": 0.6,
  "ink": "#2b1a10",
  "nation_colors": {
   "ES": "#d2d046",
@@ -21,10 +23,10 @@
  },
  "terrain": {
   "~~": {
-   "fill": "#0b4f86"
+   "fill": "#7ea09b"
   },
   "##": {
-   "fill": "#2f2f33"
+   "fill": "#8a7653"
   }
  },
  "textures": {},

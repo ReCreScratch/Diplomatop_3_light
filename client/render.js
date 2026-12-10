@@ -1,6 +1,8 @@
 // The ONLY module that knows about SVG and colours (IMPLEMENTATION 4.2).
 // Colours come from state.theme (theme.json) and CSS variables/classes in style.css.
 import { neighbours, parseGrid } from './hex.js';
+import { mix, multiply } from './texture.js';
+import { lookGeometry, bakeLook, natPath } from './look.js';
 
 const S = 20, SQ3 = Math.sqrt(3), NS = 'http://www.w3.org/2000/svg';
 let svg, L = {}, H = {}, theme = {}, mapKey = null, polys = {}, vb, full, down = null, hoverKey = null, rows = [], viewHooks = [], curMap = null;
@@ -52,6 +54,7 @@ export function init(svgEl, handlers) {
     if (down && down.moved) { down = null; return; }
     const m = e.target.closest && e.target.closest('[data-idx]');
     if (m) { if (H.onMarker) H.onMarker(+m.dataset.idx); return; }
+    if (e.target.closest && e.target.closest('.mk')) return;   // the order badge itself does nothing, only its x
     const f = fieldAt(e.clientX, e.clientY);
     if (f && H.onField) H.onField(f, e);
   });
@@ -62,7 +65,8 @@ export function init(svgEl, handlers) {
   });
   svg.addEventListener('wheel', e => {
     e.preventDefault();
-    if (e.shiftKey) { const d = e.deltaY || e.deltaX; if (d && H.onStep) H.onStep(d < 0 ? 1 : -1); return; }
+    const d = e.deltaY || e.deltaX;   // while a unit is selected the wheel sets the number of divisions; Ctrl + wheel always zooms
+    if (!e.ctrlKey && d && H.onStep && H.onStep(d < 0 ? 1 : -1, e.shiftKey)) return;
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
     const p = pt.matrixTransform(svg.getScreenCTM().inverse());
     const nw = Math.min(full.w, Math.max(full.w / 10, vb.w * (e.deltaY < 0 ? 0.85 : 1 / 0.85)));
@@ -92,14 +96,11 @@ export const onViewChange = fn => { viewHooks.push(fn); };
 const applyVb = () => { svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); viewHooks.forEach(fn => fn()); };
 const clear = g => { while (g.firstChild) g.removeChild(g.firstChild); };
 
-// Symbols and patterns (colours from theme.json): castle icon, sea waves.
+// Symbols (colours from theme.json): castle icon. The sea/land textures are patterns added per map in buildBase().
 function buildDefs() {
   const defs = svg.querySelector('defs');
   defs.querySelectorAll('.themed').forEach(e => e.remove());
-  const ink = theme.ink || theme.hex_outline || '#222', sea = ((theme.terrain || {})['~~'] || {}).fill || '#356';
-  const pat = mk('pattern', { id: 'sea-pat', class: 'themed', width: 24, height: 14, patternUnits: 'userSpaceOnUse' }, defs);
-  mk('rect', { width: 24, height: 14, fill: sea }, pat);
-  mk('path', { d: 'M1 4Q4 1 7 4T13 4T19 4M13 11Q16 8 19 11T25 11M-5 11Q-2 8 1 11T7 11', fill: 'none', stroke: theme.sea_wave || '#fff', 'stroke-width': 0.9, 'stroke-opacity': 0.4, 'stroke-linecap': 'round' }, pat);
+  const ink = theme.ink || theme.hex_outline || '#222';
   const sym = mk('symbol', { id: 'castle', class: 'themed', viewBox: '0 0 24 24' }, defs);
   mk('path', { d: 'M3 21V9h3V6h2v3h2V6h4v3h2V6h2v3h3v12z M10 21v-5a2 2 0 0 1 4 0v5z', fill: '#efe0b4', stroke: ink, 'stroke-width': 1.6, 'stroke-linejoin': 'round', 'fill-rule': 'evenodd' }, sym);
   mk('path', { d: 'M12 6V1.5l4 1.5-4 1.5', fill: '#8c2a1e', stroke: ink, 'stroke-width': 1, 'stroke-linejoin': 'round' }, sym);
@@ -130,20 +131,51 @@ function layoutOf(grid, P) {
   return { d, full, view };
 }
 
+// ---- Look: paper-textured sea and parchment land. look.js bakes the static parts into two bitmaps (under/over the owner colours). ----
+const PAPER = '#e6d09a';
+const landTint = col => mix(PAPER, 0.72, mix(col, 0.35, multiply(col, PAPER)));
+const landFill = owner => landTint(owner ? colorOf(owner) : (theme.neutral_color || '#888'));
+let bakeId = 0, bakeUrls = [], curOwners = {}, grainKey = '', grainTimer = 0, bakeCtx = null;
+// Country borders move when provinces change hands. The grain layer is redrawn in the background (debounced, only when the borders really
+// changed) and swapped in when ready, so the old picture stays until then and nothing flickers.
+function refreshGrain() {
+  if (!bakeCtx) return;
+  clearTimeout(grainTimer);
+  grainTimer = setTimeout(async () => {
+    const c = bakeCtx; if (!c) return;
+    const key = natPath(c.geo, curOwners);
+    if (key === grainKey) return;
+    grainKey = key;
+    const urls = await bakeLook(c.geo, theme, c.full, 1, curOwners, 'over');
+    if (bakeCtx !== c || natPath(c.geo, curOwners) !== key) { URL.revokeObjectURL(urls.over); if (bakeCtx === c) refreshGrain(); return; }
+    URL.revokeObjectURL(c.over.getAttribute('href')); c.over.setAttribute('href', urls.over); bakeUrls[1] = urls.over;
+  }, 600);
+}
+
 function buildBase(state) {
   buildDefs();
   clear(L.base); polys = {};
-  const grid = rows = parseGrid(state.map.grid), P = state.map.provinces;
-  const border = mk('path', { class: 'border', stroke: theme.province_border || '#fff', 'stroke-width': 2.4, 'stroke-opacity': 0.85 }, null);
-  grid.forEach((row, r) => row.forEach((tok, c) => {
-    if (tok === '..') return;
-    const { x, y } = centre([c, r]);
-    const poly = mk('polygon', { points: hexPts(x, y), stroke: theme.hex_outline || '#000', 'stroke-width': 0.5, 'stroke-opacity': P[tok] ? 0.22 : 0.08, class: P[tok] ? 'land' : 'terr' }, L.base);
-    if (P[tok]) (polys[tok] = polys[tok] || []).push(poly);
-    else poly.setAttribute('fill', tok === '~~' ? 'url(#sea-pat)' : ((theme.terrain || {})[tok] || {}).fill || '#444');
-  }));
-  const lay = layoutOf(grid, P);
-  border.setAttribute('d', lay.d); L.base.appendChild(border);
+  const grid = rows = parseGrid(state.map.grid), P = state.map.provinces, lay = layoutOf(grid, P);
+  const geo = lookGeometry(grid, P, S, centre);
+  const layer = () => mk('image', { x: 0, y: 0, width: lay.full.w, height: lay.full.h, preserveAspectRatio: 'none', 'pointer-events': 'none' }, L.base);
+  const under = layer();   // sea, shadow, terrain
+  for (const cell of geo.cells) if (P[cell.tok]) (polys[cell.tok] = polys[cell.tok] || []).push(mk('path', { d: cell.d, class: 'land', 'stroke-width': 0.6 }, L.base));
+  const over = layer();    // parchment grain, burnt coast, grid, borders
+  const id = ++bakeId;
+  bakeCtx = { geo, full: lay.full, over };
+  grainKey = natPath(geo, curOwners);   // the first bake already uses these owners
+  const bake = pass => {
+    const owners = { ...curOwners };
+    return bakeLook(geo, theme, lay.full, pass, owners).then(urls => {
+      if (id !== bakeId) { Object.values(urls).forEach(u => URL.revokeObjectURL(u)); return; }
+      bakeUrls.forEach(u => URL.revokeObjectURL(u)); bakeUrls = [urls.under, urls.over];
+      under.setAttribute('href', urls.under); over.setAttribute('href', urls.over);
+      grainKey = natPath(geo, owners); refreshGrain();   // owners may have changed while baking
+      if (pass === 0) (window.requestIdleCallback || setTimeout)(() => { if (id === bakeId) bake(1); });   // sharper bitmap when idle
+    });
+  };
+  bake(0);
+
   for (const p of Object.values(P)) for (const f of p.ports || []) {   // ports: a small anchor at the field's sea-side edge
     const { x, y } = centre(f), t = txt(L.base, x + S * 0.5, y + S * 0.45, theme.port_icon || '⚓', 'port');
     const ti = mk('title', {}, t); ti.textContent = 'Hafen von ' + p.name;
@@ -160,18 +192,26 @@ function buildBase(state) {
   applyVb();
 }
 
+// Editor preview: force a rebuild on the next drawMap (the map name does not change while editing), keep or restore the camera.
+export const resetLook = () => { mapKey = null; };
+export const getView = () => (vb ? { ...vb } : null);
+export const setView = v => { if (v) { vb = { ...v }; applyVb(); } };
+// Redraw the unit shields from a list (own pending recruits included, see game.js refresh).
+export const drawUnits = list => drawArmies(list);
 export function drawMap(state) {
   theme = state.theme || {};
   svg.style.background = theme.background || '#000';
+  curOwners = { ...state.owners };
   if (mapKey !== state.map.name) { mapKey = state.map.name; buildBase(state); }
   curMap = state.map; curRules = state.rules || curRules;
   paintOwners(state.owners);
   drawArmies(Object.values(state.armies));
 }
 function paintOwners(owners) {
+  curOwners = { ...owners }; refreshGrain();
   for (const tok in polys) {
     const o = owners[tok];
-    for (const p of polys[tok]) p.setAttribute('fill', o ? colorOf(o) : (theme.neutral_color || '#888'));
+    for (const p of polys[tok]) { p.setAttribute('fill', landFill(o)); p.setAttribute('stroke', landFill(o)); }
   }
 }
 function drawArmies(list) {
@@ -182,31 +222,48 @@ function drawArmies(list) {
 // Unit types are data: a unit whose type has terrain 'sea' is a fleet.
 const isFleet = a => ((curRules.unit_types || {})[a.unit || curRules.land_unit] || {}).terrain === 'sea';
 let curRules = {};
+// A linked fleet + army on one field are drawn as ONE joint icon (the fleet's ship carries the army's number); not during the replay.
+let combineLinked = true;
+const partnerOf = (a, list) => (combineLinked && a.linked && (list || []).find(b => b.id === a.linked && b.field.join() === a.field.join())) || null;
 // Shield offset: a fleet and an army sharing a sea field sit side by side.
 const shareOffset = (a, list) => {
+  if (partnerOf(a, list)) return 0;
   const k = a.field.join(), mates = (list || []).filter(b => b.field.join() === k);
   return mates.length < 2 ? 0 : (isFleet(a) ? -S * 0.55 : S * 0.55);
 };
+// Centre of a unit's shield (shared fields: side by side; cities: shifted down).
+const tokenPoint = (a, list) => { const c = centre(a.field); return { x: c.x + shareOffset(a, list), y: c.y + (capKeys().has(a.field.join()) ? S * 0.35 : 0) }; };
 // One unit shield in L.armies (returns its <g>); also used by the replay block at the end of this file.
 function armyToken(a, caps, list) {
   const capSet = caps || new Set(Object.values(curMap.provinces).map(p => p.capital.join()));
   {
+    const partner = partnerOf(a, list);
+    if (partner && !isFleet(a)) return null;   // the fleet's icon stands for both
     const c = centre(a.field), x = c.x + shareOffset(a, list), y = c.y, yy = y + (capSet.has(a.field.join()) ? S * 0.35 : 0);
     const fresh = a.fresh || 0, label = String(a.divisions - fresh) + (fresh ? '+' + fresh : '');
     // light parchment shield with a band in the owner's colour, so it stands out on its own land
-    const w = Math.max(24, label.length * 9 + 12), l = x - w / 2, r = x + w / 2, t0 = yy - 13;
+    const plabel = partner ? String(partner.divisions) : '', w = Math.max(24, Math.max(label.length, plabel.length) * 9 + 12), l = x - w / 2, r = x + w / 2, t0 = yy - 13;
     const sh = `M${l} ${t0}H${r}V${yy + 3}Q${r} ${yy + 9} ${x} ${yy + 13}Q${l} ${yy + 9} ${l} ${yy + 3}Z`;
     const fleet = isFleet(a);
     const g = mk('g', { class: 'army' + (fleet ? ' fleet' : '') + (fresh ? ' has-fresh' : ''), 'data-army': a.id }, L.armies);
-    // fleets: a hull-shaped badge instead of the shield
-    const hull = `M${l - 3} ${t0 + 4}H${r + 3}L${r - 3} ${yy + 10}H${l + 3}Z`;
-    mk('path', { d: fleet ? hull : sh, class: 'badge-rim' }, g);
-    mk('path', { d: fleet ? hull : sh, class: 'badge' }, g);
-    mk('rect', { x: l, y: t0, width: w, height: 6, fill: colorOf(a.owner), class: 'badge-chief' }, g);
-    const t = txt(g, x, yy + 2, '', 'divs');
+    // fleets: a ship seen from the front: neutral hull, one sail in the owner's colour carrying the number
+    const hull = `M${l + 3} ${yy - 3}H${r - 3}L${r - 8} ${yy + 12}H${l + 8}Z`;
+    // linked pair: the hull is a squat army shield (wider than high) carrying the divisions
+    const hullShield = `M${l - 3} ${yy - 3}H${r + 3}V${yy + 3}Q${r + 3} ${yy + 8} ${x} ${yy + 13}Q${l - 3} ${yy + 8} ${l - 3} ${yy + 3}Z`;
+    if (fleet) {
+      mk('path', { d: `M${x} ${yy - 30}V${yy - 3}`, class: 'mast' }, g);
+      mk('path', { d: `M${l} ${yy - 27}H${r}V${yy - 7}Q${x} ${yy - 2} ${l} ${yy - 7}Z`, class: 'sail', fill: colorOf(a.owner) }, g);
+    }
+    const body = fleet ? (partner ? hullShield : hull) : sh;
+    mk('path', { d: body, class: 'badge-rim' }, g);
+    mk('path', { d: body, class: 'badge' }, g);
+    if (partner) mk('rect', { x: l - 3, y: yy - 3, width: w + 6, height: 4, fill: colorOf(a.owner), class: 'badge-chief' }, g);
+    if (!fleet) mk('rect', { x: l, y: t0, width: w, height: 6, fill: colorOf(a.owner), class: 'badge-chief' }, g);
+    const t = txt(g, x, fleet ? yy - 15 : yy + 2, '', 'divs');
     const s1 = mk('tspan', {}, t); s1.textContent = String(a.divisions - fresh);
     if (fresh) { const s2 = mk('tspan', { class: 'fresh' }, t); s2.textContent = '+' + fresh; }
-    if (a.linked) txt(g, r + 2, t0 + 2, '⛓', 'linkflag');
+    if (partner) { const t2 = txt(g, x, yy + 8, '', 'divs2'); t2.textContent = plabel; }   // the army's divisions on the hull
+    if (a.linked) txt(g, r + 3, fleet ? yy - 20 : t0 + 2, '⛓', 'linkflag');
     if (a.forced_march && !fleet && !(rows[a.field[1]] && rows[a.field[1]][a.field[0]] === '~~')) {
       mk('circle', { cx: l - 1, cy: t0 + 3, r: 6, class: 'fmseal' }, g);
       txt(g, l - 1, t0 + 3, '»', 'fmflag');
@@ -218,14 +275,18 @@ function armyToken(a, caps, list) {
 // Orders as arrows/markers. errors[i] = list of German strings for orders[i]. Click -> handlers.onMarker(i).
 export function showArrows(orders, errors, state) {
   clear(L.orders);
-  let seq = 0; const stack = {};
-  const marker = (idx, x, y, s, errs, title) => {
-    const g = mk('g', { class: 'mk' + (errs.length ? ' err' : ''), 'data-idx': idx, 'data-ord': idx }, L.orders);
-    const w = Math.max(16, s.length * 6.5 + 9);
-    mk('rect', { x: x - w / 2, y: y - 8, width: w, height: 16, rx: 8 }, g);
+  const stack = {};
+  const marker = (idx, x, y, s, errs, title, bare, armyId) => {
+    const g = mk('g', { class: 'mk' + (bare ? ' bare' : '') + (errs.length ? ' err' : ''), 'data-idx': idx, 'data-ord': idx, 'data-army': armyId || '' }, L.orders);
+    g.onmouseenter = () => focusOrder(idx); g.onmouseleave = () => focusOrder(null);
+    const w = Math.max(16, s.length * 6.5 + 9), l = x - w / 2;   // the label; a small red x sticks out of its top right corner and removes the order
+    mk('rect', { x: l, y: y - 8, width: w, height: 16, rx: 8, class: bare ? 'hit' : '' }, g);   // bare: no visible badge, only a hover area
     txt(g, x, y, s, '');
     const ti = mk('title', {}, g);
-    ti.textContent = (title || '') + (errs.length ? '\n' + errs.join('\n') : '') + '\n(Klick: Befehl löschen)';
+    ti.textContent = (title || '') + (errs.length ? '\n' + errs.join('\n') : '') + '\n(×: Befehl löschen)';
+    const xb = mk('g', { class: 'mkx', 'data-idx': idx }, g);
+    mk('circle', { cx: l + w - 1, cy: y - 8, r: 5 }, xb);
+    txt(xb, l + w - 1, y - 8, '×', '');
   };
   const slot = (k, x, y) => { stack[k] = (stack[k] || 0) + 1; return { x: x + (stack[k] - 1) * 4, y: y + (stack[k] - 1) * 12 }; };
   orders.forEach((o, i) => {
@@ -233,11 +294,12 @@ export function showArrows(orders, errors, state) {
     const ref = /^@(\d+),(\d+)$/.exec(o.army || '');   // '@c,r': units recruited / built there this turn
     const army = o.army && (state.armies[o.army] || (ref && { field: [+ref[1], +ref[2]] }));
     if (o.type === 'move' && army) {
-      const pts = [army.field, ...o.path].map(centre);
+      const own = state.armies[o.army], pts = [army.field, ...o.path].map(centre);
+      if (own) pts[0] = tokenPoint(own, Object.values(state.armies));   // the arrow starts at the unit's shield (fleet and army side by side)
       const ps = pts.map(p => p.x + ',' + p.y).join(' ');
-      mk('polyline', { points: ps, class: 'ord-move' + (errs.length ? ' err' : ''), 'data-ord': i, 'marker-end': `url(#ah${errs.length ? 'e' : ''})` }, L.orders);
-      const a = pts[0], b = pts[1] || pts[0];
-      marker(i, (a.x + b.x) / 2, (a.y + b.y) / 2, String(++seq), errs, `Zug ${seq}: ${o.count} Div.`);
+      mk('polyline', { points: ps, class: 'ord-move' + (errs.length ? ' err' : ''), 'data-ord': i, 'data-army': o.army, 'marker-end': `url(#ah${errs.length ? 'e' : ''})` }, L.orders);
+      const m = (pts.length - 1) / 2, p0 = pts[Math.floor(m)], p1 = pts[Math.ceil(m)];   // middle of the route
+      marker(i, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2, String(o.count), errs, `Zug: ${o.count} Div.`, true, o.army);
     } else if (o.type === 'recruit' || o.type === 'build_ship') {
       const c = centre(o.field), p = slot('r' + o.field, c.x + 9, c.y - 11);
       marker(i, p.x, p.y, '+' + o.count, errs, o.type === 'recruit' ? 'Rekrutieren' : 'Schiffe bauen');
@@ -273,6 +335,11 @@ export function setReach(cells) {
     const { x, y } = centre(f);
     mk('polygon', { points: hexPts(x, y), class: 'reach ' + kind }, L.reach);
   }
+}
+// Moves of the selected army stay fully visible (the others are greyed out until hovered).
+export function emphasizeArmy(id) {
+  L.orders.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));
+  if (id) L.orders.querySelectorAll('[data-army]').forEach(e => { if (e.dataset.army === id) e.classList.add('sel'); });
 }
 // Emphasise the map elements of order i (order list hover); null = none.
 export function focusOrder(i) {
@@ -329,6 +396,7 @@ const ease = 'cubic-bezier(.4,0,.2,1)';
 
 // Replay mode: hides order arrows and selection overlays, blocks nothing else (input is ignored by the caller).
 export function setReplayMode(on) {
+  combineLinked = !on;
   svg.classList.toggle('replaying', !!on);
   for (const n of ['orders', 'draft', 'reach', 'hi']) L[n].style.display = on ? 'none' : '';
   if (!on) clear(fxLayer());
@@ -358,11 +426,12 @@ export function animateToken(g, fields, msPerHex) {
 }
 // Change a province's colour smoothly (the base fill already switches, the animation fades from the old one).
 export function setProvinceFill(code, owner, ms) {
-  const to = owner ? colorOf(owner) : (theme.neutral_color || '#888');
+  const to = landFill(owner);
+  curOwners[code] = owner || null; refreshGrain();
   const jobs = [];
   for (const p of polys[code] || []) {
     const from = p.getAttribute('fill');
-    p.setAttribute('fill', to);
+    p.setAttribute('fill', to); p.setAttribute('stroke', to);
     if (ms > 0) jobs.push(p.animate([{ fill: from }, { fill: to }], { duration: ms, easing: ease }).finished.catch(() => {}));
   }
   return Promise.all(jobs);
@@ -371,7 +440,7 @@ export function setProvinceFill(code, owner, ms) {
 export function flashProvince(code, ms, cls = 'fx-prov') {
   const jobs = [];
   for (const p of polys[code] || []) {
-    const c = mk('polygon', { points: p.getAttribute('points'), class: cls }, fxLayer());
+    const c = mk('path', { d: p.getAttribute('d'), class: cls }, fxLayer());
     jobs.push(c.animate([{ opacity: 0 }, { opacity: 0.85 }, { opacity: 0 }], { duration: ms }).finished.catch(() => {}).then(() => c.remove()));
   }
   return Promise.all(jobs);

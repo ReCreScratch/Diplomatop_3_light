@@ -57,7 +57,9 @@ export function thisTurn(a, path) {
   return n;
 }
 // several moves may split one army (G56); together they use at most its movable divisions
-export const movableLeft = a => Math.max(0, movable(a) + incoming(a) - sum('disband', a.id) - sum('move', a.id));
+// a linked pair moves as one: a group move order of either unit (the fleet's, or the army's when it stays at sea) uses up both
+const groupMoved = a => { const p = partnerOf(a); return !!p && book.list.some(o => o.type === 'move' && (o.army === a.id || o.army === p.id) && ctx.G.armies[o.army] && groupMove(ctx.G.armies[o.army], o.path)); };
+export const movableLeft = a => groupMoved(a) ? 0 : Math.max(0, movable(a) + incoming(a) - sum('disband', a.id) - sum('move', a.id));
 export const disbandMax = a => a.virtual ? 0 : Math.max(0, a.divisions - sum('disband', a.id) - sum('move', a.id));
 // units of this unit on the field that this turn's valid recruit / build orders add (they may move at once: recruits_can_move_same_turn)
 export function incoming(a) {
@@ -112,9 +114,31 @@ export function add(o) {
       : o.type === 'disband' ? merge('disband', x => x.army === o.army)
       : o.type === 'send_gold' ? merge('send_gold', x => x.to === o.to) : null;
     if (m) { if (o.type === 'send_gold') m.amount += o.amount; else m.count += o.count; return m; }
+    if (o.type === 'link') {   // linking cancels every active march of both units: this turn's moves and standing routes
+      for (const id of [o.fleet, o.army]) {
+        book.list = book.list.filter(x => !(x.type === 'move' && x.army === id));
+        const u = ctx.G.armies[id];
+        if (u && u.route && u.route.length && !halted(u)) book.list.push({ type: 'halt', army: id });
+      }
+    }
     book.list.push(o);
     return o;
   });
+}
+// Takes one unit back from the recruit / build order on a field (the order goes when it reaches 0). Returns false if there is none.
+export function removeOne(type, field) {
+  const o = book.list.find(x => x.type === type && x.field[0] === field[0] && x.field[1] === field[1]);
+  if (!o) return false;
+  commit(() => { if (o.count > 1) o.count -= 1; else book.list.splice(book.list.indexOf(o), 1); });
+  return true;
+}
+// Takes back the last move order of a unit (or of its linked partner, which moves with it). Returns false if there is none.
+export function removeLastMove(a) {
+  const p = partnerOf(a), ids = [a.id, p && p.id];
+  for (let i = book.list.length - 1; i >= 0; i--) {
+    if (book.list[i].type === 'move' && ids.includes(book.list[i].army)) { commit(() => { book.list.splice(i, 1); }); return true; }
+  }
+  return false;
 }
 export function removeAt(i) { if (i >= 0 && i < book.list.length) commit(() => { book.list.splice(i, 1); }); }
 export function setForcedMarch(a, on) {

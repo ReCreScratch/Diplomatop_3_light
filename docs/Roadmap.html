@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diplomatio Roadmap</title>
+<meta name="claude:search" content="Roadmap für Diplomatio, ein rundenbasiertes Strategiespiel auf Sechseckfeldern. Zeigt die fünf fertigen Meilensteine, den nächsten (erste große Testpartie) mit Schritten und offenen Entscheidungen und mögliche spätere Ziele.">
+<style>
+/* VOICE  Arbeitsdokument, gleiche Familie wie Spieluebersicht.html
+   IDEA   Roadmap als Marschbefehl: Erreichtes ist besetzt, das Ziel trägt die Fahne, der Rest ist gestrichelt
+   PICTURE Route aus Sechseckfeldern
+   COLOUR Meerblau, Weiß, Goldgelb
+   TYPE   Bahnschrift + Segoe UI
+   LAYOUT Titel, Route über die volle Breite; schmal: Route senkrecht */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a26);--ink:light-dark(#13222e,#e8eff4);--soft:light-dark(#4c5f6d,#a3b5c2);--line:light-dark(#d3dde4,#2a3f50);--tint:light-dark(#eaf2f8,#142a3b);--sea:#0b4f86;--gold:#f5cd5f;--link:light-dark(#0b4f86,#8cc4f0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.hex{font-family:Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px);margin:0 0 14px}
+h2{font-size:30px;margin:0 0 10px}
+h3{font-size:20px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--link)}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+header{background:var(--sea);color:#fff;padding-block:40px 44px}
+header p{font-size:18px}
+.route{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1fr) minmax(0,1.5fr) repeat(3,minmax(0,1fr));align-items:start}
+.route li{position:relative;text-align:center;padding:0 5px;font-size:14px;line-height:1.35}
+.route li::before{content:"";position:absolute;top:43px;left:-50%;width:100%;border-top:4px solid var(--gold)}
+.route li:first-child::before{display:none}
+.route .next::before{left:-33%;width:83%}
+.route .later::before{border-top:4px dashed #ffffff80}
+.route .next + li::before{left:-75%;width:125%}
+.hex{position:relative;z-index:1;width:74px;height:66px;margin:12px auto 14px;display:grid;place-items:center;font-size:25px;font-weight:700;background:var(--gold);color:#2b1a10;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.next .hex{width:104px;height:90px;margin:0 auto 14px;background:#fff;color:#0b4f86;font-size:36px}
+.later .hex{background:#3f78a5;color:#fff}
+.route b{display:block;font-size:15px}
+.next b{font-size:20px;font-family:Bahnschrift,"Segoe UI",sans-serif}
+.later span{color:#d3e6f5}
+section{padding-block:44px;border-bottom:1px solid var(--line)}
+.lead{font-size:18px;color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px}
+.steps{margin:24px 0 0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:190px minmax(0,1fr) 130px;gap:24px;padding:16px 0;border-top:1px solid var(--line)}
+.steps p{margin:0}
+.steps i{font-style:normal;color:var(--soft);font-size:14px;padding-top:2px}
+ul.done{margin:0;padding-left:20px}
+.done li{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;margin-top:18px}
+th,td{text-align:left;padding:10px 16px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+.nat{display:grid;grid-template-columns:150px minmax(0,1fr) 40px 64px;gap:10px;align-items:center;margin:5px 0}
+.nat i{display:block;height:20px;border:1px solid #2b1a1066}
+.nat b,.nat em{text-align:right;font-style:normal;font-variant-numeric:tabular-nums}
+.nat em{color:var(--soft)}
+.head{font-size:14px;color:var(--soft);align-items:end}
+footer{padding-block:24px;color:var(--soft);font-size:14px}
+@media(max-width:860px){
+.route{grid-template-columns:minmax(0,1fr);margin-top:22px}
+.route li{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:4px 0}
+.route li .hex,.route .next .hex{grid-row:1/3;margin:0 auto}
+.route li .hex{width:46px;height:41px;font-size:18px}
+.route .next .hex{width:64px;height:56px;font-size:26px}
+.route b{align-self:end}
+.route span{align-self:start}
+.route li::before,.route .next::before,.route .next + li::before{top:-50%;left:30px;width:0;height:100%;border-top:0;border-left:4px solid var(--gold)}
+.route .later::before,.route .next + li::before{border-left:4px dashed #ffffff80}
+.two{grid-template-columns:minmax(0,1fr)}
+.steps li{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+@media(max-width:600px){
+section{padding-block:32px}
+thead{display:none}
+tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+td{border:0;padding:2px 0}
+td:first-child{font-weight:600}
+td:nth-child(2)::before{content:"Heute: "}
+td:nth-child(3)::before{content:"Vorschlag: "}
+.nat{grid-template-columns:112px minmax(0,1fr) 32px 52px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Als Nächstes: die erste große Testpartie</h1>
+  <p>Alle fünf geplanten Meilensteine sind gebaut. Meilenstein 6 heißt: erst eine komplette Partie mit Freunden spielen, dann Neues bauen.</p>
+  <ol class="route">
+    <li><div class="hex">1</div><b>Grundspiel</b><span>fertig</span></li>
+    <li><div class="hex">2</div><b>Schiffe</b><span>fertig</span></li>
+    <li><div class="hex">3</div><b>Bündnisse &amp; Sieg</b><span>fertig</span></li>
+    <li><div class="hex">4</div><b>Lobby &amp; Editor</b><span>fertig</span></li>
+    <li><div class="hex">5</div><b>Statistik &amp; Video</b><span>fertig</span></li>
+    <li class="next" aria-current="step"><div class="hex">6</div><b>Große Testpartie</b><span>als Nächstes</span></li>
+    <li class="later"><div class="hex">7</div><b>Feinschliff</b><span>danach</span></li>
+    <li class="later"><div class="hex">8</div><b>Zwölf Spieler</b><span>Idee</span></li>
+    <li class="later"><div class="hex">9</div><b>Aussehen &amp; KI</b><span>Idee</span></li>
+  </ol>
+</div></header>
+
+<main>
+<section><div class="wrap two">
+  <div>
+    <h2>Warum jetzt spielen statt bauen?</h2>
+    <p>Die Technik steht: Alle 348 automatischen Tests laufen durch. Ob das Spiel Spaß macht und fair ist, können sie aber nicht zeigen.</p>
+    <p>Die Karte mit zehn Nationen ist noch ungespielt: In den Spielständen auf diesem PC kam dort keine Partie über Runde 1 hinaus. Alle Zahlen im Spiel sind deshalb geschätzt.</p>
+  </div>
+  <div>
+    <h2>Fertig, wenn …</h2>
+    <ul class="done">
+      <li>eine Partie auf „Europa (10 Nationen)“ mit mindestens sechs Leuten bis zum Sieg gespielt ist,</li>
+      <li>dabei niemand wegen eines Fehlers ausgestiegen ist,</li>
+      <li>neben den Befehlen genug Zeit zum Verhandeln blieb,</li>
+      <li>die fünf Entscheidungen unten feststehen und in den Regeln eingetragen sind.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Der Weg dorthin</h2>
+  <ol class="steps">
+    <li><h3>Entscheiden</h3><p>Die fünf Fragen unten mit deinem Freund klären.</p><i>du und dein Freund</i></li>
+    <li><h3>Karte ausgleichen</h3><p>Erträge neu verteilen. Der Editor kann das schon: ein Wert für alle Nationen, aufgeteilt nach Provinzgröße.</p><i>Claude</i></li>
+    <li><h3>Generalprobe</h3><p>Zu zweit oder dritt zehn Runden über den Einladungslink. Dabei gezielt Timer, Chat, Pause und Wiedereinstieg ausprobieren.</p><i>du und 1–2 Freunde</i></li>
+    <li><h3>Große Partie</h3><p>Sechs bis zehn Leute, bis jemand gewinnt. Ein Bündnissieg geht frühestens in Runde 14, bei 5 Minuten pro Runde also nach gut einer Stunde. Plant eher einen ganzen Abend ein.</p><i>alle</i></li>
+    <li><h3>Auswerten</h3><p>Jeder nennt, was genervt hat und was gefehlt hat. Dazu liefern die Endstatistiken Befehlszeiten, Goldkurven und Heatmaps. Daraus entsteht die Liste für Meilenstein 7.</p><i>du und Claude</i></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2>Russland verdient über fünfmal so viel wie Italien</h2>
+    <p class="lead">Das ist vor der Partie der wichtigste Punkt.</p>
+    <p>Ertrag zählt doppelt: Er bringt Gold, und er ist zugleich der Preis, den ein Angreifer für die Stadt in Divisionen zahlt. Reiche Provinzen sind also auch schwerer zu erobern.</p>
+    <p>Gleiche Erträge lösen nicht alles. Russland besitzt von Anfang an ein Viertel des Landes, allein gewinnt man mit 40&nbsp;%. Ob das stört, soll die Testpartie zeigen.</p>
+  </div>
+  <div>
+    <div class="nat head"><span>Nation</span><span>Ertrag pro Runde</span><b></b><em>Land</em></div>
+    <div id="nations"></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Fünf Entscheidungen vor der Partie</h2>
+  <table>
+    <thead><tr><th>Frage</th><th>Heute</th><th>Vorschlag für die Testpartie</th></tr></thead>
+    <tbody>
+    <tr><td>Wie viel Ertrag bekommt jede Nation?</td><td>33 bis 183</td><td>Alle 75. Das ist etwa der heutige Durchschnitt, das Tempo bleibt also ähnlich.</td></tr>
+    <tr><td>Gibt es Startarmeen?</td><td>keine</td><td>So lassen. Das Startgold reicht für 12 Divisionen, die sofort ziehen dürfen.</td></tr>
+    <tr><td>Wie lange dauert eine Runde?</td><td>ohne Zeitlimit</td><td>5 Minuten. Der Host stellt das in der Lobby ein.</td></tr>
+    <tr><td>Darf ein Einzelner mit 40&nbsp;% auch gegen seinen Verbündeten gewinnen?</td><td>ja</td><td>So lassen. Das macht Verrat möglich und passt zum Spiel.</td></tr>
+    <tr><td>Rekrutiert die KI kostenlos?</td><td>1 Division pro Stadt und Runde</td><td>So lassen, aber Russland immer mit einem Menschen besetzen. Als KI bekäme es 14 Divisionen pro Runde.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Was danach kommen könnte</h2>
+  <p class="lead">Noch nicht beschlossen. Die Testpartie kann die Reihenfolge ändern.</p>
+  <ol class="steps">
+    <li><h3>7 Feinschliff</h3><p>Die Liste aus der Testpartie abarbeiten: Fehler, Zahlen, umständliche Klicks. Danach eine zweite Partie zum Vergleich.</p><i>hängt von 6 ab</i></li>
+    <li><h3>8 Zwölf Spieler</h3><p>Eine Karte mit zwölf Nationen und ein Server, der immer läuft. Die Anleitung für kostenloses Hosting liegt schon bereit, Partien über mehrere Tage wären damit möglich.</p><i>hängt von 7 ab</i></li>
+    <li><h3>9 Aussehen &amp; KI</h3><p>Schönere Karte mit Texturen und Symbolen, und eine KI, die sich auch bewegt. Beides ist unabhängig voneinander und kann vorgezogen werden.</p><i>jederzeit möglich</i></li>
+  </ol>
+</div></section>
+</main>
+<footer><div class="wrap">Stand 10.12.2026. Alle Regeln stehen in der <a href="Spieluebersicht.html">Spielübersicht</a>.</div></footer>
+
+<script>
+{
+const N=[["Russland", "#d20f46", 183, 183], ["Osmanisches Reich", "#5fd2d2", 105, 105], ["Österreich-Ungarn", "#f5cd5f", 90, 81], ["Preußen", "#965014", 74, 74], ["Frankreich", "#3c6edc", 65, 65], ["Skandinavien", "#e6e6e6", 64, 64], ["Spanien", "#d2d046", 57, 57], ["Marokko", "#b050c8", 43, 43], ["England", "#b80c0c", 41, 41], ["Italien", "#5ae1a0", 33, 33]];
+const land=N.reduce((s,n)=>s+n[3],0),top=Math.max(...N.map(n=>n[2]));
+document.getElementById('nations').innerHTML=N.map(n=>`<div class="nat"><span>${n[0]}</span><i style="width:${n[2]/top*100}%;background:${n[1]}"></i><b>${n[2]}</b><em>${(n[3]/land*100).toFixed(1).replace('.',',')} %</em></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -62,7 +62,7 @@ const clampN = () => { if (sel) sel.n = Math.max(1, Math.min(sel.n, nMax())); };
 
 function select(f, id) {
   const own = f ? ownUnitsAt(f) : [];
-  sel = f ? { f, n: 1, id: id || (own.find(a => !isFleet(a)) || own[0] || {}).id } : null; wps = [];
+  sel = f ? { f, n: 1, auto: true, id: id || (own.find(a => !isFleet(a)) || own[0] || {}).id } : null; wps = [];   // auto: n follows "all available" until the player picks a number
   if (sel) sel.n = defaultN();
   R.clearHighlight('sel'); if (sel) R.highlight([f], 'sel');
   update();
@@ -74,7 +74,9 @@ export function reset() { sel = null; wps = []; pv.clear(); hideMenu(); R.clearH
 export function update() {
   if (sel && !selectable(sel.f)) { sel = null; R.clearHighlight('sel'); }
   if (!sel || !selArmy() || O.movableLeft(selArmy()) < 1) wps = [];
+  if (sel && sel.auto && selArmy()) sel.n = defaultN();
   clampN(); computeReach(); renderToolbar(); hint();
+  R.emphasizeArmy(selArmy() ? selArmy().id : null);
   if (hoverF) onHover(hoverF, null); else hideTip();
 }
 export const clearPreviews = () => pv.clear();
@@ -169,7 +171,7 @@ function routeToOrder(a, count, rt) {
 }
 function confirmRoute(cursor) {
   const a = selArmy(), rt = a && buildRoute(cursor);
-  if (!rt) return;
+  if (!rt) { if (cursor) hooks.toast('Kein Weg dorthin.'); return; }
   const group = O.groupMove(a, rt.full);
   const k = group ? a.divisions : Math.min(sel.n, O.movableLeft(a));   // a linked pair moves whole
   if (k < 1) { hooks.toast('Alle Divisionen dieser Armee haben schon einen Zugbefehl.'); return; }
@@ -179,7 +181,7 @@ function confirmRoute(cursor) {
   }
   wps = []; R.showRoute(null);
   O.add(o);                       // a further move splits the army more (G56)
-  sel.n = O.movableLeft(a);       // the next route sends the rest
+  sel.auto = true;                // the next route sends the rest
   update();
 }
 
@@ -188,22 +190,25 @@ function onField(f, e) {
   hideMenu();
   if (!ctx.G.me) return;
   if ((e && e.altKey) || Chat.pinning()) { Chat.toggleMark(f); return; }   // chat reference instead of orders
-  if (routing() && wps.length) {            // a route is under construction: clicks set waypoints
-    if (same(f, wps[wps.length - 1])) confirmRoute(null); else if (passable(f)) addWp(f); else hooks.toast('Nicht passierbar.');
+  // plain click on a target = the route ends there (move order); Shift + click = fixed waypoint, the route goes on
+  const target = f => (e && e.shiftKey) ? addWp(f) : confirmRoute(f);
+  if (routing() && wps.length) {            // a route is under construction
+    if (passable(f)) target(f); else hooks.toast('Nicht passierbar.');
     return;
   }
   const a = selArmy();
   // a field the selected unit can reach this turn is a move target even if an own unit stands there (the units merge);
   // clicking the unit's own field or an own unit out of reach selects that unit instead
-  if (routing() && !same(f, sel.f) && ownUnitsAt(f).length && reach && reach.kind.has(key(f))) { addWp(f); return; }
-  if (routing() && isSea(f) && !same(f, sel.f) && !ownUnitsAt(f).some(u => isFleet(u) === isFleet(a))) { addWp(f); return; }   // put to sea / sail there
+  if (routing() && !same(f, sel.f) && ownUnitsAt(f).length && reach && reach.kind.has(key(f))) { target(f); return; }
+  if (routing() && isSea(f) && !same(f, sel.f) && !ownUnitsAt(f).some(u => isFleet(u) === isFleet(a))) { target(f); return; }   // put to sea / sail there
+  if (sel && same(sel.f, f) && canRecruitHere()) { recruitOne(); return; }   // click on the selected city: +1 unit
   if (selectable(f)) {
     const own = ownUnitsAt(f);
     if (!sel || !same(sel.f, f)) select(f);
     else if (own.length > 1) { const i = own.findIndex(a => a.id === sel.id); select(f, own[(i + 1) % own.length].id); }   // second click: the other unit
     return;
   }
-  if (routing() && passable(f)) { addWp(f); return; }
+  if (routing() && passable(f)) { target(f); return; }
   if (!sel && nextToOwnPort(f)) { select(f); return; }
   if (sel && passable(f) && selArmy()) { hooks.toast('Alle Divisionen dieser Armee haben schon einen Zugbefehl.'); return; }
   select(null);
@@ -211,6 +216,8 @@ function onField(f, e) {
 function onContext(f) {
   hideMenu();
   if (wps.length) { wps.pop(); update(); return; }   // right-click takes the last waypoint back
+  if (f && sel && same(sel.f, f) && selArmy() && O.removeLastMove(selArmy())) return;   // right-click on the selected unit: take its last move order back
+  if (f && sel && same(sel.f, f) && canRecruitHere() && O.removeOne('recruit', f)) return;   // right-click on the selected city: -1 recruit
   const tok = f && tokenAt(f), prov = tok && P()[tok], others = Object.keys(ctx.G.players).filter(p => p !== ctx.G.me);
   const own = prov && ctx.G.owners[tok] === ctx.G.me && others.length, give = own && !O.gifted(tok), sell = own && !O.offered(tok);
   const a = f && armyAt(f), talk = f ? [...new Set([prov && ctx.G.owners[tok], a && a.owner])].filter(p => p && p !== ctx.G.me && ctx.G.players[p]) : [];
@@ -233,6 +240,10 @@ function doRecruit() {
   const b = O.budget(), k = Math.min(sel.n, b.canRecruit);
   if (k < 1) { hooks.toast(recruitReason(b)); return; }
   O.add({ type: 'recruit', field: sel.f, count: k });
+}
+function recruitOne() {
+  if (O.budget().canRecruit < 1) { hooks.toast(recruitReason()); return; }
+  O.add({ type: 'recruit', field: sel.f, count: 1 });
 }
 function doBuild() {
   if (!canBuildHere()) return;
@@ -297,10 +308,13 @@ function doHalt() {
   if (a && O.marching(a)) O.add({ type: 'halt', army: a.id });
 }
 const baseN = () => { const a = selArmy(); return a ? Math.max(1, O.movableLeft(a)) : nMax(); };
-const act = name => ({ dec: () => step(-1), inc: () => step(1), q1: () => setN(1), qh: () => setN(Math.max(1, Math.floor(baseN() / 2))), qa: () => setN(baseN()), rec: doRecruit, ship: doBuild, link: doLink, dis: doDisband, fm: doForcedMarch, halt: doHalt,
+const act = name => ({ dec: () => setN(sel.n - 1), inc: () => setN(sel.n + 1), q1: () => setN(1), qh: () => setN(Math.max(1, Math.floor(baseN() / 2))), qa: () => setN(baseN()), rec: doRecruit, ship: doBuild, link: doLink, dis: doDisband, fm: doForcedMarch, halt: doHalt,
   swap: () => { const a = selArmy(), o = a && otherHere(a); if (o) select(o.field, o.id); } })[name]();
-function setN(v) { if (sel) { sel.n = Math.max(1, Math.min(nMax(), v)); renderToolbar(); if (hoverF) onHover(hoverF, null); } }
-function step(d) { if (sel) setN(sel.n + d); }
+function setN(v) { if (sel) { sel.n = Math.max(1, Math.min(nMax(), v)); sel.auto = sel.n >= baseN(); renderToolbar(); if (hoverF) onHover(hoverF, null); } }
+function step(d, shift) {   // mouse wheel / buttons; returns true when the wheel was used (else the map zooms)
+  if (!sel || !(routing() || shift)) return false;
+  setN(sel.n + d); return true;
+}
 const recruitReason = () => 'Kein Gold mehr.';
 const disbandReason = a => !canDisband(a) ? (isFleet(a) ? 'Schiffe werden nur neben einem eigenen Hafen abgerüstet.' : 'Abrüsten geht nur in eigenen Städten.') : O.moveOf(a.id) ? 'Alle übrigen Divisionen haben einen Zugbefehl.' : 'Keine Division zum Abrüsten.';
 
@@ -321,8 +335,8 @@ function onKey(e) {
   else if (!sel) return;
   else if (k === 'Backspace') { if (wps.length) { e.preventDefault(); wps.pop(); update(); } }
   else if (k === 'Enter') { if (routing() && e.target.tagName !== 'BUTTON') { e.preventDefault(); confirmRoute(hoverF && passable(hoverF) ? hoverF : null); } }
-  else if (k === '+' || k === '=') step(1);
-  else if (k === '-') step(-1);
+  else if (k === '+' || k === '=') setN(sel.n + 1);
+  else if (k === '-') setN(sel.n - 1);
   else if (/^[0-9]$/.test(k)) {   // a second digit within 0.7 s makes a two-digit number
     const now = Date.now(), v = now - digitAt < 700 && sel.n < 10 ? sel.n * 10 + +k : +k;
     digitAt = now; setN(v || 1);
@@ -348,7 +362,7 @@ function renderToolbar() {
       `${other ? `<button data-act="swap" title="Andere Einheit auf diesem Feld wählen">${isFleet(other) ? 'Zur Flotte' : 'Zur Armee'} <kbd>W</kbd></button>` : ''}</div>`;
   }
   h += `<div class="tb-row"><span class="tb-step"><button data-act="dec" ${sel.n > 1 ? '' : 'disabled'}>−</button><b>${sel.n}</b>` +
-    `<button data-act="inc" ${sel.n < mx ? '' : 'disabled'}>+</button></span><span class="tb-von">von ${base}</span>` +
+    `<button data-act="inc" ${sel.n < mx ? '' : 'disabled'}>+</button></span><span class="tb-von">von ${base}${a && left ? ` · danach ${Math.max(0, left - sel.n)} übrig` : ''}</span>` +
     `<button data-act="q1" title="Eine Division">1</button><button data-act="qh" title="Die Hälfte">½</button><button data-act="qa" title="Alle">Alle</button></div>`;
   if (a) h += `<div class="tb-row tb-rest ${left ? '' : 'done'}">Ohne Befehl: <b>${left}</b> von ${O.totalOf(a)} ${isFleet(a) ? 'Schiffen' : 'Div.'}</div>`;
   let row = '';
@@ -381,8 +395,9 @@ function onHover(f, e) {
   drawRoute(rt);
   const a = rt.a, n = Math.min(sel.n, O.movableLeft(a)), path = rt.near, fm = O.fmOn(a);
   const k = JSON.stringify([a.id, n, path, fm]), cnt = x => `${x} ${x === 1 ? 'Feld' : 'Felder'}`;
-  const base = cnt(rt.full.length) + (path.length < rt.full.length ? ` (diese Runde ${path.length})` : '') +
-    (wps.length && same(f, wps[wps.length - 1]) ? ' · nochmal klicken = bestätigen' : '');
+  const left = O.movableLeft(a);
+  const base = `${n} von ${left} ${isFleet(a) ? 'Schiffen' : 'Div.'} (${left - n} übrig) · ` + cnt(rt.full.length) +
+    (path.length < rt.full.length ? ` (diese Runde ${path.length})` : '');
   moveTip(base, '');
   if (!path.length) { moveTip(base + ' · Feld von fremden Truppen besetzt, die Armee bleibt stehen', ''); return; }
   if (pv.has(k)) { showPreview(pv.get(k), base); return; }
@@ -411,10 +426,11 @@ function hint() {
   $('ib-hint').textContent = t; $('ib-hint').title = t;
 }
 function hintText(a) {
+  const rec = canRecruitHere() ? 'Klick auf die Stadt: +1 rekrutieren, Rechtsklick: −1 · ' : '';
   return !sel ? 'Eigene Armee anklicken · über Stadt/Hafen: R rekrutieren, D abrüsten (Umschalt = 5) · Tab: nächste Armee · Strg+Z: rückgängig'
-    : a ? (reach ? (wps.length ? 'Weiter klicken · letztes Feld nochmal oder Enter = bestätigen · Rücktaste/Rechtsklick: Wegpunkt zurück · Esc: Weg verwerfen'
-        : `Felder anklicken für den Weg · ${isFleet(a) || isSea(a.field) ? 'V verbinden/trennen · W andere Einheit' : 'G Gewaltmarsch'} · +/− Anzahl · Esc`) : 'Keine beweglichen Divisionen · R rekrutieren · D abrüsten · Esc')
-      : canBuildHere() ? 'B Schiff bauen · +/− Anzahl · Esc' : 'R rekrutieren · +/− Anzahl · Esc';
+    : a ? (reach ? (wps.length ? 'Klick: Ziel, Marsch beginnt · Umschalt+Klick: weiterer Wegpunkt · Rechtsklick/Rücktaste: Wegpunkt zurück · Mausrad: Anzahl · Esc: verwerfen'
+        : `${rec}Klick: Ziel · Umschalt+Klick: Wegpunkt · Mausrad: Anzahl (Strg+Rad: Zoom) · ${isFleet(a) || isSea(a.field) ? 'V verbinden/trennen · W andere Einheit' : 'G Gewaltmarsch'} · Esc`) : `${rec}Keine beweglichen Divisionen · R rekrutieren · D abrüsten · Esc`)
+      : canBuildHere() ? 'B Schiff bauen · +/− Anzahl · Esc' : `${rec}R rekrutieren · +/− Anzahl · Esc`;
 }
 function fieldInfo(f) {
   const tok = tokenAt(f), prov = P()[tok];
