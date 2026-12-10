@@ -350,6 +350,7 @@ class Games:
                 raise ApiError(400, "Die Nationen werden noch aufgedeckt.")
             map_data = self._map_data(game.map)
             rules = self._rules(game, map_data)
+            self._add_bots(game, map_data)
             unpicked = [c for c in map_data["nations"] if c not in game.joined]   # nobody plays them: AI ruleset (8.2)
             game.state = engine.new_game(map_data, dict(game.joined), rules, random.randrange(2**31), ai=unpicked)
             game.status = "running"
@@ -358,9 +359,30 @@ class Games:
             self._save(game)
             return {"ok": True}
 
+    def _add_bots(self, game, map_data):
+        """Test scenario maps (map key "scenario", API.md section 8): nations listed in scenario.bots that no player
+        picked get a scripted test player. It has a member (so the nation is a normal player) but nobody holds its token."""
+        for nation in (map_data.get("scenario") or {}).get("bots", []):
+            if nation in map_data["nations"] and nation not in game.joined:
+                game.members.append({"id": secrets.token_urlsafe(4), "token": secrets.token_urlsafe(16),
+                                     "name": "Test " + map_data["nations"][nation]["name"], "nation": nation,
+                                     "host": False, "bot": True})
+
+    def _load_scenario(self, game):
+        """Scenario maps: put the scripted orders of this turn into every nation's list; bots are ready at once."""
+        scenario = game.state.map.get("scenario") or {}
+        scripted = scenario.get("orders", {}).get(str(game.state.turn), {})
+        for nation in game.state.players:
+            if nation in scripted:
+                game.orders[nation] = copy.deepcopy(scripted[nation])
+            member = game.member_of(nation)
+            if member and member.get("bot"):
+                game.ready[nation] = True
+
     def _begin_turn(self, game):
         game.orders = {n: [] for n in game.state.players}
         game.ready = {n: False for n in game.state.players}
+        self._load_scenario(game)
         secs = game.state.rules.get("turn_timer_seconds", 0)
         now = time.time()
         game.turn_started, game.ready_at = now, {}

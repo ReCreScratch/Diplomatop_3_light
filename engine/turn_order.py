@@ -52,6 +52,12 @@ def no_repeat_first_last(state, rng):
     return shuffled(state.players, rng)
 
 
+@register("fixed")
+def fixed(state, rng):
+    """Alphabetical by nation code, every turn (for reproducible test scenarios)."""
+    return sorted(state.players)
+
+
 def draw_order(state):
     """Player order for the current turn by the configured rule."""
     rule = TURN_ORDER_RULES[state.rules["turn_order_rule"]]
