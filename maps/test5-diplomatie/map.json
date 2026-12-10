@@ -1,0 +1,733 @@
+{
+ "name": "Test 5: Wirtschaft und Diplomatie",
+ "version": 1,
+ "layout": {
+  "orientation": "flat-top",
+  "odd_columns": "raised half a field",
+  "coords": "[column,row] counted from the top-left token"
+ },
+ "legend": {
+  "~~": "Meer",
+  "##": "Rand (nicht spielbar)",
+  "..": "kein Feld",
+  "andere": "Provinzcode"
+ },
+ "nations": {
+  "BL": {
+   "name": "Blau"
+  },
+  "GE": {
+   "name": "Gelb"
+  },
+  "GR": {
+   "name": "Grün"
+  },
+  "OR": {
+   "name": "Orange"
+  },
+  "RO": {
+   "name": "Rot"
+  },
+  "VI": {
+   "name": "Violett"
+  }
+ },
+ "provinces": {
+  "Q1": {
+   "name": "1: Gelb",
+   "capital_name": "1: Gelb",
+   "capital": [
+    0,
+    1
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": []
+  },
+  "R1": {
+   "name": "2: Grün A (wird verschenkt)",
+   "capital_name": "2: Grün A (wird verschenkt)",
+   "capital": [
+    10,
+    1
+   ],
+   "income": 2,
+   "owner": "GR",
+   "ports": []
+  },
+  "R2": {
+   "name": "2: Grün B (wird verkauft)",
+   "capital_name": "2: Grün B (wird verkauft)",
+   "capital": [
+    11,
+    1
+   ],
+   "income": 3,
+   "owner": "GR",
+   "ports": []
+  },
+  "R3": {
+   "name": "2: Orange",
+   "capital_name": "2: Orange",
+   "capital": [
+    12,
+    1
+   ],
+   "income": 2,
+   "owner": "OR",
+   "ports": []
+  },
+  "S1": {
+   "name": "3: Gelb",
+   "capital_name": "3: Gelb",
+   "capital": [
+    20,
+    1
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": []
+  },
+  "S2": {
+   "name": "3: Violett",
+   "capital_name": "3: Violett",
+   "capital": [
+    23,
+    1
+   ],
+   "income": 1,
+   "owner": "VI",
+   "ports": []
+  },
+  "T1": {
+   "name": "4: Grün",
+   "capital_name": "4: Grün",
+   "capital": [
+    0,
+    5
+   ],
+   "income": 1,
+   "owner": "GR",
+   "ports": []
+  },
+  "T2": {
+   "name": "4: Orange",
+   "capital_name": "4: Orange",
+   "capital": [
+    1,
+    5
+   ],
+   "income": 1,
+   "owner": "OR",
+   "ports": []
+  },
+  "T3": {
+   "name": "4: Grün-Ost",
+   "capital_name": "4: Grün-Ost",
+   "capital": [
+    3,
+    5
+   ],
+   "income": 1,
+   "owner": "GR",
+   "ports": []
+  },
+  "a1": {
+   "name": "5: Gelb-Hafen",
+   "capital_name": "5: Gelb-Hafen",
+   "capital": [
+    10,
+    5
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": [
+    [
+     10,
+     5
+    ]
+   ]
+  },
+  "S6A": {
+   "name": "6: Grün",
+   "capital_name": "6: Grün",
+   "capital": [
+    22,
+    5
+   ],
+   "income": 1,
+   "owner": "GR",
+   "ports": [
+    [
+     22,
+     5
+    ]
+   ]
+  },
+  "S6C": {
+   "name": "6: Orange",
+   "capital_name": "6: Orange",
+   "capital": [
+    24,
+    6
+   ],
+   "income": 1,
+   "owner": "OR",
+   "ports": [
+    [
+     24,
+     6
+    ]
+   ]
+  },
+  "S6F": {
+   "name": "6: Rot",
+   "capital_name": "6: Rot",
+   "capital": [
+    22,
+    9
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     22,
+     9
+    ]
+   ]
+  },
+  "S7B": {
+   "name": "7: Grün",
+   "capital_name": "7: Grün",
+   "capital": [
+    0,
+    14
+   ],
+   "income": 1,
+   "owner": "GR",
+   "ports": [
+    [
+     0,
+     14
+    ]
+   ]
+  },
+  "S7D": {
+   "name": "7: Orange",
+   "capital_name": "7: Orange",
+   "capital": [
+    0,
+    16
+   ],
+   "income": 1,
+   "owner": "OR",
+   "ports": [
+    [
+     0,
+     16
+    ]
+   ]
+  },
+  "S7F": {
+   "name": "7: Blau",
+   "capital_name": "7: Blau",
+   "capital": [
+    2,
+    17
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     2,
+     17
+    ]
+   ]
+  },
+  "S8A": {
+   "name": "8: Grün",
+   "capital_name": "8: Grün",
+   "capital": [
+    12,
+    13
+   ],
+   "income": 1,
+   "owner": "GR",
+   "ports": [
+    [
+     12,
+     13
+    ]
+   ]
+  },
+  "S8B": {
+   "name": "8: Violett",
+   "capital_name": "8: Violett",
+   "capital": [
+    10,
+    14
+   ],
+   "income": 1,
+   "owner": "VI",
+   "ports": [
+    [
+     10,
+     14
+    ]
+   ]
+  }
+ },
+ "grid": [
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "Q1 Q1 .. .. .. .. .. .. .. .. R1 R2 R3 .. .. .. .. .. .. .. S1 S1 S2 S2 ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "T1 T2 T2 T3 .. .. .. .. .. .. a1 ~~ ~~ .. .. .. .. .. .. .. .. .. S6A .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ~~ .. S6C",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ~~ ~~ ~~ ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ~~ ~~ ~~ ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. S6F .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. S8A .. .. .. .. .. .. .. .. .. .. .. ..",
+  "S7B .. ~~ .. .. .. .. .. .. .. S8B .. ~~ .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. ~~ ~~ ~~ .. .. .. .. .. .. .. ~~ ~~ ~~ .. .. .. .. .. .. .. .. .. .. ..",
+  "S7D ~~ ~~ ~~ .. .. .. .. .. .. .. ~~ ~~ ~~ .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. S7F .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .."
+ ],
+ "start_armies": [
+  {
+   "owner": "GE",
+   "field": [
+    0,
+    1
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "GE",
+   "field": [
+    21,
+    1
+   ],
+   "divisions": 6
+  },
+  {
+   "owner": "VI",
+   "field": [
+    22,
+    1
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "GR",
+   "field": [
+    0,
+    5
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "OR",
+   "field": [
+    1,
+    5
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "OR",
+   "field": [
+    0,
+    16
+   ],
+   "divisions": 4
+  }
+ ],
+ "rules": {
+  "start_gold": 1000,
+  "turn_order_rule": "fixed",
+  "victory_share_single": 2,
+  "victory_share_alliance": 2
+ },
+ "scenario": {
+  "bots": [
+   "BL",
+   "GE",
+   "GR",
+   "OR",
+   "RO",
+   "VI"
+  ],
+  "orders": {
+   "1": {
+    "GE": [
+     {
+      "type": "disband",
+      "army": "a1",
+      "count": 3
+     },
+     {
+      "type": "no_attack",
+      "to": "VI",
+      "on": true
+     },
+     {
+      "type": "move",
+      "army": "a2",
+      "count": 6,
+      "path": [
+       [
+        22,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       11,
+       5
+      ],
+      "count": 3
+     }
+    ],
+    "GR": [
+     {
+      "type": "send_gold",
+      "to": "OR",
+      "amount": 20
+     },
+     {
+      "type": "give_province",
+      "province": "R1",
+      "to": "VI"
+     },
+     {
+      "type": "offer_sale",
+      "province": "R2",
+      "to": "OR",
+      "price": 15
+     },
+     {
+      "type": "invite",
+      "to": "OR"
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       22,
+       6
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       1,
+       15
+      ],
+      "count": 2
+     },
+     {
+      "type": "no_attack",
+      "to": "VI",
+      "on": true
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       12,
+       14
+      ],
+      "count": 1
+     }
+    ],
+    "VI": [
+     {
+      "type": "no_attack",
+      "to": "GE",
+      "on": true
+     },
+     {
+      "type": "move",
+      "army": "a3",
+      "count": 4,
+      "path": [
+       [
+        21,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "no_attack",
+      "to": "GR",
+      "on": true
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       11,
+       15
+      ],
+      "count": 1
+     }
+    ],
+    "OR": [
+     {
+      "type": "build_ship",
+      "field": [
+       23,
+       7
+      ],
+      "count": 1
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        1,
+        16
+       ]
+      ],
+      "army": "a6"
+     }
+    ],
+    "RO": [
+     {
+      "type": "build_ship",
+      "field": [
+       22,
+       8
+      ],
+      "count": 2
+     }
+    ],
+    "BL": [
+     {
+      "type": "build_ship",
+      "field": [
+       2,
+       16
+      ],
+      "count": 2
+     }
+    ]
+   },
+   "2": {
+    "OR": [
+     {
+      "type": "buy",
+      "province": "R2"
+     },
+     {
+      "type": "accept",
+      "from": "GR"
+     },
+     {
+      "type": "move",
+      "count": 1,
+      "path": [
+       [
+        22,
+        7
+       ]
+      ],
+      "army": "a12"
+     }
+    ],
+    "GE": [
+     {
+      "type": "no_attack",
+      "to": "VI",
+      "on": false
+     },
+     {
+      "type": "move",
+      "army": "a2",
+      "count": 6,
+      "path": [
+       [
+        22,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "disband",
+      "count": 2,
+      "army": "a8"
+     }
+    ],
+    "GR": [
+     {
+      "type": "move",
+      "army": "a4",
+      "count": 4,
+      "path": [
+       [
+        1,
+        5
+       ],
+       [
+        2,
+        5
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        22,
+        7
+       ]
+      ],
+      "army": "a9"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        1,
+        16
+       ]
+      ],
+      "army": "a10"
+     }
+    ],
+    "VI": [
+     {
+      "type": "move",
+      "count": 1,
+      "path": [
+       [
+        12,
+        14
+       ]
+      ],
+      "army": "a14"
+     }
+    ]
+   },
+   "3": {
+    "OR": [
+     {
+      "type": "move",
+      "army": "a5",
+      "count": 4,
+      "path": [
+       [
+        2,
+        5
+       ],
+       [
+        3,
+        5
+       ]
+      ]
+     }
+    ],
+    "RO": [
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        22,
+        7
+       ]
+      ],
+      "army": "a13"
+     }
+    ],
+    "BL": [
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        1,
+        16
+       ]
+      ],
+      "army": "a7"
+     }
+    ]
+   }
+  }
+ },
+ "labels": [
+  {
+   "field": [
+    0,
+    0
+   ],
+   "text": "1 · Abrüsten",
+   "hint": "Gelb rüstet 3 von 5 Divisionen ab und bekommt je 2 Gold zurück."
+  },
+  {
+   "field": [
+    10,
+    0
+   ],
+   "text": "2 · Gold senden, Provinz schenken und verkaufen",
+   "hint": "Zug 1: Grün schickt Orange 20 Gold, schenkt Provinz A an Violett und bietet B für 15 Gold an Orange an. Zug 2: Orange kauft B."
+  },
+  {
+   "field": [
+    20,
+    0
+   ],
+   "text": "3 · Nichtangriffs-Abkommen",
+   "hint": "Zug 1: beide schalten „nicht angreifen“ ein und befehlen den Angriff – beide Züge werden blockiert. Zug 2: Gelb (6) schaltet es aus, Violett (4) nicht: einseitig = feindlich, Gelb greift an und gewinnt."
+  },
+  {
+   "field": [
+    0,
+    4
+   ],
+   "text": "4 · Bündnis",
+   "hint": "Zug 1: Grün lädt Orange ein. Zug 2: Orange nimmt an (Bündnis), Grün will durch Oranges Feld ziehen und bleibt davor stehen (verbündete Felder darf man nicht besetzen); der Marschbefehl bleibt stehen und wird jede Runde neu versucht. Zug 3: Orange zieht weiter, danach läuft Grüns Marsch bis ans Ziel (Zug 4–5)."
+  },
+  {
+   "field": [
+    10,
+    4
+   ],
+   "text": "5 · Schiffe abrüsten",
+   "hint": "Zug 1: Gelb baut 3 Schiffe. Zug 2: rüstet 2 davon neben dem Hafen ab (je 2 Gold zurück)."
+  },
+  {
+   "field": [
+    20,
+    4
+   ],
+   "text": "6 · Verbündete Flotten verteidigen gemeinsam",
+   "hint": "Zug 2: Grün (2) und Orange (1), verbündet seit diesem Zug, teilen sich ein Seefeld. Zug 3: Rot (2) greift an und kämpft gegen beide zusammen: Rot sinkt, Grün verliert 2, Orange behält sein Schiff."
+  },
+  {
+   "field": [
+    0,
+    12
+   ],
+   "text": "7 · Flotte schützt die Armee des Verbündeten",
+   "hint": "Zug 2: Grüns Flotte (2) fährt zu Oranges Armee (4) auf See. Zug 3: Blau (2) greift an: beide Flotten sinken, Oranges Armee bleibt unversehrt."
+  },
+  {
+   "field": [
+    10,
+    12
+   ],
+   "text": "8 · Nichtangriffspakt auf See",
+   "hint": "Grün und Violett greifen einander nicht an (beide eingeschaltet). Zug 2: Violett will auf Grüns Seefeld und bleibt stehen – anders als Verbündete dürfen sie kein Feld teilen. Der Befehl bleibt als Marsch bestehen."
+  }
+ ]
+}

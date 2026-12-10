@@ -1,0 +1,847 @@
+{
+ "name": "Test 7: Landung",
+ "version": 1,
+ "layout": {
+  "orientation": "flat-top",
+  "odd_columns": "raised half a field",
+  "coords": "[column,row] counted from the top-left token"
+ },
+ "legend": {
+  "~~": "Meer",
+  "##": "Rand (nicht spielbar)",
+  "..": "kein Feld",
+  "andere": "Provinzcode"
+ },
+ "nations": {
+  "BL": {
+   "name": "Blau"
+  },
+  "GE": {
+   "name": "Gelb"
+  },
+  "RO": {
+   "name": "Rot"
+  },
+  "VI": {
+   "name": "Violett"
+  }
+ },
+ "provinces": {
+  "W1": {
+   "name": "1: Rot-Hafen",
+   "capital_name": "1: Rot-Hafen",
+   "capital": [
+    0,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  "W2": {
+   "name": "1: Blau (Kosten 3)",
+   "capital_name": "1: Blau (Kosten 3)",
+   "capital": [
+    2,
+    1
+   ],
+   "income": 3,
+   "owner": "BL",
+   "ports": []
+  },
+  "X1": {
+   "name": "2: Rot-Hafen",
+   "capital_name": "2: Rot-Hafen",
+   "capital": [
+    10,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     10,
+     1
+    ]
+   ]
+  },
+  "X2": {
+   "name": "2: Blau (Kosten 2)",
+   "capital_name": "2: Blau (Kosten 2)",
+   "capital": [
+    12,
+    1
+   ],
+   "income": 2,
+   "owner": "BL",
+   "ports": []
+  },
+  "S3A": {
+   "name": "3: Rot",
+   "capital_name": "3: Rot",
+   "capital": [
+    20,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     20,
+     1
+    ]
+   ]
+  },
+  "S3B": {
+   "name": "3: Blau",
+   "capital_name": "3: Blau",
+   "capital": [
+    22,
+    1
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     22,
+     1
+    ]
+   ]
+  },
+  "S4A": {
+   "name": "4: Rot",
+   "capital_name": "4: Rot",
+   "capital": [
+    0,
+    5
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     0,
+     5
+    ]
+   ]
+  },
+  "S4B": {
+   "name": "4: Blau",
+   "capital_name": "4: Blau",
+   "capital": [
+    2,
+    5
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     2,
+     5
+    ]
+   ]
+  },
+  "S5B": {
+   "name": "5: Gelb",
+   "capital_name": "5: Gelb",
+   "capital": [
+    10,
+    6
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": [
+    [
+     10,
+     6
+    ]
+   ]
+  },
+  "S5C": {
+   "name": "5: Violett",
+   "capital_name": "5: Violett",
+   "capital": [
+    14,
+    6
+   ],
+   "income": 1,
+   "owner": "VI",
+   "ports": [
+    [
+     14,
+     6
+    ]
+   ]
+  },
+  "S5X": {
+   "name": "5: Blau",
+   "capital_name": "5: Blau",
+   "capital": [
+    12,
+    7
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     12,
+     7
+    ]
+   ]
+  },
+  "S5D": {
+   "name": "5: Rot",
+   "capital_name": "5: Rot",
+   "capital": [
+    10,
+    8
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     10,
+     8
+    ]
+   ]
+  },
+  "S6A": {
+   "name": "6: Gelb",
+   "capital_name": "6: Gelb",
+   "capital": [
+    20,
+    5
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": [
+    [
+     20,
+     5
+    ]
+   ]
+  },
+  "S6X": {
+   "name": "6: Blau",
+   "capital_name": "6: Blau",
+   "capital": [
+    22,
+    5
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     22,
+     5
+    ]
+   ]
+  },
+  "S6B": {
+   "name": "6: Rot",
+   "capital_name": "6: Rot",
+   "capital": [
+    23,
+    5
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S7A": {
+   "name": "7: Rot",
+   "capital_name": "7: Rot",
+   "capital": [
+    0,
+    13
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     0,
+     13
+    ]
+   ]
+  },
+  "S7B": {
+   "name": "7: Blau",
+   "capital_name": "7: Blau",
+   "capital": [
+    3,
+    13
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     3,
+     13
+    ]
+   ]
+  },
+  "S8A": {
+   "name": "8: Rot",
+   "capital_name": "8: Rot",
+   "capital": [
+    10,
+    13
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     10,
+     13
+    ]
+   ]
+  },
+  "S8B": {
+   "name": "8: Blau",
+   "capital_name": "8: Blau",
+   "capital": [
+    12,
+    13
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     12,
+     13
+    ]
+   ]
+  }
+ },
+ "grid": [
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "W1 ~~ W2 .. .. .. .. .. .. .. X1 ~~ X2 .. .. .. .. .. .. .. S3A ~~ S3B ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "S4A ~~ S4B .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. S6A ~~ S6X S6B",
+  ".. .. .. .. .. .. .. .. .. .. S5B .. ~~ .. S5C .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. ~~ S5X ~~ .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. S5D ~~ ~~ ~~ .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "S7A ~~ ~~ S7B .. .. .. .. .. .. S8A ~~ S8B .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. ~~ .. .. .. .. .. .. .. .. .. .. .. .."
+ ],
+ "start_armies": [
+  {
+   "owner": "RO",
+   "field": [
+    0,
+    1
+   ],
+   "divisions": 6
+  },
+  {
+   "owner": "RO",
+   "field": [
+    10,
+    1
+   ],
+   "divisions": 8
+  },
+  {
+   "owner": "BL",
+   "field": [
+    12,
+    1
+   ],
+   "divisions": 1
+  },
+  {
+   "owner": "RO",
+   "field": [
+    20,
+    1
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "BL",
+   "field": [
+    22,
+    1
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "RO",
+   "field": [
+    0,
+    5
+   ],
+   "divisions": 6
+  },
+  {
+   "owner": "BL",
+   "field": [
+    2,
+    5
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "BL",
+   "field": [
+    12,
+    7
+   ],
+   "divisions": 6
+  },
+  {
+   "owner": "GE",
+   "field": [
+    10,
+    6
+   ],
+   "divisions": 8
+  },
+  {
+   "owner": "RO",
+   "field": [
+    10,
+    8
+   ],
+   "divisions": 10
+  },
+  {
+   "owner": "VI",
+   "field": [
+    14,
+    6
+   ],
+   "divisions": 8
+  },
+  {
+   "owner": "GE",
+   "field": [
+    20,
+    5
+   ],
+   "divisions": 8
+  },
+  {
+   "owner": "BL",
+   "field": [
+    22,
+    5
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "RO",
+   "field": [
+    23,
+    5
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "RO",
+   "field": [
+    0,
+    13
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "RO",
+   "field": [
+    10,
+    13
+   ],
+   "divisions": 10
+  }
+ ],
+ "rules": {
+  "start_gold": 1000,
+  "turn_order_rule": "fixed",
+  "victory_share_single": 2,
+  "victory_share_alliance": 2
+ },
+ "scenario": {
+  "bots": [
+   "BL",
+   "GE",
+   "RO",
+   "VI"
+  ],
+  "orders": {
+   "1": {
+    "RO": [
+     {
+      "type": "move",
+      "army": "a1",
+      "count": 6,
+      "path": [
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a2",
+      "count": 8,
+      "path": [
+       [
+        11,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        21,
+        1
+       ]
+      ],
+      "army": "a4"
+     },
+     {
+      "type": "move",
+      "count": 6,
+      "path": [
+       [
+        1,
+        5
+       ]
+      ],
+      "army": "a6"
+     },
+     {
+      "type": "move",
+      "count": 10,
+      "path": [
+       [
+        11,
+        8
+       ]
+      ],
+      "army": "a10"
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       1,
+       13
+      ],
+      "count": 2
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        1,
+        13
+       ]
+      ],
+      "army": "a15"
+     },
+     {
+      "type": "move",
+      "count": 10,
+      "path": [
+       [
+        11,
+        13
+       ]
+      ],
+      "army": "a16"
+     }
+    ],
+    "GE": [
+     {
+      "type": "move",
+      "count": 8,
+      "path": [
+       [
+        11,
+        7
+       ]
+      ],
+      "army": "a9"
+     },
+     {
+      "type": "move",
+      "count": 8,
+      "path": [
+       [
+        21,
+        5
+       ]
+      ],
+      "army": "a12"
+     }
+    ],
+    "VI": [
+     {
+      "type": "move",
+      "count": 8,
+      "path": [
+       [
+        13,
+        7
+       ]
+      ],
+      "army": "a11"
+     }
+    ],
+    "BL": [
+     {
+      "type": "build_ship",
+      "field": [
+       11,
+       14
+      ],
+      "count": 2
+     }
+    ]
+   },
+   "2": {
+    "RO": [
+     {
+      "type": "move",
+      "army": "a1",
+      "count": 6,
+      "path": [
+       [
+        2,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a2",
+      "count": 8,
+      "path": [
+       [
+        12,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        22,
+        1
+       ]
+      ],
+      "army": "a4"
+     },
+     {
+      "type": "move",
+      "count": 6,
+      "path": [
+       [
+        2,
+        5
+       ]
+      ],
+      "army": "a6"
+     },
+     {
+      "type": "move",
+      "count": 10,
+      "path": [
+       [
+        12,
+        7
+       ]
+      ],
+      "army": "a10"
+     },
+     {
+      "type": "move",
+      "count": 5,
+      "path": [
+       [
+        22,
+        5
+       ]
+      ],
+      "army": "a14"
+     },
+     {
+      "type": "link",
+      "fleet": "a18",
+      "army": "a15"
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        2,
+        13
+       ]
+      ],
+      "army": "a15"
+     },
+     {
+      "type": "move",
+      "count": 10,
+      "path": [
+       [
+        12,
+        13
+       ]
+      ],
+      "army": "a16"
+     }
+    ],
+    "GE": [
+     {
+      "type": "move",
+      "count": 8,
+      "path": [
+       [
+        12,
+        7
+       ]
+      ],
+      "army": "a9"
+     },
+     {
+      "type": "move",
+      "count": 8,
+      "path": [
+       [
+        22,
+        5
+       ]
+      ],
+      "army": "a12"
+     }
+    ],
+    "VI": [
+     {
+      "type": "move",
+      "count": 8,
+      "path": [
+       [
+        12,
+        7
+       ]
+      ],
+      "army": "a11"
+     }
+    ],
+    "BL": [
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        11,
+        13
+       ]
+      ],
+      "army": "a17"
+     }
+    ]
+   },
+   "3": {
+    "RO": [
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        3,
+        13
+       ]
+      ],
+      "army": "a15"
+     }
+    ]
+   }
+  }
+ },
+ "labels": [
+  {
+   "field": [
+    0,
+    0
+   ],
+   "text": "1 · Landung auf leerer Hauptstadt",
+   "hint": "Zug 1: Rot (6) sticht vom Hafen in See. Zug 2: Landung auf Blaus leerer Hauptstadt, Eroberung (3), 3 bleiben."
+  },
+  {
+   "field": [
+    10,
+    0
+   ],
+   "text": "2 · Landung gegen Verteidiger",
+   "hint": "Zug 2: Rot (8) landet, als Transport mit Kampfwert 0,25: 2 Schaden gegen Blaus 1 Division, Rot verliert 1, rückt ein und erobert (2), 5 bleiben."
+  },
+  {
+   "field": [
+    20,
+    0
+   ],
+   "text": "3 · Landung wird abgewehrt",
+   "hint": "Zug 2: Rot (4) landet gegen Blau (5) und geht unter; Blau verliert 1."
+  },
+  {
+   "field": [
+    0,
+    4
+   ],
+   "text": "4 · Landung ohne Entscheidung",
+   "hint": "Zug 2: Rot (6) gegen Blau (3): Rot behält 3 und bleibt auf See, Blau behält 2."
+  },
+  {
+   "field": [
+    10,
+    4
+   ],
+   "text": "5 · Insel wird von drei Seiten gestürmt",
+   "hint": "Zug 2: Gelb (8), Rot (10) und Violett (8) landen auf Blaus Insel (6). Gelb und Rot werden zurückgeworfen (2 und 6 übrig), Violett nimmt die geschwächte Insel und erobert sie (5 übrig)."
+  },
+  {
+   "field": [
+    20,
+    4
+   ],
+   "text": "6 · Angriff von Land und See zugleich",
+   "hint": "Zug 2: Gelb (8) landet bei Blau (5): Blau behält 3, Gelb 3 auf See. Rot (5) greift über Land an, siegt und erobert (1 übrig)."
+  },
+  {
+   "field": [
+    0,
+    12
+   ],
+   "text": "7 · Landung aus dem Verbund",
+   "hint": "Zug 2: Rot fährt verbunden (2 Schiffe + 4 Divisionen). Zug 3: die Armee landet allein und erobert (3 übrig), die Verbindung endet, die Flotte bleibt auf See."
+  },
+  {
+   "field": [
+    10,
+    12
+   ],
+   "text": "8 · Abgefangen und trotzdem gelandet",
+   "hint": "Zug 2: Blaus Flotte (2) greift Rots Transport (10) zuerst an: 8 Divisionen sinken, die Flotte verliert nichts. Die letzten 2 landen danach trotzdem und erobern Blaus leere Stadt (1 übrig)."
+  }
+ ]
+}

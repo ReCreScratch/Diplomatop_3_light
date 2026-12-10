@@ -1,0 +1,606 @@
+{
+ "name": "Test 2: Marsch",
+ "version": 1,
+ "layout": {
+  "orientation": "flat-top",
+  "odd_columns": "raised half a field",
+  "coords": "[column,row] counted from the top-left token"
+ },
+ "legend": {
+  "~~": "Meer",
+  "##": "Rand (nicht spielbar)",
+  "..": "kein Feld",
+  "andere": "Provinzcode"
+ },
+ "nations": {
+  "BL": {
+   "name": "Blau"
+  },
+  "GE": {
+   "name": "Gelb"
+  },
+  "RO": {
+   "name": "Rot"
+  }
+ },
+ "provinces": {
+  "D1": {
+   "name": "1: Rot-Start",
+   "capital_name": "1: Rot-Start",
+   "capital": [
+    0,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "D2": {
+   "name": "1: Blau (leer)",
+   "capital_name": "1: Blau (leer)",
+   "capital": [
+    1,
+    1
+   ],
+   "income": 2,
+   "owner": "BL",
+   "ports": []
+  },
+  "D3": {
+   "name": "1: Gelb (leer)",
+   "capital_name": "1: Gelb (leer)",
+   "capital": [
+    4,
+    1
+   ],
+   "income": 2,
+   "owner": "GE",
+   "ports": []
+  },
+  "K1": {
+   "name": "2: Rot",
+   "capital_name": "2: Rot",
+   "capital": [
+    10,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "K2": {
+   "name": "2: Blau",
+   "capital_name": "2: Blau",
+   "capital": [
+    13,
+    1
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  },
+  "M1": {
+   "name": "3: Rot-Start",
+   "capital_name": "3: Rot-Start",
+   "capital": [
+    20,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "M2": {
+   "name": "3: Rot-Hinterland",
+   "capital_name": "3: Rot-Hinterland",
+   "capital": [
+    22,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "M3": {
+   "name": "3: Neutral (Kosten 3)",
+   "capital_name": "3: Neutral (Kosten 3)",
+   "capital": [
+    24,
+    1
+   ],
+   "income": 3,
+   "owner": null,
+   "ports": []
+  },
+  "N1": {
+   "name": "4: Neutral West (Kosten 3)",
+   "capital_name": "4: Neutral West (Kosten 3)",
+   "capital": [
+    0,
+    5
+   ],
+   "income": 3,
+   "owner": null,
+   "ports": []
+  },
+  "N2": {
+   "name": "4: Rot",
+   "capital_name": "4: Rot",
+   "capital": [
+    1,
+    5
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "N3": {
+   "name": "4: Neutral Ost (Kosten 4)",
+   "capital_name": "4: Neutral Ost (Kosten 4)",
+   "capital": [
+    2,
+    5
+   ],
+   "income": 4,
+   "owner": null,
+   "ports": []
+  },
+  "O1": {
+   "name": "5: Rot",
+   "capital_name": "5: Rot",
+   "capital": [
+    10,
+    5
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "P1": {
+   "name": "6: Blau-Start",
+   "capital_name": "6: Blau-Start",
+   "capital": [
+    20,
+    5
+   ],
+   "income": 2,
+   "owner": "BL",
+   "ports": []
+  },
+  "P2": {
+   "name": "6: Neutral (Kosten 3)",
+   "capital_name": "6: Neutral (Kosten 3)",
+   "capital": [
+    21,
+    5
+   ],
+   "income": 3,
+   "owner": null,
+   "ports": []
+  },
+  "S7A": {
+   "name": "7: Rot",
+   "capital_name": "7: Rot",
+   "capital": [
+    0,
+    9
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S7B": {
+   "name": "7: Blau",
+   "capital_name": "7: Blau",
+   "capital": [
+    3,
+    9
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  },
+  "S8A": {
+   "name": "8: Rot",
+   "capital_name": "8: Rot",
+   "capital": [
+    10,
+    9
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S8B": {
+   "name": "8: Blau",
+   "capital_name": "8: Blau",
+   "capital": [
+    14,
+    9
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  }
+ },
+ "grid": [
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "D1 D2 D2 D3 D3 .. .. .. .. .. K1 K1 K2 K2 .. .. .. .. .. .. M1 M1 M2 M2 M3",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "N1 N2 N3 .. .. .. .. .. .. .. O1 O1 O1 .. .. .. .. .. .. .. P1 P2 .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "S7A S7B S7B S7B .. .. .. .. .. .. S8A S8A S8B S8B S8B .. .. .. .. .. .. .. .. .. .."
+ ],
+ "start_armies": [
+  {
+   "owner": "RO",
+   "field": [
+    0,
+    1
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "RO",
+   "field": [
+    11,
+    1
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "BL",
+   "field": [
+    12,
+    1
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "RO",
+   "field": [
+    20,
+    1
+   ],
+   "divisions": 8
+  },
+  {
+   "owner": "RO",
+   "field": [
+    1,
+    5
+   ],
+   "divisions": 10
+  },
+  {
+   "owner": "RO",
+   "field": [
+    10,
+    5
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "RO",
+   "field": [
+    12,
+    5
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "RO",
+   "field": [
+    0,
+    9
+   ],
+   "divisions": 8
+  },
+  {
+   "owner": "BL",
+   "field": [
+    1,
+    9
+   ],
+   "divisions": 2
+  },
+  {
+   "owner": "RO",
+   "field": [
+    10,
+    9
+   ],
+   "divisions": 8
+  },
+  {
+   "owner": "BL",
+   "field": [
+    12,
+    9
+   ],
+   "divisions": 3
+  }
+ ],
+ "rules": {
+  "start_gold": 1000,
+  "turn_order_rule": "fixed",
+  "victory_share_single": 2,
+  "victory_share_alliance": 2
+ },
+ "scenario": {
+  "bots": [
+   "BL",
+   "GE",
+   "RO"
+  ],
+  "orders": {
+   "1": {
+    "RO": [
+     {
+      "type": "forced_march",
+      "army": "a1",
+      "on": true
+     },
+     {
+      "type": "move",
+      "army": "a1",
+      "count": 5,
+      "path": [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a2",
+      "count": 5,
+      "path": [
+       [
+        12,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a4",
+      "count": 8,
+      "path": [
+       [
+        21,
+        1
+       ],
+       [
+        22,
+        1
+       ],
+       [
+        23,
+        1
+       ],
+       [
+        24,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a5",
+      "count": 4,
+      "path": [
+       [
+        0,
+        5
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a5",
+      "count": 6,
+      "path": [
+       [
+        2,
+        5
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a6",
+      "count": 3,
+      "path": [
+       [
+        11,
+        5
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a7",
+      "count": 4,
+      "path": [
+       [
+        11,
+        5
+       ]
+      ]
+     },
+     {
+      "type": "forced_march",
+      "on": true,
+      "army": "a8"
+     },
+     {
+      "type": "move",
+      "count": 8,
+      "path": [
+       [
+        1,
+        9
+       ],
+       [
+        2,
+        9
+       ]
+      ],
+      "army": "a8"
+     },
+     {
+      "type": "move",
+      "count": 8,
+      "path": [
+       [
+        11,
+        9
+       ],
+       [
+        12,
+        9
+       ],
+       [
+        13,
+        9
+       ]
+      ],
+      "army": "a10"
+     }
+    ],
+    "BL": [
+     {
+      "type": "move",
+      "army": "a3",
+      "count": 3,
+      "path": [
+       [
+        13,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "recruit",
+      "field": [
+       20,
+       5
+      ],
+      "count": 6
+     },
+     {
+      "type": "move",
+      "army": "@20,5",
+      "count": 6,
+      "path": [
+       [
+        21,
+        5
+       ]
+      ]
+     }
+    ]
+   },
+   "2": {
+    "RO": [
+     {
+      "type": "forced_march",
+      "army": "a1",
+      "on": false
+     },
+     {
+      "type": "move",
+      "army": "a1",
+      "count": 5,
+      "path": [
+       [
+        4,
+        1
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "labels": [
+  {
+   "field": [
+    0,
+    0
+   ],
+   "text": "1 · Gewaltmarsch durch feindliche Hauptstadt",
+   "hint": "Zug 1: Gewaltmarsch über 3 Felder an Blaus leerer Hauptstadt vorbei – dort wird nicht erobert. Zug 2: Gewaltmarsch aus, ein Feld weiter in Gelbs Hauptstadt (Eroberung, Kosten 2)."
+  },
+  {
+   "field": [
+    10,
+    0
+   ],
+   "text": "2 · Ziel ist schon weggezogen",
+   "hint": "Blau zieht in seiner Reihenfolge zuerst ab; Rot (später dran) rückt auf das leere Feld, kein Kampf."
+  },
+  {
+   "field": [
+    20,
+    0
+   ],
+   "text": "3 · Marschbefehl über mehrere Züge",
+   "hint": "Ein einziger Befehl über 4 Felder: Rot rückt jede Runde ein Feld vor (grüne Auto-Züge im Protokoll), in Zug 4 Eroberung (Kosten 3). Du kannst unterwegs einen Halt-Befehl geben."
+  },
+  {
+   "field": [
+    0,
+    4
+   ],
+   "text": "4 · Armee teilen",
+   "hint": "Zwei Befehle für eine Armee (10): 4 ziehen nach Westen (erobern, 1 bleibt), 6 nach Osten (erobern, 2 bleiben)."
+  },
+  {
+   "field": [
+    10,
+    4
+   ],
+   "text": "5 · Zwei Armeen vereinigen sich",
+   "hint": "Beide Armeen (3 und 4) ziehen aufs mittlere Feld und werden zu einer Armee (7)."
+  },
+  {
+   "field": [
+    20,
+    4
+   ],
+   "text": "6 · Rekrutieren und sofort ziehen",
+   "hint": "Blau rekrutiert 6 Divisionen (30 Gold) und zieht noch im selben Zug damit los: Eroberung, 3 bleiben."
+  },
+  {
+   "field": [
+    0,
+    8
+   ],
+   "text": "7 · Gewaltmarsch wird unterwegs gestoppt",
+   "hint": "Rot (8) will 2 Felder weit, trifft aber auf dem ersten auf Blau (2): Kampf, 6 übrig, der Zug endet dort."
+  },
+  {
+   "field": [
+    10,
+    8
+   ],
+   "text": "8 · Kampf beendet den Marschbefehl",
+   "hint": "Rot (8) marschiert 3 Felder weit. Zug 2: Kampf gegen Blau (3), 5 übrig – der Rest des Marsches verfällt."
+  }
+ ]
+}

@@ -1,0 +1,615 @@
+{
+ "name": "Test 1: Eroberung",
+ "version": 1,
+ "layout": {
+  "orientation": "flat-top",
+  "odd_columns": "raised half a field",
+  "coords": "[column,row] counted from the top-left token"
+ },
+ "legend": {
+  "~~": "Meer",
+  "##": "Rand (nicht spielbar)",
+  "..": "kein Feld",
+  "andere": "Provinzcode"
+ },
+ "nations": {
+  "BL": {
+   "name": "Blau"
+  },
+  "GE": {
+   "name": "Gelb"
+  },
+  "OR": {
+   "name": "Orange"
+  },
+  "RO": {
+   "name": "Rot"
+  },
+  "GA": {
+   "name": "Grau (KI)"
+  }
+ },
+ "provinces": {
+  "A1": {
+   "name": "1: Rot-Start",
+   "capital_name": "1: Rot-Start",
+   "capital": [
+    0,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "A2": {
+   "name": "1: Neutral (Kosten 3)",
+   "capital_name": "1: Neutral (Kosten 3)",
+   "capital": [
+    1,
+    1
+   ],
+   "income": 3,
+   "owner": null,
+   "ports": []
+  },
+  "B1": {
+   "name": "2: Rot-Start",
+   "capital_name": "2: Rot-Start",
+   "capital": [
+    10,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "B2": {
+   "name": "2: Neutral (Kosten 4)",
+   "capital_name": "2: Neutral (Kosten 4)",
+   "capital": [
+    11,
+    1
+   ],
+   "income": 4,
+   "owner": null,
+   "ports": []
+  },
+  "C1": {
+   "name": "3: Rot-Start",
+   "capital_name": "3: Rot-Start",
+   "capital": [
+    20,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "C2": {
+   "name": "3: Neutral (Kosten 4)",
+   "capital_name": "3: Neutral (Kosten 4)",
+   "capital": [
+    21,
+    1
+   ],
+   "income": 4,
+   "owner": null,
+   "ports": []
+  },
+  "I1": {
+   "name": "4: Rot-Start",
+   "capital_name": "4: Rot-Start",
+   "capital": [
+    0,
+    5
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "I2": {
+   "name": "4: Blau (Kosten 3)",
+   "capital_name": "4: Blau (Kosten 3)",
+   "capital": [
+    1,
+    5
+   ],
+   "income": 3,
+   "owner": "BL",
+   "ports": []
+  },
+  "J1": {
+   "name": "5: Rot-Start",
+   "capital_name": "5: Rot-Start",
+   "capital": [
+    10,
+    5
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "J2": {
+   "name": "5: Blau (Kosten 6)",
+   "capital_name": "5: Blau (Kosten 6)",
+   "capital": [
+    11,
+    5
+   ],
+   "income": 6,
+   "owner": "BL",
+   "ports": []
+  },
+  "U1": {
+   "name": "6: Rot-Start",
+   "capital_name": "6: Rot-Start",
+   "capital": [
+    20,
+    5
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "U2": {
+   "name": "6: Grau (KI, Kosten 3)",
+   "capital_name": "6: Grau (KI, Kosten 3)",
+   "capital": [
+    21,
+    5
+   ],
+   "income": 3,
+   "owner": "GA",
+   "ports": []
+  },
+  "S7A": {
+   "name": "7: Gelb",
+   "capital_name": "7: Gelb",
+   "capital": [
+    0,
+    9
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": []
+  },
+  "S7C": {
+   "name": "7: Rot",
+   "capital_name": "7: Rot",
+   "capital": [
+    2,
+    9
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S7X": {
+   "name": "7: Blau",
+   "capital_name": "7: Blau",
+   "capital": [
+    1,
+    10
+   ],
+   "income": 4,
+   "owner": "BL",
+   "ports": []
+  },
+  "S8A": {
+   "name": "8: Blau",
+   "capital_name": "8: Blau",
+   "capital": [
+    10,
+    9
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  },
+  "S8X": {
+   "name": "8: Orange",
+   "capital_name": "8: Orange",
+   "capital": [
+    11,
+    9
+   ],
+   "income": 1,
+   "owner": "OR",
+   "ports": []
+  },
+  "S9A": {
+   "name": "9: Rot",
+   "capital_name": "9: Rot",
+   "capital": [
+    20,
+    9
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S9X": {
+   "name": "9: Orange",
+   "capital_name": "9: Orange",
+   "capital": [
+    21,
+    9
+   ],
+   "income": 1,
+   "owner": "OR",
+   "ports": []
+  }
+ },
+ "grid": [
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "A1 A2 .. .. .. .. .. .. .. .. B1 B2 .. .. .. .. .. .. .. .. C1 C2",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "I1 I2 .. .. .. .. .. .. .. .. J1 J2 .. .. .. .. .. .. .. .. U1 U2",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "S7A .. S7C .. .. .. .. .. .. .. S8A S8X S8X .. .. .. .. .. .. .. S9A S9X",
+  ".. S7X .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .."
+ ],
+ "start_armies": [
+  {
+   "owner": "RO",
+   "field": [
+    0,
+    1
+   ],
+   "divisions": 6
+  },
+  {
+   "owner": "RO",
+   "field": [
+    10,
+    1
+   ],
+   "divisions": 2
+  },
+  {
+   "owner": "RO",
+   "field": [
+    20,
+    1
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "BL",
+   "field": [
+    1,
+    5
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "RO",
+   "field": [
+    0,
+    5
+   ],
+   "divisions": 12
+  },
+  {
+   "owner": "BL",
+   "field": [
+    11,
+    5
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "RO",
+   "field": [
+    10,
+    5
+   ],
+   "divisions": 8
+  },
+  {
+   "owner": "GA",
+   "field": [
+    21,
+    5
+   ],
+   "divisions": 2
+  },
+  {
+   "owner": "RO",
+   "field": [
+    20,
+    5
+   ],
+   "divisions": 8
+  },
+  {
+   "owner": "BL",
+   "field": [
+    1,
+    10
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "GE",
+   "field": [
+    0,
+    9
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "RO",
+   "field": [
+    2,
+    9
+   ],
+   "divisions": 6
+  },
+  {
+   "owner": "BL",
+   "field": [
+    10,
+    9
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "OR",
+   "field": [
+    12,
+    9
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "RO",
+   "field": [
+    20,
+    9
+   ],
+   "divisions": 6
+  },
+  {
+   "owner": "OR",
+   "field": [
+    21,
+    9
+   ],
+   "divisions": 1
+  }
+ ],
+ "rules": {
+  "start_gold": 1000,
+  "turn_order_rule": "fixed",
+  "victory_share_single": 2,
+  "victory_share_alliance": 2
+ },
+ "scenario": {
+  "bots": [
+   "BL",
+   "GE",
+   "OR",
+   "RO"
+  ],
+  "orders": {
+   "1": {
+    "RO": [
+     {
+      "type": "move",
+      "army": "a1",
+      "count": 6,
+      "path": [
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a2",
+      "count": 2,
+      "path": [
+       [
+        11,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a3",
+      "count": 4,
+      "path": [
+       [
+        21,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a5",
+      "count": 12,
+      "path": [
+       [
+        1,
+        5
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a7",
+      "count": 8,
+      "path": [
+       [
+        11,
+        5
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "army": "a9",
+      "count": 8,
+      "path": [
+       [
+        21,
+        5
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "count": 6,
+      "path": [
+       [
+        1,
+        10
+       ]
+      ],
+      "army": "a12"
+     },
+     {
+      "type": "move",
+      "count": 6,
+      "path": [
+       [
+        21,
+        9
+       ]
+      ],
+      "army": "a15"
+     }
+    ],
+    "GE": [
+     {
+      "type": "move",
+      "count": 5,
+      "path": [
+       [
+        1,
+        10
+       ]
+      ],
+      "army": "a11"
+     }
+    ],
+    "BL": [
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        11,
+        9
+       ]
+      ],
+      "army": "a13"
+     }
+    ],
+    "OR": [
+     {
+      "type": "move",
+      "count": 5,
+      "path": [
+       [
+        11,
+        9
+       ]
+      ],
+      "army": "a14"
+     },
+     {
+      "type": "recruit",
+      "field": [
+       21,
+       9
+      ],
+      "count": 3
+     }
+    ]
+   }
+  }
+ },
+ "labels": [
+  {
+   "field": [
+    0,
+    0
+   ],
+   "text": "1 · Eroberung einer neutralen Hauptstadt",
+   "hint": "Rot (6) zieht in die neutrale Hauptstadt und erobert sie für 3 Divisionen; 3 bleiben übrig."
+  },
+  {
+   "field": [
+    10,
+    0
+   ],
+   "text": "2 · Eroberung scheitert (zu wenig Divisionen)",
+   "hint": "Rot (2) reicht für die Eroberung (Kosten 4) nicht und weicht zurück; die Provinz bleibt neutral."
+  },
+  {
+   "field": [
+    20,
+    0
+   ],
+   "text": "3 · Armee verpufft bei Eroberung",
+   "hint": "Rot (4) hat genau so viele Divisionen wie die Eroberung kostet: Provinz erobert, die Armee verschwindet."
+  },
+  {
+   "field": [
+    0,
+    4
+   ],
+   "text": "4 · Kampf und Eroberung in einem Zug",
+   "hint": "Rot (12) schlägt Blaus Besatzung (4) in der Hauptstadt (8 übrig) und erobert sie dann für 3 (5 bleiben)."
+  },
+  {
+   "field": [
+    10,
+    4
+   ],
+   "text": "5 · Kampf gewonnen, Eroberung scheitert",
+   "hint": "Rot (8) schlägt die Besatzung (4), hat aber nur noch 4 – für die Eroberung (6) zu wenig. Rot weicht zurück, die Hauptstadt ist leer, bleibt aber blau."
+  },
+  {
+   "field": [
+    20,
+    4
+   ],
+   "text": "6 · Angriff auf eine KI-Nation",
+   "hint": "Die KI rekrutiert vor der Bewegung eine Division (2 → 3). Rot (8) schlägt sie (5 übrig) und erobert für 3 (2 bleiben)."
+  },
+  {
+   "field": [
+    0,
+    8
+   ],
+   "text": "7 · Der Zweite bekommt die Stadt",
+   "hint": "Gelb (5) schlägt Blaus Besatzung (3), hat aber nur noch 2 und kann die Stadt (Kosten 4) nicht nehmen. Rot (6) spaziert danach hinein und erobert sie (2 übrig)."
+  },
+  {
+   "field": [
+    10,
+    8
+   ],
+   "text": "8 · Stadt im selben Zug zurückerobert",
+   "hint": "Blau (4) erobert Oranges leere Stadt (3 übrig). Orange (5) ist später dran, schlägt Blau und holt sie zurück (1 übrig)."
+  },
+  {
+   "field": [
+    20,
+    8
+   ],
+   "text": "9 · Frisch Rekrutierte verteidigen mit",
+   "hint": "Orange rekrutiert 3 zur Besatzung (1). Rekrutiert wird vor der Bewegung: Rot (6) kämpft gegen 4, erobert mit 1 übrig."
+  }
+ ]
+}

@@ -1,0 +1,1065 @@
+{
+ "name": "Test 4: Kampf – mehrere Seiten",
+ "version": 1,
+ "layout": {
+  "orientation": "flat-top",
+  "odd_columns": "raised half a field",
+  "coords": "[column,row] counted from the top-left token"
+ },
+ "legend": {
+  "~~": "Meer",
+  "##": "Rand (nicht spielbar)",
+  "..": "kein Feld",
+  "andere": "Provinzcode"
+ },
+ "nations": {
+  "BL": {
+   "name": "Blau"
+  },
+  "GE": {
+   "name": "Gelb"
+  },
+  "GR": {
+   "name": "Grün"
+  },
+  "OR": {
+   "name": "Orange"
+  },
+  "RO": {
+   "name": "Rot"
+  },
+  "VI": {
+   "name": "Violett"
+  }
+ },
+ "provinces": {
+  "L1": {
+   "name": "1: Gelb",
+   "capital_name": "1: Gelb",
+   "capital": [
+    0,
+    1
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": []
+  },
+  "L2": {
+   "name": "1: Blau (Kosten 1)",
+   "capital_name": "1: Blau (Kosten 1)",
+   "capital": [
+    1,
+    1
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  },
+  "L3": {
+   "name": "1: Rot",
+   "capital_name": "1: Rot",
+   "capital": [
+    2,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S2A": {
+   "name": "2: Gelb",
+   "capital_name": "2: Gelb",
+   "capital": [
+    10,
+    1
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": []
+  },
+  "S2B": {
+   "name": "2: Orange",
+   "capital_name": "2: Orange",
+   "capital": [
+    11,
+    1
+   ],
+   "income": 1,
+   "owner": "OR",
+   "ports": []
+  },
+  "S2C": {
+   "name": "2: Rot",
+   "capital_name": "2: Rot",
+   "capital": [
+    12,
+    1
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S2X": {
+   "name": "2: Blau",
+   "capital_name": "2: Blau",
+   "capital": [
+    11,
+    3
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  },
+  "S3A": {
+   "name": "3: Gelb",
+   "capital_name": "3: Gelb",
+   "capital": [
+    20,
+    1
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": []
+  },
+  "S3B": {
+   "name": "3: Grün",
+   "capital_name": "3: Grün",
+   "capital": [
+    21,
+    1
+   ],
+   "income": 1,
+   "owner": "GR",
+   "ports": []
+  },
+  "S3C": {
+   "name": "3: Orange",
+   "capital_name": "3: Orange",
+   "capital": [
+    22,
+    1
+   ],
+   "income": 1,
+   "owner": "OR",
+   "ports": []
+  },
+  "S3D": {
+   "name": "3: Rot",
+   "capital_name": "3: Rot",
+   "capital": [
+    20,
+    2
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S3X": {
+   "name": "3: Blau",
+   "capital_name": "3: Blau",
+   "capital": [
+    21,
+    2
+   ],
+   "income": 2,
+   "owner": "BL",
+   "ports": []
+  },
+  "S3E": {
+   "name": "3: Rot",
+   "capital_name": "3: Rot",
+   "capital": [
+    22,
+    2
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S3F": {
+   "name": "3: Violett",
+   "capital_name": "3: Violett",
+   "capital": [
+    21,
+    3
+   ],
+   "income": 1,
+   "owner": "VI",
+   "ports": []
+  },
+  "S4A": {
+   "name": "4: Rot",
+   "capital_name": "4: Rot",
+   "capital": [
+    0,
+    7
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S4B": {
+   "name": "4: Rot",
+   "capital_name": "4: Rot",
+   "capital": [
+    1,
+    7
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S4C": {
+   "name": "4: Rot",
+   "capital_name": "4: Rot",
+   "capital": [
+    2,
+    7
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S4X": {
+   "name": "4: Blau",
+   "capital_name": "4: Blau",
+   "capital": [
+    1,
+    9
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  },
+  "S5A": {
+   "name": "5: Blau",
+   "capital_name": "5: Blau",
+   "capital": [
+    10,
+    7
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  },
+  "S5B": {
+   "name": "5: Gelb",
+   "capital_name": "5: Gelb",
+   "capital": [
+    11,
+    7
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": []
+  },
+  "S5C": {
+   "name": "5: Rot",
+   "capital_name": "5: Rot",
+   "capital": [
+    11,
+    8
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S6A": {
+   "name": "6: Blau",
+   "capital_name": "6: Blau",
+   "capital": [
+    20,
+    7
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  },
+  "S6B": {
+   "name": "6: Gelb",
+   "capital_name": "6: Gelb",
+   "capital": [
+    21,
+    7
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": []
+  },
+  "S6C": {
+   "name": "6: Rot",
+   "capital_name": "6: Rot",
+   "capital": [
+    22,
+    7
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S6X": {
+   "name": "6: Neutral",
+   "capital_name": "6: Neutral",
+   "capital": [
+    21,
+    9
+   ],
+   "income": 1,
+   "owner": null,
+   "ports": []
+  },
+  "S7B": {
+   "name": "7: Rot",
+   "capital_name": "7: Rot",
+   "capital": [
+    1,
+    13
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S7X": {
+   "name": "7: Blau",
+   "capital_name": "7: Blau",
+   "capital": [
+    1,
+    15
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  },
+  "S8B": {
+   "name": "8: Gelb",
+   "capital_name": "8: Gelb",
+   "capital": [
+    11,
+    13
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": []
+  },
+  "S8X": {
+   "name": "8: Rot",
+   "capital_name": "8: Rot",
+   "capital": [
+    11,
+    15
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S9X": {
+   "name": "9: Blau",
+   "capital_name": "9: Blau",
+   "capital": [
+    20,
+    13
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": []
+  },
+  "S9A": {
+   "name": "9: Rot",
+   "capital_name": "9: Rot",
+   "capital": [
+    22,
+    13
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": []
+  },
+  "S9Y": {
+   "name": "9: Gelb",
+   "capital_name": "9: Gelb",
+   "capital": [
+    24,
+    13
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": []
+  }
+ },
+ "grid": [
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "L1 L2 L3 .. .. .. .. .. .. .. S2A S2B S2C .. .. .. .. .. .. .. S3A S3B S3C .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. S2X .. .. .. .. .. .. .. .. S3D S3X S3E .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. S2X .. .. .. .. .. .. .. .. .. S3F .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "S4A S4B S4C .. .. .. .. .. .. .. S5A S5B .. .. .. .. .. .. .. .. S6A S6B S6C .. ..",
+  ".. S4X .. .. .. .. .. .. .. .. .. S5C .. .. .. .. .. .. .. .. .. S6X .. .. ..",
+  ".. S4X .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. S6X .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. S7B .. .. .. .. .. .. .. .. .. S8B .. .. .. .. .. .. .. .. S9X S9X S9A S9Y S9Y",
+  ".. S7X .. .. .. .. .. .. .. .. .. S8X .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. S7X .. .. .. .. .. .. .. .. .. S8X .. .. .. .. .. .. .. .. .. .. .. .. .."
+ ],
+ "start_armies": [
+  {
+   "owner": "GE",
+   "field": [
+    0,
+    1
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "BL",
+   "field": [
+    1,
+    1
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "RO",
+   "field": [
+    2,
+    1
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "BL",
+   "field": [
+    11,
+    2
+   ],
+   "divisions": 9
+  },
+  {
+   "owner": "GE",
+   "field": [
+    10,
+    1
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "OR",
+   "field": [
+    11,
+    1
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "RO",
+   "field": [
+    12,
+    1
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "BL",
+   "field": [
+    21,
+    2
+   ],
+   "divisions": 10
+  },
+  {
+   "owner": "GE",
+   "field": [
+    20,
+    1
+   ],
+   "divisions": 2
+  },
+  {
+   "owner": "GR",
+   "field": [
+    21,
+    1
+   ],
+   "divisions": 2
+  },
+  {
+   "owner": "OR",
+   "field": [
+    22,
+    1
+   ],
+   "divisions": 2
+  },
+  {
+   "owner": "RO",
+   "field": [
+    20,
+    2
+   ],
+   "divisions": 2
+  },
+  {
+   "owner": "RO",
+   "field": [
+    22,
+    2
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "VI",
+   "field": [
+    21,
+    3
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "BL",
+   "field": [
+    1,
+    8
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "RO",
+   "field": [
+    0,
+    7
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "RO",
+   "field": [
+    1,
+    7
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "RO",
+   "field": [
+    2,
+    7
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "BL",
+   "field": [
+    10,
+    7
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "GE",
+   "field": [
+    11,
+    7
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "RO",
+   "field": [
+    11,
+    8
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "BL",
+   "field": [
+    20,
+    7
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "GE",
+   "field": [
+    21,
+    7
+   ],
+   "divisions": 5
+  },
+  {
+   "owner": "RO",
+   "field": [
+    22,
+    7
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "BL",
+   "field": [
+    1,
+    14
+   ],
+   "divisions": 2
+  },
+  {
+   "owner": "BL",
+   "field": [
+    1,
+    15
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "RO",
+   "field": [
+    1,
+    13
+   ],
+   "divisions": 4
+  },
+  {
+   "owner": "RO",
+   "field": [
+    11,
+    14
+   ],
+   "divisions": 2
+  },
+  {
+   "owner": "RO",
+   "field": [
+    11,
+    15
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "GE",
+   "field": [
+    11,
+    13
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "BL",
+   "field": [
+    21,
+    13
+   ],
+   "divisions": 3
+  },
+  {
+   "owner": "RO",
+   "field": [
+    22,
+    13
+   ],
+   "divisions": 10
+  },
+  {
+   "owner": "GE",
+   "field": [
+    23,
+    13
+   ],
+   "divisions": 2
+  }
+ ],
+ "rules": {
+  "start_gold": 1000,
+  "turn_order_rule": "fixed",
+  "victory_share_single": 2,
+  "victory_share_alliance": 2
+ },
+ "scenario": {
+  "bots": [
+   "BL",
+   "GE",
+   "GR",
+   "OR",
+   "RO",
+   "VI"
+  ],
+  "orders": {
+   "1": {
+    "GE": [
+     {
+      "type": "move",
+      "army": "a1",
+      "count": 3,
+      "path": [
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        11,
+        2
+       ]
+      ],
+      "army": "a5"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        21,
+        2
+       ]
+      ],
+      "army": "a9"
+     },
+     {
+      "type": "move",
+      "count": 5,
+      "path": [
+       [
+        11,
+        8
+       ]
+      ],
+      "army": "a20"
+     },
+     {
+      "type": "move",
+      "count": 5,
+      "path": [
+       [
+        21,
+        8
+       ]
+      ],
+      "army": "a23"
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        11,
+        14
+       ]
+      ],
+      "army": "a30"
+     }
+    ],
+    "RO": [
+     {
+      "type": "move",
+      "army": "a3",
+      "count": 5,
+      "path": [
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "move",
+      "count": 5,
+      "path": [
+       [
+        11,
+        2
+       ]
+      ],
+      "army": "a7"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        21,
+        2
+       ]
+      ],
+      "army": "a12"
+     },
+     {
+      "type": "move",
+      "count": 5,
+      "path": [
+       [
+        21,
+        2
+       ]
+      ],
+      "army": "a13"
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        1,
+        8
+       ]
+      ],
+      "army": "a16"
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        1,
+        8
+       ]
+      ],
+      "army": "a17"
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        1,
+        8
+       ]
+      ],
+      "army": "a18"
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        10,
+        7
+       ]
+      ],
+      "army": "a21"
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        21,
+        8
+       ]
+      ],
+      "army": "a24"
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        1,
+        14
+       ]
+      ],
+      "army": "a27"
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        11,
+        14
+       ]
+      ],
+      "army": "a29"
+     },
+     {
+      "type": "move",
+      "count": 6,
+      "path": [
+       [
+        21,
+        13
+       ]
+      ],
+      "army": "a32"
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        23,
+        13
+       ]
+      ],
+      "army": "a32"
+     }
+    ],
+    "OR": [
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        11,
+        2
+       ]
+      ],
+      "army": "a6"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        21,
+        2
+       ]
+      ],
+      "army": "a11"
+     }
+    ],
+    "GR": [
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        21,
+        2
+       ]
+      ],
+      "army": "a10"
+     }
+    ],
+    "VI": [
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        21,
+        2
+       ]
+      ],
+      "army": "a14"
+     }
+    ],
+    "BL": [
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        11,
+        7
+       ]
+      ],
+      "army": "a19"
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        21,
+        8
+       ]
+      ],
+      "army": "a22"
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        1,
+        14
+       ]
+      ],
+      "army": "a26"
+     }
+    ]
+   }
+  }
+ },
+ "labels": [
+  {
+   "field": [
+    0,
+    0
+   ],
+   "text": "1 · Zange: zwei Angreifer nacheinander",
+   "hint": "Reihenfolge Blau, Gelb, …, Rot: Gelb (3) greift Blau (5) an und wird vernichtet (Blau behält 2); danach schlägt Rot (5) die 2 übrigen, rückt nach und erobert die Hauptstadt (Kosten 1)."
+  },
+  {
+   "field": [
+    10,
+    0
+   ],
+   "text": "2 · Drei Nationen gegen eine",
+   "hint": "Gelb (3), Orange (4) und Rot (5) greifen Blau (9) an. Jeder kämpft einzeln, nacheinander: Blau 9 → 6 → 2, Rot gewinnt und hält das Feld mit 3."
+  },
+  {
+   "field": [
+    20,
+    0
+   ],
+   "text": "3 · Stadt von allen sechs Seiten umzingelt",
+   "hint": "Sechs Angriffe auf Blaus Stadt (10): Gelb, Grün, Orange, Rot (je 2) zermürben sie, Rots zweite Armee (5) siegt und erobert (1 übrig) – und Violett (4) nimmt Rot die Stadt im selben Zug wieder ab (1 übrig)."
+  },
+  {
+   "field": [
+    0,
+    6
+   ],
+   "text": "4 · Eine Nation greift von drei Seiten an",
+   "hint": "Rot greift Blau (5) mit 3, 3 und 4 an. Die Armeen schlagen nacheinander zu: die erste fällt, die zweite siegt mit 1, die dritte rückt nach und vereinigt sich zu 5."
+  },
+  {
+   "field": [
+    10,
+    6
+   ],
+   "text": "5 · Angriff im Kreis",
+   "hint": "Blau (3) greift Gelb (5) an, Gelb greift Rot (4) an, Rot greift Blau an. Blau fällt, Gelb fällt mit den übrigen 2, Rot (2) findet Blaus Stadt leer vor und erobert sie (1 übrig)."
+  },
+  {
+   "field": [
+    20,
+    6
+   ],
+   "text": "6 · Wettlauf auf ein leeres Feld",
+   "hint": "Blau (3), Gelb (5) und Rot (4) ziehen auf dasselbe leere Feld: Blau ist zuerst da, Gelb vertreibt Blau, Rot vertreibt Gelb und bleibt mit 2."
+  },
+  {
+   "field": [
+    0,
+    12
+   ],
+   "text": "7 · Verstärkung kommt rechtzeitig",
+   "hint": "Blau ist vor Rot dran und verstärkt 2 auf 5. Rot (4) scheitert, Blau behält 1."
+  },
+  {
+   "field": [
+    10,
+    12
+   ],
+   "text": "8 · Verstärkung kommt zu spät",
+   "hint": "Gelb (3) ist vor Rot dran und schlägt Rots 2 (1 übrig). Rots Verstärkung (3) muss das Feld zurückerkämpfen: 2 übrig."
+  },
+  {
+   "field": [
+    20,
+    12
+   ],
+   "text": "9 · Armee teilt sich und kämpft an zwei Fronten",
+   "hint": "Rot (10) greift mit 6 Blau (3) und mit 4 Gelb (2) an und gewinnt beide: 3 und 2 übrig."
+  }
+ ]
+}

@@ -189,6 +189,11 @@ function buildBase(state) {
     else t = txt(L.base, x, y - S * 0.3, theme.capital_icon || '*', 'cap');
     const ti = mk('title', {}, t); ti.textContent = p.capital_name;
   }
+  for (const l of state.map.labels || []) {   // titles of test scenarios (API.md section 10)
+    const { x, y } = centre(l.field), t = txt(L.base, x - S, y - S * 0.7, l.text, 'map-label');
+    lay.view.w = Math.max(lay.view.w, x + l.text.length * 6.5 - lay.view.x);   // the start view shows the whole title
+    if (l.hint) { const ti = mk('title', {}, t); ti.textContent = l.hint; }
+  }
   full = lay.full;
   vb = { ...lay.view };   // start zoomed to the province area (+ a margin), the wheel still zooms out to the full map
   applyVb();

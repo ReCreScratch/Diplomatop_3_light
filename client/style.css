@@ -198,6 +198,7 @@ svg text{pointer-events:none;font-family:var(--font-body);fill:var(--badge-fg);p
 .army .sail{stroke:#1d1008;stroke-width:1.3;stroke-linejoin:round;pointer-events:none}
 .army.fleet .divs{fill:var(--badge-fg);stroke:#2b1a10;stroke-width:2.6px}
 .army .mast{stroke:#1d1008;stroke-width:2;fill:none;pointer-events:none}
+.map-label{font-size:12px;font-weight:600;text-anchor:start;fill:#f3e3b3;paint-order:stroke;stroke:#0009;stroke-width:3px;cursor:help;pointer-events:all}
 .port{font-size:9px;fill:#1d1008;opacity:.75;pointer-events:none}
 .linkflag{font-size:6.5px;pointer-events:none}
 .lk{cursor:pointer}.lk-hit{fill:transparent;stroke:none}.lk.link .lk-a{opacity:.5}.lk.link:hover .lk-a{opacity:1}

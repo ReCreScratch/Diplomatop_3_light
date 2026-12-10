@@ -1,0 +1,1175 @@
+{
+ "name": "Test 6: Flottenkampf",
+ "version": 1,
+ "layout": {
+  "orientation": "flat-top",
+  "odd_columns": "raised half a field",
+  "coords": "[column,row] counted from the top-left token"
+ },
+ "legend": {
+  "~~": "Meer",
+  "##": "Rand (nicht spielbar)",
+  "..": "kein Feld",
+  "andere": "Provinzcode"
+ },
+ "nations": {
+  "BL": {
+   "name": "Blau"
+  },
+  "GE": {
+   "name": "Gelb"
+  },
+  "GR": {
+   "name": "Grün"
+  },
+  "OR": {
+   "name": "Orange"
+  },
+  "RO": {
+   "name": "Rot"
+  },
+  "VI": {
+   "name": "Violett"
+  }
+ },
+ "provinces": {
+  "V1": {
+   "name": "1: Blau-Hafen",
+   "capital_name": "1: Blau-Hafen",
+   "capital": [
+    0,
+    1
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  "V2": {
+   "name": "1: Violett-Hafen",
+   "capital_name": "1: Violett-Hafen",
+   "capital": [
+    7,
+    1
+   ],
+   "income": 1,
+   "owner": "VI",
+   "ports": [
+    [
+     7,
+     1
+    ]
+   ]
+  },
+  "S2A": {
+   "name": "2: Blau",
+   "capital_name": "2: Blau",
+   "capital": [
+    12,
+    1
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     12,
+     1
+    ]
+   ]
+  },
+  "S2B": {
+   "name": "2: Gelb",
+   "capital_name": "2: Gelb",
+   "capital": [
+    10,
+    2
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": [
+    [
+     10,
+     2
+    ]
+   ]
+  },
+  "S2C": {
+   "name": "2: Orange",
+   "capital_name": "2: Orange",
+   "capital": [
+    14,
+    2
+   ],
+   "income": 1,
+   "owner": "OR",
+   "ports": [
+    [
+     14,
+     2
+    ]
+   ]
+  },
+  "S2E": {
+   "name": "2: Rot",
+   "capital_name": "2: Rot",
+   "capital": [
+    14,
+    4
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     14,
+     4
+    ]
+   ]
+  },
+  "S3A": {
+   "name": "3: Blau",
+   "capital_name": "3: Blau",
+   "capital": [
+    22,
+    1
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     22,
+     1
+    ]
+   ]
+  },
+  "S3B": {
+   "name": "3: Rot",
+   "capital_name": "3: Rot",
+   "capital": [
+    20,
+    2
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     20,
+     2
+    ]
+   ]
+  },
+  "S3C": {
+   "name": "3: Rot",
+   "capital_name": "3: Rot",
+   "capital": [
+    24,
+    2
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     24,
+     2
+    ]
+   ]
+  },
+  "S3F": {
+   "name": "3: Rot",
+   "capital_name": "3: Rot",
+   "capital": [
+    22,
+    5
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     22,
+     5
+    ]
+   ]
+  },
+  "S4A": {
+   "name": "4: Blau",
+   "capital_name": "4: Blau",
+   "capital": [
+    2,
+    9
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     2,
+     9
+    ]
+   ]
+  },
+  "S4B": {
+   "name": "4: Gelb",
+   "capital_name": "4: Gelb",
+   "capital": [
+    0,
+    10
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": [
+    [
+     0,
+     10
+    ]
+   ]
+  },
+  "S4C": {
+   "name": "4: Grün",
+   "capital_name": "4: Grün",
+   "capital": [
+    4,
+    10
+   ],
+   "income": 1,
+   "owner": "GR",
+   "ports": [
+    [
+     4,
+     10
+    ]
+   ]
+  },
+  "S4D": {
+   "name": "4: Orange",
+   "capital_name": "4: Orange",
+   "capital": [
+    0,
+    12
+   ],
+   "income": 1,
+   "owner": "OR",
+   "ports": [
+    [
+     0,
+     12
+    ]
+   ]
+  },
+  "S4E": {
+   "name": "4: Rot",
+   "capital_name": "4: Rot",
+   "capital": [
+    4,
+    12
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     4,
+     12
+    ]
+   ]
+  },
+  "S4F": {
+   "name": "4: Violett",
+   "capital_name": "4: Violett",
+   "capital": [
+    2,
+    13
+   ],
+   "income": 1,
+   "owner": "VI",
+   "ports": [
+    [
+     2,
+     13
+    ]
+   ]
+  },
+  "S5A": {
+   "name": "5: Blau",
+   "capital_name": "5: Blau",
+   "capital": [
+    12,
+    9
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     12,
+     9
+    ]
+   ]
+  },
+  "S5B": {
+   "name": "5: Rot",
+   "capital_name": "5: Rot",
+   "capital": [
+    10,
+    10
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     10,
+     10
+    ]
+   ]
+  },
+  "S6A": {
+   "name": "6: Blau",
+   "capital_name": "6: Blau",
+   "capital": [
+    22,
+    9
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     22,
+     9
+    ]
+   ]
+  },
+  "S6B": {
+   "name": "6: Rot",
+   "capital_name": "6: Rot",
+   "capital": [
+    20,
+    10
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     20,
+     10
+    ]
+   ]
+  },
+  "S7A": {
+   "name": "7: Blau",
+   "capital_name": "7: Blau",
+   "capital": [
+    2,
+    17
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     2,
+     17
+    ]
+   ]
+  },
+  "S7D": {
+   "name": "7: Gelb",
+   "capital_name": "7: Gelb",
+   "capital": [
+    0,
+    20
+   ],
+   "income": 1,
+   "owner": "GE",
+   "ports": [
+    [
+     0,
+     20
+    ]
+   ]
+  },
+  "S7F": {
+   "name": "7: Rot",
+   "capital_name": "7: Rot",
+   "capital": [
+    2,
+    21
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     2,
+     21
+    ]
+   ]
+  },
+  "S8B": {
+   "name": "8: Rot",
+   "capital_name": "8: Rot",
+   "capital": [
+    10,
+    18
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     10,
+     18
+    ]
+   ]
+  },
+  "S8D": {
+   "name": "8: Rot",
+   "capital_name": "8: Rot",
+   "capital": [
+    10,
+    20
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     10,
+     20
+    ]
+   ]
+  },
+  "S8F": {
+   "name": "8: Violett",
+   "capital_name": "8: Violett",
+   "capital": [
+    12,
+    21
+   ],
+   "income": 1,
+   "owner": "VI",
+   "ports": [
+    [
+     12,
+     21
+    ]
+   ]
+  },
+  "S9A": {
+   "name": "9: Rot",
+   "capital_name": "9: Rot",
+   "capital": [
+    20,
+    17
+   ],
+   "income": 1,
+   "owner": "RO",
+   "ports": [
+    [
+     20,
+     17
+    ]
+   ]
+  },
+  "S9B": {
+   "name": "9: Blau",
+   "capital_name": "9: Blau",
+   "capital": [
+    25,
+    17
+   ],
+   "income": 1,
+   "owner": "BL",
+   "ports": [
+    [
+     25,
+     17
+    ]
+   ]
+  }
+ },
+ "grid": [
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  "V1 ~~ ~~ ~~ ~~ ~~ ~~ V2 .. .. .. .. S2A .. .. .. .. .. .. .. .. .. S3A .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. S2B .. ~~ .. S2C .. .. .. .. .. S3B .. ~~ .. S3C ..",
+  ".. .. .. .. .. .. .. .. .. .. .. ~~ ~~ ~~ .. .. .. .. .. .. .. ~~ ~~ ~~ .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. ~~ ~~ ~~ S2E .. .. .. .. .. .. ~~ ~~ ~~ .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. S3F .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. S4A .. .. .. .. .. .. .. .. .. S5A .. .. .. .. .. .. .. .. .. S6A .. .. ..",
+  "S4B .. ~~ .. S4C .. .. .. .. .. S5B .. ~~ .. .. .. .. .. .. .. S6B .. ~~ .. .. ..",
+  ".. ~~ ~~ ~~ .. .. .. .. .. .. .. ~~ ~~ ~~ .. .. .. .. .. .. .. ~~ ~~ ~~ .. ..",
+  "S4D ~~ ~~ ~~ S4E .. .. .. .. .. .. ~~ ~~ ~~ .. .. .. .. .. .. .. ~~ ~~ ~~ .. ..",
+  ".. .. S4F .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. S7A .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. S9A ~~ ~~ ~~ ~~ S9B",
+  ".. .. ~~ .. .. .. .. .. .. .. S8B .. ~~ .. .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. ~~ ~~ ~~ .. .. .. .. .. .. .. ~~ ~~ ~~ .. .. .. .. .. .. .. .. .. .. .. ..",
+  "S7D ~~ ~~ ~~ .. .. .. .. .. .. S8D ~~ ~~ ~~ .. .. .. .. .. .. .. .. .. .. .. ..",
+  ".. .. S7F .. .. .. .. .. .. .. .. .. S8F .. .. .. .. .. .. .. .. .. .. .. .. .."
+ ],
+ "start_armies": [],
+ "rules": {
+  "start_gold": 1000,
+  "turn_order_rule": "fixed",
+  "victory_share_single": 2,
+  "victory_share_alliance": 2
+ },
+ "scenario": {
+  "bots": [
+   "BL",
+   "GE",
+   "GR",
+   "OR",
+   "RO",
+   "VI"
+  ],
+  "orders": {
+   "1": {
+    "BL": [
+     {
+      "type": "build_ship",
+      "field": [
+       1,
+       1
+      ],
+      "count": 3
+     },
+     {
+      "type": "move",
+      "army": "@1,1",
+      "count": 3,
+      "path": [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        4,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       12,
+       2
+      ],
+      "count": 6
+     },
+     {
+      "type": "move",
+      "army": "@12,2",
+      "count": 6,
+      "path": [
+       [
+        12,
+        3
+       ]
+      ]
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       22,
+       2
+      ],
+      "count": 4
+     },
+     {
+      "type": "move",
+      "army": "@22,2",
+      "count": 4,
+      "path": [
+       [
+        22,
+        3
+       ]
+      ]
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       2,
+       10
+      ],
+      "count": 8
+     },
+     {
+      "type": "move",
+      "army": "@2,10",
+      "count": 8,
+      "path": [
+       [
+        2,
+        11
+       ]
+      ]
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       12,
+       10
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       22,
+       10
+      ],
+      "count": 3
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       2,
+       18
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       24,
+       17
+      ],
+      "count": 1
+     },
+     {
+      "type": "move",
+      "army": "@24,17",
+      "count": 1,
+      "path": [
+       [
+        23,
+        17
+       ]
+      ]
+     }
+    ],
+    "VI": [
+     {
+      "type": "build_ship",
+      "field": [
+       6,
+       1
+      ],
+      "count": 2
+     },
+     {
+      "type": "move",
+      "army": "@6,1",
+      "count": 2,
+      "path": [
+       [
+        5,
+        1
+       ],
+       [
+        4,
+        1
+       ]
+      ]
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       2,
+       12
+      ],
+      "count": 3
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       12,
+       20
+      ],
+      "count": 3
+     }
+    ],
+    "GE": [
+     {
+      "type": "build_ship",
+      "field": [
+       11,
+       3
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       1,
+       11
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       1,
+       20
+      ],
+      "count": 1
+     }
+    ],
+    "OR": [
+     {
+      "type": "build_ship",
+      "field": [
+       13,
+       3
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       1,
+       12
+      ],
+      "count": 2
+     }
+    ],
+    "RO": [
+     {
+      "type": "build_ship",
+      "field": [
+       13,
+       4
+      ],
+      "count": 3
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       21,
+       3
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       23,
+       3
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       22,
+       4
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       3,
+       12
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       11,
+       11
+      ],
+      "count": 3
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       21,
+       11
+      ],
+      "count": 4
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       2,
+       20
+      ],
+      "count": 5
+     },
+     {
+      "type": "move",
+      "army": "@2,20",
+      "count": 5,
+      "path": [
+       [
+        2,
+        19
+       ]
+      ]
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       11,
+       19
+      ],
+      "count": 2
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       11,
+       20
+      ],
+      "count": 2
+     },
+     {
+      "type": "move",
+      "army": "@11,20",
+      "count": 2,
+      "path": [
+       [
+        11,
+        19
+       ]
+      ]
+     },
+     {
+      "type": "build_ship",
+      "field": [
+       21,
+       17
+      ],
+      "count": 4
+     }
+    ],
+    "GR": [
+     {
+      "type": "build_ship",
+      "field": [
+       3,
+       11
+      ],
+      "count": 2
+     }
+    ]
+   },
+   "2": {
+    "GE": [
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        12,
+        3
+       ]
+      ],
+      "army": "a9"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        2,
+        11
+       ]
+      ],
+      "army": "a10"
+     }
+    ],
+    "OR": [
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        12,
+        3
+       ]
+      ],
+      "army": "a13"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        2,
+        11
+       ]
+      ],
+      "army": "a14"
+     }
+    ],
+    "RO": [
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        12,
+        3
+       ]
+      ],
+      "army": "a15"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        22,
+        3
+       ]
+      ],
+      "army": "a16"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        22,
+        3
+       ]
+      ],
+      "army": "a17"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        22,
+        3
+       ]
+      ],
+      "army": "a18"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        2,
+        11
+       ]
+      ],
+      "army": "a19"
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        12,
+        10
+       ]
+      ],
+      "army": "a20"
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        22,
+        10
+       ]
+      ],
+      "army": "a21"
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        2,
+        18
+       ]
+      ],
+      "army": "a22"
+     },
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        1,
+        20
+       ]
+      ],
+      "army": "a22"
+     },
+     {
+      "type": "move",
+      "count": 4,
+      "path": [
+       [
+        22,
+        17
+       ],
+       [
+        23,
+        17
+       ],
+       [
+        24,
+        17
+       ]
+      ],
+      "army": "a25"
+     }
+    ],
+    "GR": [
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        2,
+        11
+       ]
+      ],
+      "army": "a12"
+     }
+    ],
+    "VI": [
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        2,
+        11
+       ]
+      ],
+      "army": "a27"
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        11,
+        20
+       ],
+       [
+        11,
+        19
+       ]
+      ],
+      "army": "a28"
+     }
+    ],
+    "BL": [
+     {
+      "type": "move",
+      "count": 2,
+      "path": [
+       [
+        13,
+        11
+       ]
+      ],
+      "army": "a5"
+     },
+     {
+      "type": "move",
+      "count": 3,
+      "path": [
+       [
+        21,
+        11
+       ]
+      ],
+      "army": "a6"
+     }
+    ]
+   }
+  }
+ },
+ "labels": [
+  {
+   "field": [
+    0,
+    0
+   ],
+   "text": "1 · Flottengefecht",
+   "hint": "Blau baut 3 Schiffe und fährt 3 Felder in die Mitte, Violett baut 2 und fährt ebenfalls hin und greift an (Schiff: Kampfwert 4, 4 Trefferpunkte): Violett wird vernichtet, Blau behält 1 Schiff."
+  },
+  {
+   "field": [
+    10,
+    0
+   ],
+   "text": "2 · Drei Flotten gegen eine",
+   "hint": "Zug 1: Blau (6 Schiffe) läuft in die Mitte, Gelb (2), Orange (2) und Rot (3) bauen ringsum. Zug 2: alle drei greifen nacheinander an, Blau 6 → 4 → 2, Rot gewinnt mit 1."
+  },
+  {
+   "field": [
+    20,
+    0
+   ],
+   "text": "3 · Eine Nation mit drei Flotten",
+   "hint": "Zug 2: Rot greift Blau (4) aus drei Häfen mit je 2 an: die erste geht unter, die zweite reißt Blau mit in die Tiefe, die dritte besetzt das freie Feld (2)."
+  },
+  {
+   "field": [
+    0,
+    8
+   ],
+   "text": "4 · Flotte von allen Seiten eingekreist",
+   "hint": "Zug 2: fünf Flotten gegen Blau (8): Gelb, Grün, Orange (je 2) gehen unter, Rot (2) und Blaus letzte 2 vernichten sich, Violett (3) nimmt das leere Feld kampflos."
+  },
+  {
+   "field": [
+    10,
+    8
+   ],
+   "text": "5 · Flotte weicht aus",
+   "hint": "Zug 2: Blau (2) ist zuerst dran und fährt weg, Rot (3) stößt ins Leere."
+  },
+  {
+   "field": [
+    20,
+    8
+   ],
+   "text": "6 · Gegenseitiger Angriff auf See",
+   "hint": "Zug 2: Blau (3) greift Rot (4) an und sinkt; Rots letztes Schiff fährt danach auf Blaus leeres Feld."
+  },
+  {
+   "field": [
+    0,
+    16
+   ],
+   "text": "7 · Flotte teilt sich auf zwei Gegner auf",
+   "hint": "Zug 2: Rot (5) greift mit 3 Blau (2) und mit 2 Gelb (1) an und gewinnt beide mit je 1."
+  },
+  {
+   "field": [
+    10,
+    16
+   ],
+   "text": "8 · Vereinigte Flotte verteidigt sich",
+   "hint": "Zug 1: Rot vereinigt 2 + 2 Schiffe. Zug 2: Violett (3) greift an und sinkt, Rot behält 1."
+  },
+  {
+   "field": [
+    20,
+    16
+   ],
+   "text": "9 · Flotte wird unterwegs gestoppt",
+   "hint": "Zug 2: Rot (4) will 3 Felder weit, trifft auf dem zweiten auf Blau (1): Kampf, 3 übrig, die Fahrt endet dort."
+  }
+ ]
+}
