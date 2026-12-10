@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diplomatio Spielübersicht</title>
+<meta name="claude:search" content="Übersicht der Spielregeln von Diplomatio, einem rundenbasierten Strategiespiel auf Sechseckfeldern. Mit Europakarte, Rundenablauf, Kampfrechner, Siegbedingungen, Startwerten und offenen Punkten.">
+<style>
+/* VOICE  Arbeitsdokument zum Nachschlagen
+   IDEA   die Seekarte des Spiels: Meer als Fläche, Nationenfarben als Akzente
+   PICTURE die echte Spielkarte "Europa (10 Nationen)"
+   COLOUR Meerblau, Weiß, Goldgelb
+   TYPE   Bahnschrift (Kartenbeschriftung) + Segoe UI
+   LAYOUT Titel im Atlantik, Karte rechts; am Handy Titel, dann Karte */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a26);--ink:light-dark(#13222e,#e8eff4);--soft:light-dark(#4c5f6d,#a3b5c2);--line:light-dark(#d3dde4,#2a3f50);--tint:light-dark(#eaf2f8,#142a3b);--sea:#0b4f86;--deep:#083a64;--gold:#f5cd5f;--link:light-dark(#0b4f86,#8cc4f0);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Segoe UI",sans-serif;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,52px);margin:0 0 16px}
+h2{font-size:32px;margin:0 0 10px}
+h3{font-size:20px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:7px}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+.hero{background:var(--sea);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px;align-items:center;max-width:1400px;padding-block:28px}
+.hero p{font-size:18px}
+.hero svg{width:100%;display:block}
+.hero svg text{font:700 1.7px Bahnschrift,"Segoe UI",sans-serif;text-anchor:middle;fill:#fff;stroke:#0a2238;stroke-width:.5;paint-order:stroke;pointer-events:none}
+.hero small{font-size:14px;color:#d3e6f5}
+nav{background:var(--deep);position:sticky;top:0;z-index:2}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;white-space:nowrap;padding:11px 10px;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--sea)}
+section{padding-block:44px;border-bottom:1px solid var(--line)}
+.lead{font-size:18px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 44px;margin-top:22px}
+.tag{font-size:13px;background:var(--gold);color:#2b1a10;border-radius:3px;padding:0 6px;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.facts .num{font-size:32px;font-weight:700;display:block;color:var(--link)}
+ol.flow{list-style:none;margin:22px 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.flow li{margin:0;background:var(--tint);padding:14px 12px 14px 26px;font-size:15px;line-height:1.4;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%)}
+.flow li:first-child{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);padding-left:16px}
+.flow .on{background:var(--sea);color:#fff}
+.flow b{display:block;font-size:17px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:16px}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc{background:var(--tint);padding:22px;margin-top:22px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.calc label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;min-height:44px}
+input[type=number]{font:inherit;width:84px;height:44px;padding:0 10px;border:1px solid var(--soft);background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px}
+button{font:inherit;min-height:44px;padding:0 14px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--link)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.dots{display:flex;flex-wrap:wrap;gap:4px;min-height:40px;align-content:flex-start}
+.dots i{width:18px;height:18px;background:var(--link)}
+.dots i.x{background:none;border:2px solid var(--bad);opacity:.55}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#out{font-size:18px;font-weight:600;margin:14px 0 0;max-width:none}
+.bar{position:relative;height:42px;background:var(--tint);margin:6px 0 16px}
+.bar span{position:absolute;inset:0 auto 0 0;background:var(--sea);color:#fff;padding:8px 12px;white-space:nowrap}
+.nat{display:grid;grid-template-columns:160px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:5px 0}
+.nat i{display:block;height:20px;border:1px solid #2b1a1066}
+.nat b{text-align:right}
+kbd{font:600 14px Consolas,monospace;border:1px solid var(--soft);border-radius:4px;padding:1px 7px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+footer{padding-block:24px;color:var(--soft);font-size:14px}
+@media(max-width:900px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))!important}.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cols,.sides{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:minmax(0,1fr)!important}.flow li,.flow li:first-child{clip-path:none;padding:12px 16px}.hero svg text{display:none}section{padding-block:32px}.nat{grid-template-columns:112px minmax(0,1fr) 36px;font-size:14px}th,td{font-size:14px;padding-right:8px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:700}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}}
+@media print{nav{position:static}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Diplomatio: Regeln auf einen Blick</h1>
+    <p>Alle planen gleichzeitig, verhandeln im Chat und sehen dann, wer sein Wort gehalten hat. Wer genug Land hält, gewinnt.</p>
+    <p><small>Regelstand 14.11.2026. <span class="tag">Vorschlag</span> heißt: gilt, bis jemand widerspricht. Alle Zahlen sind Einstellungen für den Playtest.</small></p>
+  </div>
+  <div><svg id="map" role="img" aria-label="Spielkarte Europa mit zehn Nationen"></svg><small>Karte „Europa (10 Nationen)“. Weiße Punkte sind Städte. Mauszeiger auf eine Provinz zeigt Name und Goldertrag.</small></div>
+</div></header>
+
+<nav aria-label="Abschnitte"><div class="wrap">
+<a href="#runde">Runde</a><a href="#gold">Gold</a><a href="#armeen">Armeen</a><a href="#kampf">Kampf</a><a href="#see">Seefahrt</a><a href="#diplomatie">Diplomatie</a><a href="#sieg">Sieg</a><a href="#bedienung">Spieler &amp; Bedienung</a><a href="#offen">Offene Punkte</a><a href="#v4">Vergleich 4.0</a>
+</div></nav>
+
+<main>
+<section><div class="wrap">
+  <div class="facts">
+    <div><span class="num">bis zu 12</span>Spieler, jeder am eigenen Gerät</div>
+    <div><span class="num">60 Gold</span>zum Start</div>
+    <div><span class="num">40 % / 55 %</span>der Landfelder zum Sieg, allein / im Bündnis</div>
+    <div><span class="num">3 Runden</span>in Folge muss man den Anteil halten</div>
+  </div>
+  <div class="cols">
+    <div><h3>Karte</h3><ul>
+      <li>Sechseckfelder: Land, Meer oder unpassierbar.</li>
+      <li>Mehrere Landfelder bilden eine <b>Provinz</b> mit festem Goldertrag und genau einer <b>Stadt</b>.</li>
+      <li><b>Wer die Stadt nimmt, bekommt die ganze Provinz.</b> Einzelne Felder wechseln nie den Besitzer.</li>
+    </ul></div>
+    <div><h3>Feste Orte</h3><ul>
+      <li>Städte und Häfen sind vorgegeben. Gebaut oder abgerissen wird nichts, Festungen gibt es nicht.</li>
+      <li>Ein <b>Hafen</b> ist ein Landfeld der Provinz an der Küste und gehört ihrem Besitzer.</li>
+      <li>Nationen ohne Spieler werden von der KI geführt.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="runde"><div class="wrap">
+  <h2>Alle planen gleichzeitig, aufgelöst wird in festen Phasen</h2>
+  <p class="lead">Eine Runde endet, wenn alle auf „Bereit“ gedrückt haben oder der Timer abläuft.</p>
+  <ol class="flow">
+    <li><b>Planen</b>Befehle eingeben, verhandeln, „Bereit“</li>
+    <li class="on"><b>Diplomatie</b>Pakte, Bündnisse, Verkaufsangebote</li>
+    <li class="on"><b>Rekrutierung</b>Auf- und Abrüsten</li>
+    <li class="on"><b>Gold</b>Einkommen minus Unterhalt, dann Transfers</li>
+    <li class="on"><b>Bewegung</b>Züge, Kämpfe, Eroberungen</li>
+    <li><b>Abschluss</b>Bündnisaustritte, Siegprüfung</li>
+  </ol>
+  <div class="cols">
+    <div><h3>Befehle</h3><ul>
+      <li>Die ganze Karte samt Armeen ist sichtbar. Fremde Befehle und fremdes Gold sind geheim.</li>
+      <li>Auch ohne „Bereit“ zählen die eingegebenen Befehle.</li>
+      <li>Die Reihenfolge der eigenen Befehle zählt.</li>
+    </ul></div>
+    <div><h3>Spielerreihenfolge</h3><ul>
+      <li>In jeder Phase sind die Spieler nacheinander dran. Die Reihenfolge wird jede Runde ausgelost und rechts angezeigt.</li>
+      <li>Niemand bekommt zweimal hintereinander denselben Platz, sofern möglich.</li>
+    </ul></div>
+    <div><h3>Wiederholung nach der Runde</h3><ul>
+      <li>Rekrutierungen und Züge laufen einzeln ab, mit 0,4 s Pause. KI-Rekrutierungen erscheinen ohne Animation.</li>
+      <li><b>Nur der Host</b> steuert Tempo (1×, 2×, 4×) und Überspringen für alle. Andere können ihre eigene Ansicht pausieren.</li>
+      <li>Wer die letzte Runde allein noch einmal ansieht, hat alle Knöpfe.</li>
+    </ul></div>
+    <div><h3>Diplomatie hat Vorrang</h3><ul>
+      <li>Pakte und Bündnisse wirken vor den Zügen derselben Runde.</li>
+      <li>Gold aus der Auflösung ist erst in der nächsten Runde verfügbar.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="gold"><div class="wrap">
+  <h2>Nur Gold begrenzt, wie viel man aufrüstet</h2>
+  <p class="lead">Es gibt kein Rekrutierungslimit. Neue Einheiten dürfen noch in derselben Runde ziehen.</p>
+  <div class="cols">
+    <div><h3>Einnahmen und Ausgaben</h3><ul>
+      <li>Einkommen: Summe der Erträge aller eigenen Provinzen. Erstmals am Ende von Runde 1 <span class="tag">Vorschlag</span></li>
+      <li>Unterhalt: 0,25 Gold pro Division oder Schiff und Runde, nichts pro Armee.</li>
+      <li>Nachkommastellen bleiben erhalten, nichts wird gerundet.</li>
+      <li>Durch Unterhalt kann man ins Minus rutschen, vorerst ohne Strafe. Aufrüsten und Goldsendungen müssen gedeckt sein.</li>
+    </ul></div>
+    <div><h3>Auf- und Abrüsten</h3><ul>
+      <li>Division: 5 Gold, nur in einer eigenen Stadt. Den Aufrüstbefehl vor dem Zugbefehl geben.</li>
+      <li>Schiff: 5 Gold, auf einem Meerfeld neben einem eigenen Hafen.</li>
+      <li>Abrüsten am selben Ort bringt 2 Gold pro Einheit.</li>
+      <li>Armeen und Flotten dürfen beliebig groß sein.</li>
+    </ul></div>
+    <div><h3>Handel</h3><ul>
+      <li>Gold kann man verschicken, Provinzen verschenken oder verkaufen.</li>
+      <li>Verkauf: Angebot mit Preis (ganze Goldzahl), Kauf in der nächsten Runde. Provinz und Gold wechseln gleichzeitig; hat einer sie nicht mehr, passiert nichts.</li>
+      <li>Pro Provinz gibt es ein offenes Angebot, ein neues ersetzt das alte.</li>
+    </ul></div>
+    <div><h3>Goldaufschlüsselung</h3><ul>
+      <li>Der Mauszeiger auf dem Goldwert zeigt Einkommen, Unterhalt, Wirkung der Befehle, Prognose und die letzte Runde.</li>
+      <li>Geld von anderen sieht man erst nach der Auflösung.</li>
+    </ul></div>
+  </div>
+  <div style="margin-top:30px">
+    <h3>Russland startet mit über fünfmal so viel Einkommen wie Italien</h3>
+    <p>Goldertrag pro Runde beim Start auf „Europa (10 Nationen)“:</p>
+    <div id="nations"></div>
+  </div>
+</div></section>
+
+<section id="armeen"><div class="wrap">
+  <h2>Eine Armee zieht ein Feld, im Gewaltmarsch drei</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Einheit</th><th class="n">Reichweite</th><th class="n">Kampfwert</th><th class="n">Trefferpunkte</th></tr></thead>
+    <tbody>
+      <tr><td>Division</td><td class="n">1</td><td class="n">1</td><td class="n">1</td></tr>
+      <tr><td>Division im Gewaltmarsch</td><td class="n">3</td><td class="n">0,5</td><td class="n">1</td></tr>
+      <tr><td>Division auf See</td><td class="n">1</td><td class="n">0,25</td><td class="n">1</td></tr>
+      <tr><td>Schiff</td><td class="n">3</td><td class="n">4</td><td class="n">4</td></tr>
+      <tr><td>Schiff, mit Armee gekoppelt</td><td class="n">1</td><td class="n">4</td><td class="n">4</td></tr>
+    </tbody></table></div>
+  <div class="cols">
+    <div><h3>Ziehen</h3><ul>
+      <li>Pro Landfeld steht höchstens eine Armee. Zwei eigene verschmelzen.</li>
+      <li>Armeen lassen sich teilen und in verschiedene Richtungen schicken. Ein abgespaltener Teil bekommt in dieser Runde keinen weiteren Befehl.</li>
+      <li>Durch eigenes und feindliches Gebiet darf man ziehen. <b>Nur eine feindliche Armee löst einen Kampf aus</b> und beendet den Zug.</li>
+    </ul></div>
+    <div><h3>Züge laufen nacheinander</h3><ul>
+      <li>Es zählt der Stand in diesem Moment: Ist der Gegner schon weg, gibt es keinen Kampf.</li>
+      <li>Wurde die eigene Armee vorher vernichtet, entfällt der Befehl. Ist sie geschrumpft, ziehen alle übrigen.</li>
+    </ul></div>
+    <div><h3>Gewaltmarsch</h3><ul>
+      <li>Schalter pro Armee <span class="tag">Vorschlag</span>, bleibt an, bis man ihn ausschaltet.</li>
+      <li>Abgespaltene Teile behalten ihn. Beim Verschmelzen gilt die Einstellung der Armee, die schon dort stand <span class="tag">Vorschlag</span></li>
+    </ul></div>
+    <div><h3>Fernmarsch</h3><ul>
+      <li>Bei einem fernen Ziel zieht die Armee jede Runde automatisch weiter, vor den neuen Befehlen. Jederzeit änderbar.</li>
+      <li>Endet bei Kampf, Eroberungsversuch oder Verschmelzen <span class="tag">Vorschlag</span></li>
+      <li>Ist der Weg blockiert, wartet sie und versucht es jede Runde neu <span class="tag">Vorschlag</span></li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="kampf"><div class="wrap">
+  <h2>Beide Seiten schlagen gleichzeitig zu</h2>
+  <p class="lead">Jede Seite verliert so viele Trefferpunkte, wie die andere Kampfwert hat. Bei 0 ist sie vernichtet.</p>
+  <div class="calc">
+    <h3>Kampfrechner (an Land)</h3>
+    <div class="sides">
+      <div><label>Angreifer, Divisionen <input id="a" type="number" min="1" max="200" value="10"></label><label><input id="af" type="checkbox"> im Gewaltmarsch</label><div class="dots" id="ad"></div></div>
+      <div><label>Verteidiger, Divisionen <input id="d" type="number" min="0" max="200" value="4"></label><label><input id="df" type="checkbox"> im Gewaltmarsch</label><div class="dots" id="dd"></div></div>
+    </div>
+    <label>Greift eine Stadt an mit Goldertrag <input id="inc" type="number" min="0" max="50" value="5"> (0 = keine Stadt)</label>
+    <div class="row"><button data-p="10,0,4,0">10 gegen 4</button><button data-p="4,0,4,0">4 gegen 4</button><button data-p="10,1,4,0">10 im Gewaltmarsch gegen 4</button></div>
+    <p id="out" aria-live="polite">Verteidiger vernichtet, Angreifer behält 6.</p>
+  </div>
+  <div class="cols">
+    <div><h3>Nach dem Kampf</h3><ul>
+      <li>Übrig bleiben so viele Divisionen wie Trefferpunkte, aufgerundet <span class="tag">Vorschlag</span></li>
+      <li>Wird der Verteidiger vernichtet, rückt der Angreifer auf das Feld.</li>
+      <li>Überleben beide, bleibt der Angreifer auf seinem Ausgangsfeld <span class="tag">Vorschlag</span></li>
+    </ul></div>
+    <div><h3>Eroberung</h3><ul>
+      <li>Auf die <b>Stadt</b> ziehen, Verteidiger besiegen, dann <b>so viele Divisionen zahlen, wie die Provinz Gold abwirft</b>. Das gilt auch bei leeren Städten <span class="tag">Vorschlag</span></li>
+      <li>Reicht es genau, geht die Armee dabei auf und die Provinz ist erobert. Reicht es nicht, bleibt der Angreifer auf seinem Ausgangsfeld.</li>
+      <li>Nur die Stadt am Ende des Zuges zählt, nicht durchquerte <span class="tag">Vorschlag</span></li>
+      <li>Armeen des alten Besitzers bleiben in der Provinz stehen <span class="tag">Vorschlag</span></li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="see"><div class="wrap">
+  <h2>Armeen sind auf See schwach und brauchen Flottenschutz</h2>
+  <div class="cols">
+    <div><h3>Armeen auf See</h3><ul>
+      <li>In See stechen nur von einem <b>eigenen Hafen</b>, landen an <b>jeder</b> Küste. Beides beendet den Zug <span class="tag">Vorschlag</span></li>
+      <li>Auch bei der Landung kämpfen sie nur mit 0,25 pro Division. Eine feindliche Stadt lässt sich direkt vom Meer aus erobern.</li>
+      <li>Landarmeen greifen Einheiten auf See nur beim Ablegen an.</li>
+      <li>Auf See kein Auf- oder Abrüsten, kein Gewaltmarsch.</li>
+    </ul></div>
+    <div><h3>Flotten</h3><ul>
+      <li>Fahren nie auf Land und greifen es nie an.</li>
+      <li>Verschmelzen und teilen sich wie Armeen. Kein Gewaltmarsch.</li>
+      <li>Pro Meerfeld hat ein Spieler höchstens eine Flotte und eine Armee.</li>
+    </ul></div>
+    <div><h3>Koppeln</h3><ul>
+      <li>Eigene Flotte und Armee auf demselben Feld ziehen gemeinsam, aber nur ein Feld pro Runde.</li>
+      <li>Wirkt vor der Bewegung. Landen oder Teilen löst die Kopplung <span class="tag">Vorschlag</span></li>
+    </ul></div>
+    <div><h3>Seekampf (Panzerregel)</h3><ul>
+      <li>Alle Einheiten eines Spielers auf dem Feld kämpfen als eine Seite.</li>
+      <li><b>Schaden trifft zuerst die Flotte</b>, erst der Rest die Armee. Der Schutz gilt nur auf demselben Feld.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="diplomatie"><div class="wrap">
+  <h2>Frieden braucht beide Seiten</h2>
+  <p class="lead">Zwei Spieler sind verfeindet, außer sie sind verbündet oder beide haben „Nicht angreifen“ an.</p>
+  <table class="stack">
+    <thead><tr><th></th><th>„Nicht angreifen“</th><th>Bündnis</th></tr></thead>
+    <tbody>
+      <tr><td>Zustande kommt es</td><td data-l="Nicht angreifen">Beide schalten es füreinander ein</td><td data-l="Bündnis">Einladung, Annahme in der nächsten Runde <span class="tag">Vorschlag</span></td></tr>
+      <tr><td>Ende</td><td data-l="Nicht angreifen">Jederzeit, <b>wirkt sofort in derselben Runde</b></td><td data-l="Bündnis">Austritt, gilt erst nach der laufenden Auflösung</td></tr>
+      <tr><td>Durchziehen</td><td data-l="Nicht angreifen">Ja, aber nicht stehen bleiben</td><td data-l="Bündnis">Ja, Stehenbleiben nur gemeinsam auf Meerfeldern</td></tr>
+      <tr><td>Gemeinsam gewinnen</td><td data-l="Nicht angreifen">Nein</td><td data-l="Bündnis">Ja</td></tr>
+      <tr><td>Wer erfährt davon</td><td data-l="Nicht angreifen">Alle</td><td data-l="Bündnis">Alle, nur Einladungen sind privat <span class="tag">Vorschlag</span></td></tr>
+    </tbody></table>
+  <ul style="margin-top:18px">
+    <li>Höchstens ein Bündnis pro Spieler und 2 Mitglieder pro Bündnis (pro Karte einstellbar). Mit nur einem Mitglied löst es sich auf.</li>
+    <li>Lädt ein Bündnismitglied ein, tritt der Neue dem Bündnis bei.</li>
+    <li>Ist das Ziel von befreundeten Einheiten besetzt, endet der Zug auf dem letzten freien Feld davor. Rekrutieren geht dort auch nicht <span class="tag">Vorschlag</span></li>
+    <li>KI-Nationen sind mit allen verfeindet.</li>
+  </ul>
+</div></section>
+
+<section id="sieg"><div class="wrap">
+  <h2>Wer drei Runden lang genug Land hält, gewinnt</h2>
+  <p>Anteil an allen Landfeldern, geprüft am Ende jeder Runde:</p>
+  <b>Allein</b><div class="bar"><span style="width:40%">über 40 %</span></div>
+  <b>Bündnis</b><div class="bar"><span style="width:55%">über 55 %</span></div>
+  <ul>
+    <li>Das Bündnis muss seit 10 Runden unverändert bestehen <span class="tag">Vorschlag</span>: gezählt ab der letzten Mitgliederänderung.</li>
+    <li>Auch Bündnismitglieder können mit 40 % allein gewinnen <span class="tag">Vorschlag</span></li>
+    <li>Wechselt der Führende oder sinkt der Anteil, beginnt die Zählung neu <span class="tag">Vorschlag</span></li>
+    <li><b>Geschenkte und gekaufte Provinzen zählen erst nach 10 Runden</b>, eroberte sofort. Das verhindert den Sieg durch Verschenken. Angezeigt wird der gezählte Anteil, dahinter in Klammern der echte.</li>
+  </ul>
+</div></section>
+
+<section id="bedienung"><div class="wrap">
+  <h2>Spieler, KI und Bedienung</h2>
+  <div class="cols">
+    <div><h3>Aussteigen und zurückkommen</h3><ul>
+      <li>Ohne Provinzen bleibt man im Spiel.</li>
+      <li><b>Aufgeben:</b> Man schaut weiter zu, die KI übernimmt, alle Einheiten bleiben stehen. Pakte, Bündnis und Angebote enden sofort. Zuschauer lesen den Gruppenchat, schreiben aber nicht <span class="tag">Vorschlag</span></li>
+      <li>Geben alle auf, gewinnt niemand <span class="tag">Vorschlag</span></li>
+      <li>Der Host kann andere rauswerfen, die KI übernimmt deren Nation.</li>
+      <li><b>Verbindung weg?</b> Man kehrt in seine Nation zurück, Befehle bleiben. Ohne Link bestätigt der Host, notfalls hilft der persönliche Code aus dem Spielmenü.</li>
+    </ul></div>
+    <div><h3>KI-Nationen</h3><ul>
+      <li>Rekrutieren jede Runde kostenlos 1 Division pro Stadt.</li>
+      <li>Ziehen nie, bauen keine Schiffe, sind normal eroberbar.</li>
+      <li>Ihr Land zählt für die Anteile, gewinnen können sie nie.</li>
+      <li>Nicht gewählte Nationen werden KI <span class="tag">Vorschlag</span></li>
+    </ul></div>
+    <div><h3>Lobby</h3><ul>
+      <li>Beitreten per Link, nur ein Name ist nötig.</li>
+      <li>Nation selbst wählen oder auslosen lassen (Aufdeckung im Sekundentakt).</li>
+      <li>Der Host legt das Zeitlimit pro Runde fest, 0 heißt ohne Timer.</li>
+    </ul></div>
+    <div><h3>Timer und Pause</h3><ul>
+      <li>Wer die Zeit ablaufen lässt, wird allen genannt. Nach 40 s ohne Eingabe erinnert das Spiel an „Bereit“.</li>
+      <li>Pausieren: Host unbegrenzt, alle anderen einmal pro Spiel. <b>Nur der Host beendet eine Pause.</b></li>
+      <li>Pause nur mit laufendem Timer, sie gilt auch über den Rundenwechsel <span class="tag">Vorschlag</span></li>
+    </ul></div>
+    <div><h3>Tasten</h3><ul>
+      <li><kbd>R</kbd> über eigener Stadt 1 Division aufrüsten, am Hafen 1 Schiff</li>
+      <li><kbd>D</kbd> 1 Einheit abrüsten, <kbd>Shift</kbd> dazu: 5 statt 1</li>
+      <li><kbd>F</kbd> Koordinaten, <kbd>H</kbd> Karte zentrieren</li>
+      <li>Ziehen: Einheit wählen, erreichbares Feld anklicken</li>
+    </ul></div>
+    <div><h3>Im Spiel</h3><ul>
+      <li><b>Buch-Symbol:</b> eigene Werte, Siegbedingungen, Bündnisse und Landanteile aller Nationen.</li>
+      <li><b>Chat unten:</b> „Schwarzes Brett“ für alle und Direktchats.</li>
+      <li><b>Karteneditor:</b> Provinzen, Erträge, Häfen, Startgold, Farben, Siegbedingungen und KI.</li>
+      <li><b>Am Ende:</b> Statistiken, Heatmaps und ein Video der Partie.</li>
+      <li>Nach jeder Runde wird automatisch gespeichert.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="offen"><div class="wrap">
+  <h2>Das müssen wir noch klären</h2>
+  <p>Alle oben mit <span class="tag">Vorschlag</span> markierten Regeln sind noch nicht abgesegnet. Am meisten verändern diese das Spiel:</p>
+  <div class="cols">
+    <div><h3>Regeln</h3><ul>
+      <li>Kosten auch leere Städte Divisionen?</li>
+      <li>Werden durchquerte Städte wirklich nicht erobert?</li>
+      <li>Bleibt der Angreifer stehen, wenn beide überleben? Werden Überlebende aufgerundet?</li>
+      <li>Gilt der Gewaltmarsch pro Armee? 4.0 sagt „Divisionen“, nennt aber keine Werte.</li>
+      <li>Soll ein Einzelner mit 40 % auch gegen seinen Verbündeten gewinnen?</li>
+      <li>Soll die KI kostenlos rekrutieren?</li>
+    </ul></div>
+    <div><h3>Karte</h3><ul>
+      <li>Sind die Erträge fair? Sie reichen von 33 (Italien) bis 183 (Russland).</li>
+      <li>Soll es Startarmeen geben? Derzeit keine.</li>
+      <li>Soll das Startgold je Nation verschieden sein? Derzeit 60 für alle.</li>
+      <li>Reichen 10 Nationen, obwohl 12 Spieler möglich sind?</li>
+      <li>Passen Häfen sowie Provinz- und Stadtnamen?</li>
+      <li>Soll die Karte weiter nach Süden reichen?</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="v4"><div class="wrap">
+  <h2>An sieben Stellen weichen wir von Diplomatio 4.0 ab</h2>
+  <table class="stack">
+    <thead><tr><th>Thema</th><th>Diplomatio 4.0</th><th>Unser Stand</th></tr></thead>
+    <tbody>
+      <tr><td>Neue Einheiten</td><td data-l="4.0">erscheinen im nächsten Zug</td><td data-l="Jetzt">ziehen schon in derselben Runde</td></tr>
+      <tr><td>Einkommen</td><td data-l="4.0">am Zuganfang (an anderer Stelle: am Ende)</td><td data-l="Jetzt">am Rundenende</td></tr>
+      <tr><td>Kampf an Land</td><td data-l="4.0">auf jedem feindlichen Feld</td><td data-l="Jetzt">nur gegen eine feindliche Armee</td></tr>
+      <tr><td>Armeen auf See</td><td data-l="4.0">dürfen frei aufs Meer</td><td data-l="Jetzt">nur vom eigenen Hafen, Kampfwert 0,25</td></tr>
+      <tr><td>Rundenablauf</td><td data-l="4.0">Rekrutierung, Gold, Bewegung</td><td data-l="Jetzt">davor eine Diplomatiephase</td></tr>
+      <tr><td>Animationspause</td><td data-l="4.0">0,5 s</td><td data-l="Jetzt">0,4 s</td></tr>
+      <tr><td>Video</td><td data-l="4.0">aus Screenshots, mp4</td><td data-l="Jetzt">aus gespeicherten Spielständen, mp4 oder webm</td></tr>
+    </tbody></table>
+  <p style="margin-top:20px"><b>Neu hinzugekommen</b>, weil 4.0 dazu nichts sagt: Werte für den Gewaltmarsch, drei Runden Haltezeit für den Sieg, Wartezeit für geschenkte Provinzen, Ablauf von Bündnissen und Verkäufen, Wiedereinstieg, Goldaufschlüsselung und Tasten zum schnellen Aufrüsten.</p>
+</div></section>
+</main>
+<footer><div class="wrap">Zusammenfassung für Menschen. Verbindlich ist RULES.md im selben Repository.</div></footer>
+
+<script>
+{
+const D={"n":{"ES":["Spanien","#d2d046"],"FR":["Frankreich","#3c6edc"],"IT":["Italien","#5ae1a0"],"EN":["England","#b80c0c"],"MA":["Marokko","#b050c8"],"PR":["Preußen","#965014"],"OE":["Österreich-Ungarn","#f5cd5f"],"OS":["Osmanisches Reich","#5fd2d2"],"SK":["Skandinavien","#e6e6e6"],"RU":["Russland","#d20f46"]},"p":[["Kastilien","ES",5,9,27],["Katalonien","ES",7,14,28],["Leon","ES",7,12,28],["Extremadura","ES",6,8,28],["Madrid","ES",7,11,30],["Portugal","ES",6,7,30],["Valencia","ES",7,13,31],["Andalusien","ES",7,8,31],["Murcia","ES",5,11,32],["Grand-Est","FR",5,21,21],["Paris","FR",7,19,21],["Normandie","FR",6,17,22],["Bretagne","FR",6,15,22],["La Loire","FR",7,16,23],["Bourgogne","FR",6,21,24],["Centre","FR",8,19,24],["Aquitanien","FR",6,15,26],["Provence","FR",6,20,26],["Okzitanien","FR",6,18,26],["Korsika","FR",2,23,28],["Lombardei","IT",6,23,26],["Toskana","IT",6,25,27],["Apulien","IT",5,28,29],["Rom","IT",4,26,29],["Sardinien","IT",4,23,31],["Kalabrien","IT",4,30,31],["Sizilien","IT",4,28,33],["Nordschottland","EN",7,17,12],["Südschottland","EN",5,15,14],["Nordengland","EN",4,17,15],["Nordirland","EN",4,12,15],["Midlands","EN",5,16,16],["Irland","EN",5,11,17],["London","EN",6,17,18],["Wales","EN",5,15,18],["Annaba","MA",6,21,35],["Oujda","MA",6,12,35],["Tanger","MA",7,10,35],["Tunis","MA",5,23,36],["Algier","MA",6,19,36],["Oran","MA",6,15,36],["Marrakesch","MA",7,7,36],["Schleswig","PR",7,24,15],["Ostpreußen","PR",7,31,17],["Brandenburg","PR",7,27,18],["Posen","PR",7,30,18],["Niederlande","PR",8,22,18],["Sachsen","PR",7,27,20],["Westphalen","PR",8,25,20],["Schlesien","PR",8,30,20],["Bayern","PR",7,28,21],["Württemberg","PR",8,25,22],["Bukowina","OE",9,38,22],["Galizien","OE",20,36,23],["Mähren","OE",7,33,24],["Böhmen","OE",6,31,24],["Kärnten","OE",6,28,24],["Tirol","OE",6,26,24],["Siebenbürgen","OE",6,37,25],["Ungarn","OE",10,34,25],["Kroatien","OE",8,30,25],["Bosnien","OE",7,31,27],["Galizien","OE",5,7,27],["Bulgarien","OS",6,40,24],["Armenien","OS",6,51,27],["Trapezunt","OS",8,48,27],["Serbien","OS",6,35,28],["Ankara","OS",12,42,28],["Istanbul","OS",7,40,28],["Kurdistan","OS",6,51,29],["Rumelien","OS",7,37,29],["Albanien","OS",6,34,30],["Karaman","OS",17,47,31],["Anatolien","OS",14,41,32],["Griechenland","OS",7,37,32],["Kreta","OS",3,39,34],["Finnmark","SK",5,31,4],["Troms","SK",6,29,5],["Norrbotten","SK",7,29,7],["Nordland","SK",8,27,7],["Innlandet","SK",9,24,9],["Dalarnas","SK",9,27,11],["Vestland","SK",7,23,11],["Stockholm","SK",7,29,12],["Jönköping","SK",6,27,14],["Murmansk","RU",13,35,4],["Karelien","RU",18,33,8],["Archangelsk","RU",17,37,9],["Leningrad","RU",10,34,11],["Moskau","RU",19,38,14],["Baltikum","RU",10,34,14],["Kursk","RU",15,41,18],["Belarus","RU",12,35,18],["Woronesch","RU",13,46,19],["Nordukraine","RU",14,35,20],["Dnjepr","RU",8,42,20],["Rostow","RU",12,48,23],["Wolgograd","RU",13,51,24],["Krim","RU",9,44,24]],"g":["~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##########################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##########################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~############################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~2524242d2d~~2d~~~~~~~~~~~~~~##############################","~~~~~~~~~~~~~~~~~~~~######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~25252524242d2d2d2d2d2d~~~~~~~~~~##############################","~~~~~~~~~~~~~~~~~~~~########~~~~~~~~~~~~~~~~~~~~~~~~~~27272525242e2d2d2d~~2d~~~~~~~~~~################################","~~~~~~~~~~~~~~~~~~~~~~######~~~~~~~~~~~~~~~~~~~~~~~~2727272626262e2e2e2e2f~~~~~~~~~~##################################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~27272626~~~~2e2e2e2f2f2f~~~~~~####################################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0r~~~~~~~~~~~~~~282828272626~~~~2e2e2e2f2f2f2f~~######################################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~2a282828292929~~~~2e2e2e2e2f2f2f2f########################################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0r~~~~~~2a2a282829292b~~~~2e2e2e~~2f2f2f2f########################################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0r~~~~~~~~~~2a2a2a2829292b2b~~~~~~~~2g~~2g2f2h########################################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0r0r0r~~~~~~~~~~2a~~~~29292b2b~~~~~~2g2g2g2g2h2h########################################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~0s0s0s0r~~~~~~~~~~~~~~~~2c2c2b~~2b~~2i~~2g2g2g2h2h########################################","~~~~~~~~~~~~~~~~~~~~~~~~0u~~~~0s0s~~~~~~~~~~~~~~16~~2c2c2c~~~~~~2i2i2i2g2h2h2h2h######################################","~~~~~~~~~~~~~~~~~~~~~~0w0u0u~~0v0t0t~~~~~~~~~~1616~~~~2c~~~~~~~~172i2i2i2h2h2h2h2h####################################","~~~~~~~~~~~~~~~~~~~~0w0w0w0u~~0v0v0t~~~~~~~~~~1616~~~~~~~~~~17~~172i2i2i2k2h2h2h2h2h##################################","~~~~~~~~~~~~~~~~~~~~~~0w~~~~0y0v0v0t0x~~~~~~1a~~1616181818171717172k2k2k2k2k2j2j2j2j2j################################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~0y0y0x0x0x~~1a1a1a1a1c1818181b181919192k2k2k2k2k2j2j2j2j2j2j2l############################","~~~~~~~~~~~~~~~~~~~~~~~~~~0y~~0y0x0x~~~~0a1a1a1a1c1c1b1b1b1919192m2m2m2k2m2m2m2j2j2j2n2j2l2l2l2l2l####################","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0b0a0a09091c1c1c1b1b1b191d1d1d2m2m2m2m2m1g1g1g2n2n2n2l2l2l2l2l2o2p################","~~~~~~~~~~~~~~~~~~~~~~~~~~0c0c0c0c0b0b0a0a09091c1f1c1e1e1e1d1d1d1d2m2m2m1h1h1g1g1g2n2n2n2q2l2q2l2o2o2p2p##############","~~~~~~~~~~~~~~~~~~~~~~~~~~~~0c0c0d0b0b0a0a090e1f1f1f1f1e1e1e1j1d1j1i1i1h1h1h1g1g1r2n~~2q2q2q~~~~2o2o2p2p##############","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0d0d0d0b0f0f0e0e1f1f1f1l1e1k1j1j1j1i1i1i1h1h1h1m1g1r1r~~~~2q~~~~2o2o2o2p2p2p############","~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~0d0d0d0f0f0f0e0e0k1l1l1l1l1k1k1o1j1i1i1n1h1h1h1m1m1r~~~~2q2q2q~~2o2o2o2p2p2p############","~~~~~~~~~~~~~~~~1q~~~~~~~~~~~~0g0g0f0f0f0h0e0k0k0k1l1k1k1k1o1o1o1n1n1n1n1n1m1m1r~~~~~~~~~~~~~~~~~~2o1s2p2p############","~~~~~~~~~~~~~~1q1q0000~~~~~~0g0g0g0i0i0h0h0h0k0k0l0l0l~~~~1o1o1o1p1n1n1n1n1m1y1r~~~~~~~~~~~~~~~~~~~~1s1s1s############","~~~~~~~~~~~~~~1q1q0000020202010g0i0i~~0i0h0h~~~~~~0l0l~~~~~~1o1p1p1p1u1u1y1y1w1w1w~~~~~~1v1v1v1t1t1t1t1s1s############","~~~~~~~~~~~~05030300040202020101010i~~~~~~~~~~0j~~0l0n0n~~~~~~1p1p1u1u1u1y1y1w1w1w~~1v1v1v1v1v1t1t1t1x1x1x############","~~~~~~~~~~~~05030303040404020101~~~~~~~~~~~~~~0j~~~~0n0n0m~~~~~~~~1p1z1u1y1y~~1w~~~~1v1v1v1v201t201x1x1x##############","~~~~~~~~~~~~050507030404060606~~~~~~~~~~~~~~~~~~~~~~~~0m0m0m0p~~~~1z1z1z~~~~~~~~21212121202020202020##################","~~~~~~~~~~~~050507070804060606~~~~01~~~~~~~~0o0o~~~~~~~~~~0m0p0p~~1z1z2222~~~~~~21212121202020202020##################","~~~~~~~~~~~~~~07070708080806~~~~~~~~~~~~~~~~0o0o~~~~~~~~~~~~0p~~~~~~~~222222~~~~21212121~~202020~~####################","~~~~~~~~~~~~~~~~~~07~~08~~~~~~~~~~~~~~~~~~~~~~~~~~~~0q~~0q~~~~~~~~~~~~2222~~~~~~~~21~~21~~~~~~~~######################","~~~~~~~~~~~~~~~~15~~11~~10~~~~~~~~~~~~~~~~~~~~~~~~~~~~0q0q~~~~~~~~~~~~~~~~~~232323~~~~~~~~~~~~~~~~####################","~~~~~~~~~~~~151515111110101014141413130z0z0z0z1212~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~####################","~~~~~~~~~~151515111111111010141414131313130z0z121212~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~######################","##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~##~~######################"]};
+const $=id=>document.getElementById(id), H=Math.sqrt(3)/2;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Karte: g = Zeilen mit je 2 Zeichen pro Feld (Provinznummer, "~~" Meer, "##" Rand)
+const pos=(c,r)=>[c*1.5,(r-(c%2?.5:0))*2*H];
+const tok=(c,r)=>D.g[r]?.substr(c*2,2);
+const corner=(x,y,i)=>[x+Math.cos(i*Math.PI/3),y+Math.sin(i*Math.PI/3)].map(v=>v.toFixed(2)).join(' ');
+const prov={};let border='',box=[1e9,1e9,-1e9,-1e9];
+const mid={};
+for(let r=0;r<D.g.length;r++)for(let c=0;c<D.g[0].length/2;c++){
+  const t=tok(c,r);if(!t||t==='~~'||t==='##')continue;
+  const [x,y]=pos(c,r);
+  prov[t]=(prov[t]||'')+'M'+[0,1,2,3,4,5].map(i=>corner(x,y,i)).join('L')+'Z';
+  box=[Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)];
+  const n=D.p[parseInt(t,36)][1],m=mid[n]||(mid[n]=[0,0,0]);m[0]+=x;m[1]+=y;m[2]++;
+  // Kante i liegt zwischen Ecke i und i+1
+  const up=c%2?-1:0,nb=[[c+1,r+1+up],[c,r+1],[c-1,r+1+up],[c-1,r+up],[c,r-1],[c+1,r+up]];
+  nb.forEach(([a,b],i)=>{if(tok(a,b)!==t)border+='M'+corner(x,y,i)+'L'+corner(x,y,(i+1)%6)});
+}
+const [x0,y0,x1,y1]=box;
+$('map').setAttribute('viewBox',[x0-2,y0-2,x1-x0+4,y1-y0+4].map(v=>v.toFixed(1)).join(' '));
+$('map').innerHTML=Object.entries(prov).map(([t,d])=>{const p=D.p[parseInt(t,36)];return `<path d="${d}" fill="${D.n[p[1]][1]}"><title>${esc(p[0])} (${esc(D.n[p[1]][0])}): Ertrag ${p[2]}</title></path>`}).join('')
+ +`<path d="${border}" fill="none" stroke="#2b1a10" stroke-width=".14" stroke-linecap="round" pointer-events="none"/>`
+ +D.p.map(p=>{const [x,y]=pos(p[3],p[4]);return `<circle cx="${x}" cy="${y.toFixed(2)}" r=".42" fill="#fff" stroke="#2b1a10" stroke-width=".16" pointer-events="none"/>`}).join('')
+ +Object.entries(mid).map(([n,m])=>`<text x="${(m[0]/m[2]).toFixed(1)}" y="${(m[1]/m[2]).toFixed(1)}">${esc(D.n[n][0])}</text>`).join('');
+
+const inc={};D.p.forEach(p=>inc[p[1]]=(inc[p[1]]||0)+p[2]);
+const top=Math.max(...Object.values(inc));
+$('nations').innerHTML=Object.entries(inc).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="nat"><span>${esc(D.n[n][0])}</span><i style="width:${v/top*100}%;background:${D.n[n][1]}"></i><b>${v}</b></div>`).join('');
+
+const num=id=>{const e=$(id);return Math.min(+e.max,Math.max(+e.min,Math.floor(+e.value)||0))};
+const pl=n=>n+(n===1?' Division':' Divisionen');
+const show=(id,n,left)=>{const k=Math.min(n,60);$(id).innerHTML=Array.from({length:k},(_,i)=>`<i class="${i<left?'':'x'}"></i>`).join('')+(n>60?`<span>… ${n} insgesamt</span>`:'')};
+const calc=()=>{
+  const a=num('a'),d=num('d'),city=num('inc');
+  const al=Math.max(0,Math.ceil(a-d*($('df').checked?.5:1))), dl=Math.max(0,Math.ceil(d-a*($('af').checked?.5:1)));
+  show('ad',a,al);show('dd',d,dl);
+  let s;
+  if(!al&&!dl)s='Beide vernichtet.';
+  else if(!al)s=`Angreifer vernichtet, Verteidiger behält ${pl(dl)}.`;
+  else if(dl)s=`Beide überleben: Angreifer ${pl(al)}, Verteidiger ${pl(dl)}. Der Angreifer bleibt auf seinem Ausgangsfeld.`;
+  else{
+    s=d?`Verteidiger vernichtet, Angreifer behält ${pl(al)}.`:'Kein Verteidiger.';
+    if(city)s+=al<city?` Für die Stadt fehlen ${pl(city-al)}, sie wird nicht erobert.`:al===city?' Stadt erobert, die Armee geht dabei auf.':` Stadt erobert für ${pl(city)}, es ${al-city===1?'bleibt':'bleiben'} ${pl(al-city)}.`;
+  }
+  $('out').textContent=s;
+};
+['a','d','af','df','inc'].forEach(i=>$(i).addEventListener('input',calc));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const [a,af,d,df]=b.dataset.p.split(',').map(Number);$('a').value=a;$('d').value=d;$('af').checked=!!af;$('df').checked=!!df;calc()}));
+calc();
+}
+</script>
+</body>
+</html>
