@@ -28,7 +28,7 @@ export function init(h) { hooks = h || {}; document.addEventListener('keydown', 
 // Called after every state update: auto-play a turn that arrives while the page is open, once per player.
 export function maybeAuto(G) {
   const lt = G.last_turn, key = 'dip_replay_seen_' + ctx.gid;
-  if (!lt) return;
+  if (!lt) { seenMem = seenMem ?? 0; return; }   // turn 1 is running: its summary will be new
   const seen = Math.max(seenMem == null ? -1 : seenMem, Number(ls.get(key)) || 0);
   if (seenMem == null) { seenMem = lt.turn; ls.set(key, String(lt.turn)); return; } // first load: never replay an old turn
   if (lt.turn > seen && !run && canReplay(lt)) { seenMem = lt.turn; ls.set(key, String(lt.turn)); start(lt); }
