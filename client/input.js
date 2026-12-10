@@ -16,7 +16,7 @@ let pv = new Map(), pvTimer = null, digitAt = 0;
 
 export function init(h) {
   hooks = h;
-  R.init($('map'), { onField, onHover, onMarker: i => O.removeAt(i), onContext, onStep: step });
+  R.init($('map'), { onField, onHover, onMarker: i => O.removeAt(i), onLink: linkClick, onContext, onStep: step });
   R.onViewChange(() => hideMenu());
   $('toolbar').onclick = e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act); };
   $('ctxmenu').onclick = e => {
@@ -62,7 +62,7 @@ const clampN = () => { if (sel) sel.n = Math.max(1, Math.min(sel.n, nMax())); };
 
 function select(f, id) {
   const own = f ? ownUnitsAt(f) : [];
-  sel = f ? { f, n: 1, auto: true, id: id || (own.find(a => !isFleet(a)) || own[0] || {}).id } : null; wps = [];   // auto: n follows "all available" until the player picks a number
+  sel = f ? { f, n: 1, auto: true, id: id || (own.find(a => !isFleet(a) && !a.ghost) || own.find(a => !a.ghost) || own[0] || {}).id } : null; wps = [];   // auto: n follows "all available" until the player picks a number
   if (sel) sel.n = defaultN();
   R.clearHighlight('sel'); if (sel) R.highlight([f], 'sel');
   update();
@@ -186,6 +186,14 @@ function confirmRoute(cursor) {
 }
 
 // ---------- clicks ----------
+// Link icon on the map: join an own fleet and army on a sea field / separate a joint pair. A second click takes a pending order back.
+function linkClick(kind, fleetId, armyId) {
+  const fleet = ctx.G.armies[fleetId];
+  if (!ctx.G.me || !fleet || fleet.owner !== ctx.G.me) return;
+  const i = O.book.list.findIndex(o => kind === 'link' ? o.type === 'link' && o.fleet === fleetId && o.army === armyId : o.type === 'unlink' && (o.army === armyId || o.army === fleetId));
+  if (i >= 0) { O.removeAt(i); return; }
+  O.add(kind === 'link' ? { type: 'link', fleet: fleetId, army: armyId } : { type: 'unlink', army: armyId });
+}
 function onField(f, e) {
   hideMenu();
   if (!ctx.G.me) return;
@@ -357,7 +365,9 @@ function renderToolbar() {
   if (a) {
     const other = otherHere(a), p = O.partnerOf(a);
     const tot = O.totalOf(a), neu = a.virtual ? 0 : tot - a.divisions;
-    h += `<div class="tb-row"><span class="tb-info">${a.virtual ? (isFleet(a) ? 'Neue Flotte' : 'Neue Armee') : `${isFleet(a) ? 'Flotte' : 'Armee'} ${esc(a.id)}`}: ${tot} ${isFleet(a) ? 'Schiffe' : 'Div.'}${a.virtual ? ' (rekrutiert)' : neu ? ` (${neu} neu)` : ''}` +
+    if (a.ghost) h += `<div class="tb-row"><span class="tb-info">Geplanter Zug: ${a.divisions} ${isFleet(a) ? 'Schiffe' : 'Div.'} · Rechtsklick nimmt den Befehl zurück</span>` +
+      `${other ? `<button data-act="swap">Andere Einheit <kbd>W</kbd></button>` : ''}</div>`;
+    else h += `<div class="tb-row"><span class="tb-info">${a.virtual ? (isFleet(a) ? 'Neue Flotte' : 'Neue Armee') : `${isFleet(a) ? 'Flotte' : 'Armee'} ${esc(a.id)}`}: ${tot} ${isFleet(a) ? 'Schiffe' : 'Div.'}${a.virtual ? ' (rekrutiert)' : neu ? ` (${neu} neu)` : ''}` +
       `${p ? ' · verbunden' : ''}${a.route ? ` · unterwegs nach ${esc(fieldName(a.route[a.route.length - 1]))}` : ''}</span>` +
       `${other ? `<button data-act="swap" title="Andere Einheit auf diesem Feld wählen">${isFleet(other) ? 'Zur Flotte' : 'Zur Armee'} <kbd>W</kbd></button>` : ''}</div>`;
   }
@@ -387,6 +397,9 @@ function hideTip() {
 }
 function onHover(f, e) {
   hoverF = f;
+  // hovering any field of a planned march highlights its arrow (the arrows themselves ignore the mouse so clicks pass through)
+  const on = f ? O.book.list.flatMap((o, i) => o.type === 'move' && o.path.some(p => same(p, f)) ? [i] : []) : [];
+  R.focusOrder(on.length ? on : null);
   if (e) mouse = { x: e.clientX, y: e.clientY };
   const info = f ? fieldInfo(f) : '';
   $('ib-hover').textContent = info; $('ib-hover').title = info;

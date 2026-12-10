@@ -59,7 +59,7 @@ export function thisTurn(a, path) {
 // several moves may split one army (G56); together they use at most its movable divisions
 // a linked pair moves as one: a group move order of either unit (the fleet's, or the army's when it stays at sea) uses up both
 const groupMoved = a => { const p = partnerOf(a); return !!p && book.list.some(o => o.type === 'move' && (o.army === a.id || o.army === p.id) && ctx.G.armies[o.army] && groupMove(ctx.G.armies[o.army], o.path)); };
-export const movableLeft = a => groupMoved(a) ? 0 : Math.max(0, movable(a) + incoming(a) - sum('disband', a.id) - sum('move', a.id));
+export const movableLeft = a => a.ghost || groupMoved(a) ? 0 : Math.max(0, movable(a) + incoming(a) - sum('disband', a.id) - sum('move', a.id));
 export const disbandMax = a => a.virtual ? 0 : Math.max(0, a.divisions - sum('disband', a.id) - sum('move', a.id));
 // units of this unit on the field that this turn's valid recruit / build orders add (they may move at once: recruits_can_move_same_turn)
 export function incoming(a) {
@@ -114,12 +114,15 @@ export function add(o) {
       : o.type === 'disband' ? merge('disband', x => x.army === o.army)
       : o.type === 'send_gold' ? merge('send_gold', x => x.to === o.to) : null;
     if (m) { if (o.type === 'send_gold') m.amount += o.amount; else m.count += o.count; return m; }
-    if (o.type === 'link') {   // linking cancels every active march of both units: this turn's moves and standing routes
-      for (const id of [o.fleet, o.army]) {
-        book.list = book.list.filter(x => !(x.type === 'move' && x.army === id));
-        const u = ctx.G.armies[id];
-        if (u && u.route && u.route.length && !halted(u)) book.list.push({ type: 'halt', army: id });
-      }
+    if (o.type === 'link' || o.type === 'unlink') {
+      // linking or unlinking cancels every active march of both units (this turn's moves and standing routes) and a pending
+      // opposite order of the pair; if that brings the pair back to its real state, no order is needed at all
+      const self = ctx.G.armies[o.type === 'link' ? o.fleet : o.army], p = o.type === 'unlink' && self ? partnerOf(self) : null;
+      const ids = o.type === 'link' ? [o.fleet, o.army] : [o.army, p && p.id].filter(Boolean);
+      book.list = book.list.filter(x => !((x.type === 'link' || x.type === 'unlink') && [x.fleet, x.army].some(id => ids.includes(id))));
+      for (const id of ids) dropMarches(id);
+      const real = self && (o.type === 'link' ? self.linked === o.army : !self.linked);
+      if (real) return null;
     }
     book.list.push(o);
     return o;
@@ -134,13 +137,33 @@ export function removeOne(type, field) {
 }
 // Takes back the last move order of a unit (or of its linked partner, which moves with it). Returns false if there is none.
 export function removeLastMove(a) {
+  if (a.ghost) {   // the split-off part of a planned move: takes back that move
+    const o = a.orders[a.orders.length - 1], i = book.list.indexOf(o);
+    if (i < 0) return false;
+    commit(() => { book.list.splice(i, 1); }); return true;
+  }
   const p = partnerOf(a), ids = [a.id, p && p.id];
   for (let i = book.list.length - 1; i >= 0; i--) {
     if (book.list[i].type === 'move' && ids.includes(book.list[i].army)) { commit(() => { book.list.splice(i, 1); }); return true; }
   }
   return false;
 }
-export function removeAt(i) { if (i >= 0 && i < book.list.length) commit(() => { book.list.splice(i, 1); }); }
+export function removeAt(i) {
+  if (!(i >= 0 && i < book.list.length)) return;
+  commit(() => {
+    const [o] = book.list.splice(i, 1);
+    if (o.type !== 'link' && o.type !== 'unlink') return;
+    // taking a link / unlink order back changes the pair again: their marches go too (like when it was added)
+    const self = ctx.G.armies[o.type === 'link' ? o.fleet : o.army], p = self && o.type === 'unlink' ? ctx.G.armies[self.linked] : null;
+    for (const id of o.type === 'link' ? [o.fleet, o.army] : [o.army, p && p.id].filter(Boolean)) dropMarches(id);
+  });
+}
+// every active march of a unit goes: this turn's move orders, and a standing route gets a halt
+function dropMarches(id) {
+  book.list = book.list.filter(x => !(x.type === 'move' && x.army === id));
+  const u = ctx.G.armies[id];
+  if (u && u.route && u.route.length && !halted(u)) book.list.push({ type: 'halt', army: id });
+}
 export function setForcedMarch(a, on) {
   let dropped = 0;
   commit(() => {

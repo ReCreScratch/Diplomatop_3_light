@@ -52,6 +52,8 @@ export function init(svgEl, handlers) {
   svg.addEventListener('pointerleave', () => { hoverKey = null; if (H.onHover) H.onHover(null); });
   svg.addEventListener('click', e => {
     if (down && down.moved) { down = null; return; }
+    const lk = e.target.closest && e.target.closest('[data-lk]');
+    if (lk) { if (H.onLink) H.onLink(lk.dataset.lk, lk.dataset.lkfleet, lk.dataset.lkarmy); return; }
     const m = e.target.closest && e.target.closest('[data-idx]');
     if (m) { if (H.onMarker) H.onMarker(+m.dataset.idx); return; }
     if (e.target.closest && e.target.closest('.mk')) return;   // the order badge itself does nothing, only its x
@@ -199,6 +201,7 @@ export const setView = v => { if (v) { vb = { ...v }; applyVb(); } };
 // Redraw the unit shields from a list (own pending recruits included, see game.js refresh).
 export const drawUnits = list => drawArmies(list);
 export function drawMap(state) {
+  meId = state.me || null;
   theme = state.theme || {};
   svg.style.background = theme.background || '#000';
   curOwners = { ...state.owners };
@@ -214,17 +217,35 @@ function paintOwners(owners) {
     for (const p of polys[tok]) { p.setAttribute('fill', landFill(o)); p.setAttribute('stroke', landFill(o)); }
   }
 }
+let meId = null;   // own nation: only own fleet + army pairs get a link icon
 function drawArmies(list) {
   clear(L.armies);
   const caps = new Set(Object.values(curMap.provinces).map(p => p.capital.join()));
   list.forEach(a => armyToken(a, caps, list));
+  // an own fleet and army on the same sea field that are not linked: a faint link icon, click = link
+  for (const f of list) {
+    if (f.owner !== meId || !isFleet(f) || f.linked || !(rows[f.field[1]] && rows[f.field[1]][f.field[0]] === '~~')) continue;
+    const a = list.find(b => b.owner === f.owner && !isFleet(b) && !b.linked && b.field.join() === f.field.join());
+    if (!a) continue;
+    const p = tokenPoint(f, list), c = centre(f.field);   // the fleet and the army sit side by side: the icon goes between them
+    linkIcon(c.x, p.y - 22, 'link', f.id, a.id, g0());
+  }
+}
+const g0 = () => L.armies;
+// Small link icon: kind 'unlink' (shown on a joint icon, turns into scissors on hover, click = separate) or 'link' (faint, click = join).
+function linkIcon(x, y, kind, fleetId, armyId, parent) {
+  const g = mk('g', { class: 'lk ' + kind, 'data-lk': kind, 'data-lkfleet': fleetId, 'data-lkarmy': armyId }, parent);
+  mk('circle', { cx: x, cy: y, r: 6, class: 'lk-hit' }, g);
+  txt(g, x, y, '⛓', 'linkflag lk-a');
+  if (kind === 'unlink') txt(g, x, y, '✂', 'linkflag lk-b');
+  const ti = mk('title', {}, g); ti.textContent = kind === 'link' ? 'Flotte und Armee verbinden' : 'Verbindung lösen';
+  return g;
 }
 // Unit types are data: a unit whose type has terrain 'sea' is a fleet.
 const isFleet = a => ((curRules.unit_types || {})[a.unit || curRules.land_unit] || {}).terrain === 'sea';
 let curRules = {};
-// A linked fleet + army on one field are drawn as ONE joint icon (the fleet's ship carries the army's number); not during the replay.
-let combineLinked = true;
-const partnerOf = (a, list) => (combineLinked && a.linked && (list || []).find(b => b.id === a.linked && b.field.join() === a.field.join())) || null;
+// A linked fleet + army on one field are drawn as ONE joint icon (the fleet's ship carries the army's number), also in the replay.
+const partnerOf = (a, list) => (a.linked && (list || []).find(b => b.id === a.linked && b.field.join() === a.field.join())) || null;
 // Shield offset: a fleet and an army sharing a sea field sit side by side.
 const shareOffset = (a, list) => {
   if (partnerOf(a, list)) return 0;
@@ -245,7 +266,7 @@ function armyToken(a, caps, list) {
     const plabel = partner ? String(partner.divisions) : '', w = Math.max(24, Math.max(label.length, plabel.length) * 9 + 12), l = x - w / 2, r = x + w / 2, t0 = yy - 13;
     const sh = `M${l} ${t0}H${r}V${yy + 3}Q${r} ${yy + 9} ${x} ${yy + 13}Q${l} ${yy + 9} ${l} ${yy + 3}Z`;
     const fleet = isFleet(a);
-    const g = mk('g', { class: 'army' + (fleet ? ' fleet' : '') + (fresh ? ' has-fresh' : ''), 'data-army': a.id }, L.armies);
+    const g = mk('g', { class: 'army' + (fleet ? ' fleet' : '') + (fresh ? ' has-fresh' : '') + (a.ghost ? ' ghost' : ''), 'data-army': a.id }, L.armies);
     // fleets: a ship seen from the front: neutral hull, one sail in the owner's colour carrying the number
     const hull = `M${l + 3} ${yy - 3}H${r - 3}L${r - 8} ${yy + 12}H${l + 8}Z`;
     // linked pair: the hull is a squat army shield (wider than high) carrying the divisions
@@ -263,7 +284,8 @@ function armyToken(a, caps, list) {
     const s1 = mk('tspan', {}, t); s1.textContent = String(a.divisions - fresh);
     if (fresh) { const s2 = mk('tspan', { class: 'fresh' }, t); s2.textContent = '+' + fresh; }
     if (partner) { const t2 = txt(g, x, yy + 8, '', 'divs2'); t2.textContent = plabel; }   // the army's divisions on the hull
-    if (a.linked) txt(g, r + 3, fleet ? yy - 20 : t0 + 2, '⛓', 'linkflag');
+    if (partner) linkIcon(r + 3, yy - 24, 'unlink', a.id, partner.id, g);   // top right at the sail
+    else if (a.linked) txt(g, r + 3, t0 + 2, '⛓', 'linkflag');
     if (a.forced_march && !fleet && !(rows[a.field[1]] && rows[a.field[1]][a.field[0]] === '~~')) {
       mk('circle', { cx: l - 1, cy: t0 + 3, r: 6, class: 'fmseal' }, g);
       txt(g, l - 1, t0 + 3, '»', 'fmflag');
@@ -341,10 +363,10 @@ export function emphasizeArmy(id) {
   L.orders.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));
   if (id) L.orders.querySelectorAll('[data-army]').forEach(e => { if (e.dataset.army === id) e.classList.add('sel'); });
 }
-// Emphasise the map elements of order i (order list hover); null = none.
+// Emphasise the map elements of order i (order list hover); an index, a list of indices or null (= none).
 export function focusOrder(i) {
   L.orders.querySelectorAll('.focus').forEach(e => e.classList.remove('focus'));
-  if (i != null) L.orders.querySelectorAll(`[data-ord="${i}"]`).forEach(e => e.classList.add('focus'));
+  for (const n of i == null ? [] : [].concat(i)) L.orders.querySelectorAll(`[data-ord="${n}"]`).forEach(e => e.classList.add('focus'));
 }
 
 // Path preview under the cursor / while collecting waypoints. fields = [start, ...path] or null; ok=false draws red.
@@ -396,7 +418,6 @@ const ease = 'cubic-bezier(.4,0,.2,1)';
 
 // Replay mode: hides order arrows and selection overlays, blocks nothing else (input is ignored by the caller).
 export function setReplayMode(on) {
-  combineLinked = !on;
   svg.classList.toggle('replaying', !!on);
   for (const n of ['orders', 'draft', 'reach', 'hi']) L[n].style.display = on ? 'none' : '';
   if (!on) clear(fxLayer());
@@ -407,9 +428,9 @@ export function drawBoard(armies, owners) {
   drawArmies(Object.values(armies));
 }
 // Add or replace the shield of one army (e.g. after a split changed its number); returns the <g>.
-export function putToken(a) {
+export function putToken(a, list) {
   tokenEl(a.id)?.remove();
-  return armyToken(a);
+  return armyToken(a, undefined, list);
 }
 export const tokenEl = id => L.armies.querySelector(`[data-army="${id}"]`);
 export const removeToken = id => tokenEl(id)?.remove();

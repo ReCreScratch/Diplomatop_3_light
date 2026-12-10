@@ -2,6 +2,7 @@
 // Starts from last_turn.before and applies each order group's "snap" (API.md section 5).
 // Speed and skipping belong to the host: he sets them on the server (api.replay) and every client follows them (view.replay).
 import * as R from './render.js';
+import * as B from './board.js';
 import { api } from './api.js';
 import { $, esc, ctx, P, nName, pName, rules } from './ctx.js';
 
@@ -207,7 +208,10 @@ const sameF = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
 
 async function playGroup(g, board) {
   const A = board.armies;
-  const redraw = id => { if (A[id] && A[id].divisions > 0) R.putToken(A[id]); else { R.removeToken(id); delete A[id]; } };
+  const def = ctx.G.rules.land_unit;
+  const drawIds = ids => { for (const i of new Set(ids)) if (A[i]) R.putToken(A[i], Object.values(A)); };
+  const apply = r => { for (const id of r.gone || []) R.removeToken(id); drawIds(r.draw); };
+  const redraw = id => apply(B.settle(A, id));   // unit changed: draw it and its partner (joint icon), or remove it when it is gone
   for (const e of g.events) {
     chk();
     caption(e, e.kind === 'skipped');
@@ -216,23 +220,18 @@ async function playGroup(g, board) {
       case 'move': {
         const fields = [e.from, ...e.path];
         await panFor([e.from, e.to]);
-        let tok;
-        const whole = A[e.army] && sameF(A[e.army].field, e.from);
-        if (whole) tok = R.tokenEl(e.army);
-        else {
-          const src = Object.values(A).find(a => a.owner === e.player && sameF(a.field, e.from));
-          A[e.army] = { ...(src || { owner: e.player, forced_march: false }), id: e.army, field: [...e.from], divisions: e.count, fresh: 0, linked: undefined };
-          if (src) { src.divisions -= e.count; src.fresh = Math.min(src.fresh || 0, src.divisions); redraw(src.id); }
-          tok = R.putToken(A[e.army]);
-        }
-        const mate = e.with && A[e.with];   // a linked fleet / army sails along
+        const pm = B.prepareMove(A, e, def);
+        drawIds(pm.touched);
+        const tok = pm.whole ? R.tokenEl(e.army) : R.putToken(A[e.army], Object.values(A));
+        const mate = e.with && A[e.with];   // a linked fleet / army sails along (they are one joint icon: only one token exists)
         await Promise.all([R.animateToken(tok, fields, dur(reduced() ? 1 : MS_HEX)),
           mate ? R.animateToken(R.tokenEl(e.with), fields, dur(reduced() ? 1 : MS_HEX)) : null]);
-        A[e.army].field = [...e.to];
-        if (mate) mate.field = [...e.to];
+        B.finishMove(A, e);
         await ms(150);
         break;
       }
+      case 'link': drawIds(B.link(A, e.fleet, e.army)); await ms(500); break;
+      case 'unlink': drawIds([...B.detach(A, e.army)]); await ms(500); break;
       case 'fight': {
         await panFor([e.field]);
         await R.effect(e.field, 'fight', ['−' + e.attacker_losses, '−' + e.defender_losses], dur(1100));
@@ -262,8 +261,7 @@ async function playGroup(g, board) {
         break;
       }
       case 'merge': {
-        const m = A[e.army], into = A[e.into];
-        if (m && into) { into.divisions += m.divisions; delete A[e.army]; R.removeToken(e.army); redraw(e.into); }
+        apply(B.merge(A, e));
         await R.effect(e.field, 'merge', '', dur(600));
         break;
       }

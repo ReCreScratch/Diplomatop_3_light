@@ -8,7 +8,7 @@ import * as Replay from './replay.js';
 import * as Session from './session.js';
 import * as Stats from './stats.js';
 import { api } from './api.js';
-import { $, esc, ctx, setState, P, nName, pName, ownArmyAt, fieldName, allianceOf, noAttackOn } from './ctx.js';
+import { $, esc, ctx, setState, P, nName, pName, ownArmyAt, fieldName, allianceOf, noAttackOn, isEnemyAt, blocksEndAt, isFleet } from './ctx.js';
 
 let version = null, fetchedAt = 0, sendTo = null, stopped = false;
 
@@ -66,11 +66,48 @@ function apply(v) {
   renderReplay();
 }
 
+// Shows this turn's move orders at once (the engine still resolves them later): a partial move splits a ghost shield off the
+// unit (the rest keeps its number and can get its own order), and a move onto an own unit of the same kind shows as "+n" on it (merge).
+function projectUnits(list) {
+  if (!ctx.G.me) return list;
+  const byId = new Map(list.map(a => [a.id, { ...a }])), ghosts = [];
+  for (const u of byId.values()) {   // link / unlink orders show at once too
+    const a = ctx.G.armies[u.id];
+    if (a && a.owner === ctx.G.me) { const p = O.partnerOf(a); u.linked = p ? p.id : null; }
+  }
+  O.book.list.forEach((o, i) => {
+    if (o.type !== 'move' || (O.book.errors[i] || []).length) return;
+    const a = ctx.G.armies[o.army], u = a && byId.get(o.army);
+    if (!u || a.owner !== ctx.G.me || O.groupMove(a, o.path)) return;   // a linked pair moves as one icon: not split
+    let n = O.thisTurn(a, o.path);
+    for (let j = 0; j < n; j++) if (isEnemyAt(o.path[j])) { n = j; break; }   // a fight: the unit stays on the field before
+    while (n > 0 && blocksEndAt(o.path[n - 1])) n--;
+    if (n < 1) return;
+    const to = o.path[n - 1], fl = isFleet(a);
+    u.divisions -= o.count; u.fresh = Math.min(u.fresh || 0, u.divisions);
+    const mate = [...byId.values()].find(b => b.owner === a.owner && !b.ghost && isFleet(b) === fl && b.field[0] === to[0] && b.field[1] === to[1]);
+    if (mate) { mate.divisions += o.count; mate.fresh = (mate.fresh || 0) + o.count; }   // merge: shown like new arrivals
+    else {
+      const g = ghosts.find(b => b.field[0] === to[0] && b.field[1] === to[1] && isFleet(b) === fl);
+      if (g) { g.divisions += o.count; g.orders.push(o); }
+      else ghosts.push({ ...a, id: 'ghost:' + i, field: [to[0], to[1]], divisions: o.count, fresh: 0, linked: null, ghost: true, virtual: true, route: null, orders: [o] });
+    }
+  });
+  // the split-off parts can be clicked like units (stand-ins in the field index, see O.syncVirtual)
+  for (const g of ghosts) {
+    const k = g.field.join(',');
+    if (!ctx.armyIdx.has(k)) ctx.armyIdx.set(k, []);
+    ctx.armyIdx.get(k).push(g);
+    ctx.armyIdx.get(k).sort((x, y) => isFleet(y) - isFleet(x));
+  }
+  return [...[...byId.values()].filter(u => u.divisions > 0 || u.owner !== ctx.G.me), ...ghosts];
+}
+
 function refresh() {
   O.syncVirtual();   // stand-ins for units recruited this turn (they may move at once)
   if (!Replay.active()) {
     // shields incl. units recruited this turn (own units only; they show as "+n" and may move at once)
-    R.drawUnits([...ctx.armyIdx.values()].flat().map(a => { const k = a.virtual ? 0 : O.incoming(a); return k ? { ...a, divisions: a.divisions + k, fresh: (a.fresh || 0) + k } : a; }));
+    R.drawUnits(projectUnits([...ctx.armyIdx.values()].flat().map(a => { const k = a.virtual ? 0 : O.incoming(a); return k ? { ...a, divisions: a.divisions + k, fresh: (a.fresh || 0) + k } : a; })));
     R.showArrows(O.book.list, O.book.errors, ctx.G); drawStanding(); In.update(); }
   renderTop(); renderOrderList(); renderBoard(); renderReplay();
 }

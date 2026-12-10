@@ -112,6 +112,7 @@ def execute_move(state, army, count, path, events, rest=(), auto=False, group=Fa
                              army=mover["id"], **{"from": start}, path=walked, to=target, count=count,
                              unit=state.unit_of(mover), fleet=state.is_fleet(mover),
                              forced_march=bool(mover.get("forced_march")),
+                             **({"split_from": army["id"]} if mover is not army else {}),   # the unit the moving part was split off
                              **({"with": partner["id"], "with_count": partner["divisions"],
                                  "with_unit": state.unit_of(partner)} if partner else {}),
                              **({"auto": True} if auto else {})))

@@ -297,3 +297,18 @@ def test_preview_of_fleet_attack():
     result = engine.preview_move(state, "AA", "a1", 2, [S2])
     assert result["fight"] == {"defender": "BB", "attacker_losses": 1, "defender_losses": 1, "winner": "AA"}
     assert result["conquest"] is None
+
+
+def test_partial_move_event_names_the_unit_it_was_split_from():
+    """The replay needs it when a linked pair shares the field with another army of the same type."""
+    state = make_game()
+    fleet = put(state, "AA", S1, 2, unit="ship")
+    army = put(state, "AA", S1, 3)
+    state.link(fleet, army)
+    other = put(state, "AA", S1, 2)
+    events = engine.resolve_turn(state, {"AA": [move(other["id"], 1, S2)]})
+    mv = of_kind(events, "move")[0]
+    assert mv["split_from"] == other["id"] and mv["army"] != other["id"]
+    assert state.armies[army["id"]]["linked"] == fleet["id"]   # the pair keeps its link
+    whole = engine.resolve_turn(state, {"AA": [move(fleet["id"], 2, S2)]})
+    assert "split_from" not in of_kind(whole, "move")[0]

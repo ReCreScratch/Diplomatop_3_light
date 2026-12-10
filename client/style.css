@@ -199,7 +199,9 @@ svg text{pointer-events:none;font-family:var(--font-body);fill:var(--badge-fg);p
 .army.fleet .divs{fill:var(--badge-fg);stroke:#2b1a10;stroke-width:2.6px}
 .army .mast{stroke:#1d1008;stroke-width:2;fill:none;pointer-events:none}
 .port{font-size:9px;fill:#1d1008;opacity:.75;pointer-events:none}
-.linkflag{font-size:13px;pointer-events:none}
+.linkflag{font-size:6.5px;pointer-events:none}
+.lk{cursor:pointer}.lk-hit{fill:transparent;stroke:none}.lk.link .lk-a{opacity:.5}.lk.link:hover .lk-a{opacity:1}
+.lk .lk-b{display:none}.lk.unlink:hover .lk-a{display:none}.lk.unlink:hover .lk-b{display:inline}
 .fmseal{fill:var(--seal);stroke:var(--gold);stroke-width:1;pointer-events:none}
 .fmflag{font-size:10px;font-weight:700;stroke-width:0;fill:#fbeed0}
 .cap{pointer-events:none;filter:drop-shadow(0 1px 1px #000a)}
@@ -265,3 +267,7 @@ color:var(--ink);font-size:var(--fs-sm);line-height:1.35;background-color:var(--
 #goldtip .pos{color:#2d6a1f}#goldtip .neg{color:var(--bad)}
 #goldtip small{display:block;margin-top:var(--sp-2);font-style:italic}
 #topbar #tb-gold{cursor:help}
+
+/* geplanter Zug: abgespaltener Teil / Ziel sofort sichtbar */
+.army.ghost{opacity:.62;pointer-events:none}
+.army.ghost .badge-rim{stroke-dasharray:3 2}

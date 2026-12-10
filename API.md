@@ -130,7 +130,7 @@ Rule details beyond RULES.md (*[default]*):
 Each event: `{"kind": ..., "player": pid|null, "text": "German one-liner", ...extra}`. Kinds and extras:
 `turn_start` (`player_order`), `income` (`amount`), `upkeep` (`amount`), `send_gold` (`to`, `amount`),
 `give_province` (`province`, `to`), `recruit` (`field`, `count`, `army`, `cost`), `disband` (`army`, `field`, `count`, `refund`, `unit`),
-`forced_march` (`army`, `on`), `move` (`army`, `from`, `path`, `to`, `count`, `unit`, `fleet`, `forced_march`, optional `auto`: true, optional `with` / `with_count` / `with_unit`), `halt` (`army`), `merge` (`army`, `into`, `field`),
+`forced_march` (`army`, `on`), `move` (`army`, `from`, `path`, `to`, `count`, `unit`, `fleet`, `forced_march`, optional `auto`: true, optional `split_from`: the unit a partial move was split off, optional `with` / `with_count` / `with_unit`), `halt` (`army`), `merge` (`army`, `into`, `field`),
 `fight` (`field`, `attacker`, `defender`, `attacker_losses`, `defender_losses`, `winner`: pid|null, plus the raw record below),
 `conquest` (`province`, `field`, `cost`, `old_owner`, `army`, `divisions`, `lost`), `conquest_failed` (`province`, `field`, `cost`, `back_to`, `army`, `divisions`, `lost`: 0),
 `skipped` (`order`, `reason`). Milestone 3: `no_attack` (`to`, `on`, `mutual`), `alliance` (`alliance`, `members`; founded,
