@@ -423,7 +423,7 @@ Resolution gets a **diplomacy phase** before the recruitment phase: diplomacy â†
 | `combat_formula` | hp_attrition | which combat module is used |
 | `conquest_cost_factor` | 1 | conquest cost = income Ã— factor |
 | `conquest_allow_army_used_up` | true | exactly enough divisions is enough |
-| `turn_order_rule` | no_repeat_position | which turn-order module is used |
+| `turn_order_rule` | no_repeat_position | which turn-order module is used (`fixed` = alphabetical, for test maps) |
 | `phases` | diplomacy, recruitment, gold, movement | resolution phases in order (milestone 3 added `diplomacy`) |
 | `turn_timer_seconds` | 0 | 0 = wait until all are ready |
 | `animation_pause_seconds` | 0.4 | pause between replay steps (0.5 before 2026-11-14) |

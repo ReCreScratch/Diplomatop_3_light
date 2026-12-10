@@ -210,7 +210,7 @@ svg text{pointer-events:none;font-family:var(--font-body);fill:var(--badge-fg);p
 .ord-move:not(.focus):not(.sel){opacity:.4}.mk.bare:not(.focus):not(.sel) text{opacity:.55}
 .ord-move.err,.mk.err rect,.mk.err circle{stroke:var(--bad)}
 .arrowhead{fill:var(--arrow)}.arrowhead.err{fill:var(--bad)}.arrowhead.chat{fill:#2d5fa8}
-.mk{cursor:default;filter:drop-shadow(0 1px 1.5px #0009)}.mkx{cursor:pointer}.mk .mkx circle{fill:#a8554d;stroke:none}.mk .mkx:hover circle{fill:#c0645a}.mk .hit{fill:transparent;stroke:none}.mk.bare .mkx{opacity:0}.mk.bare:hover .mkx{opacity:1}.mk.bare text{font-size:14px}.mkx text{fill:#fff;stroke:none;font-size:9px}.mk rect,.mk circle{fill:#f0e1b6;stroke:var(--seal);stroke-width:1.6}
+.mk{cursor:default;filter:drop-shadow(0 1px 1.5px #0009)}.mkx{cursor:pointer}.mk .mkx circle{fill:#a8554d;stroke:none}.mk .mkx:hover circle{fill:#c0645a}.mk .hit{fill:transparent;stroke:none}.mk.bare .mkx{opacity:0}.mk.bare:hover .mkx,.mk.bare.focus .mkx{opacity:1}.mk.bare text{font-size:14px}.mkx text{fill:#fff;stroke:none;font-size:9px}.mk rect,.mk circle{fill:#f0e1b6;stroke:var(--seal);stroke-width:1.6}
 .mk text{font-size:11px;font-weight:700;fill:var(--ink);stroke:#f0e1b6;stroke-width:1.2px;font-family:var(--font-head)}
 .draft{fill:none;stroke:var(--draft);stroke-width:3.2;stroke-dasharray:7 5;stroke-linecap:round;pointer-events:none;filter:drop-shadow(0 0 2px #f6e6b8)}
 .draft.bad{stroke:var(--bad)}.wp{fill:var(--draft);stroke:#f6e6b8;stroke-width:1.5;pointer-events:none}

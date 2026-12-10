@@ -76,7 +76,7 @@ export function update() {
   if (!sel || !selArmy() || O.movableLeft(selArmy()) < 1) wps = [];
   if (sel && sel.auto && selArmy()) sel.n = defaultN();
   clampN(); computeReach(); renderToolbar(); hint();
-  R.emphasizeArmy(selArmy() ? selArmy().id : null);
+  R.emphasizeArmy(selArmy() && !sel.done ? selArmy().id : null);
   if (hoverF) onHover(hoverF, null); else hideTip();
 }
 export const clearPreviews = () => pv.clear();
@@ -182,6 +182,7 @@ function confirmRoute(cursor) {
   wps = []; R.showRoute(null);
   O.add(o);                       // a further move splits the army more (G56)
   sel.auto = true;                // the next route sends the rest
+  sel.done = true;                // the finished arrow is greyed out (until this unit is selected again)
   update();
 }
 

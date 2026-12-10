@@ -1,0 +1,39 @@
+{
+ "description": "Nur Darstellung. Farben und spaeter Texturen hier aendern, ohne die Spiellogik anzufassen.",
+ "background": "#1d2a36",
+ "hex_outline": "#2b1a10",
+ "province_border": "#2b1a10",
+ "capital_icon": "castle",
+ "neutral_color": "#a39d85",
+ "sea_wave": "#8fb3a6",
+ "sea_spots": [],
+ "sea_spot_amount": 0.6,
+ "ink": "#2b1a10",
+ "nation_colors": {
+  "BL": "#3c6edc",
+  "GE": "#e6c83c",
+  "GR": "#4aa84a",
+  "OR": "#e8892c",
+  "RO": "#c8281e",
+  "VI": "#9050c0",
+  "GA": "#8c8c8c"
+ },
+ "terrain": {
+  "~~": {
+   "fill": "#7ea09b"
+  },
+  "##": {
+   "fill": "#8a7653"
+  }
+ },
+ "textures": {},
+ "stats": {
+  "heat": "#e0482b",
+  "heat_min_opacity": 0.18,
+  "heat_max_opacity": 0.9,
+  "veil_opacity": 0.5,
+  "panel": "#2b1a10",
+  "panel_opacity": 0.8,
+  "text": "#fbf3dc"
+ }
+}
