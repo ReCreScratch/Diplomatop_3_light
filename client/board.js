@@ -51,6 +51,34 @@ export function finishMove(A, e) {
   if (A[e.army]) A[e.army].field = [...e.to];
   if (e.with && A[e.with]) A[e.with].field = [...e.to];
 }
+// ---- duel: in the summary fighting units share the field side by side (a transient `duel` -1 / 1 on a unit = left / right half) ----
+// The 'fight' event of the field e.to that follows move e (before the next move), or null.
+export function fightAfter(events, e) {
+  for (let i = events.indexOf(e) + 1; i > 0 && i < events.length; i++) {
+    const x = events[i];
+    if (x.kind === 'fight' && same(x.field, e.to)) return x;
+    if (x.kind === 'move') return null;
+  }
+  return null;
+}
+// Who fights in fight event f after move e: unit ids on the board. Older recorded turns have no attacker_units / defender_units.
+export function duelUnits(A, e, f) {
+  const ids = Object.keys(f.losses || {}).filter(i => A[i]), rec = l => (l || []).map(u => u.army);
+  const atk = new Set(f.attacker_units ? rec(f.attacker_units) : ids.filter(i => A[i].owner === f.attacker));
+  atk.add(e.army); if (e.with) atk.add(e.with);
+  const def = new Set(f.defender_units ? rec(f.defender_units) : ids);
+  return { atk: [...atk].filter(i => A[i]), def: [...def].filter(i => A[i] && !atk.has(i) && same(A[i].field, f.field)) };
+}
+// After the fight: does the surviving attacker keep the field? Only if it won and nobody else holds it (else it goes back, G59).
+// The group's snap tells the truth; a conquest (attempt) on the field means it stayed.
+export function attackerStays(A, g, f, id) {
+  if (f.winner !== f.attacker) return false;
+  if (g.events.some(x => (x.kind === 'conquest' || x.kind === 'conquest_failed') && x.player === f.attacker && same(x.field, f.field))) return true;
+  const s = g.snap && g.snap.armies[id];
+  if (s) return same(s.field, f.field);
+  return !Object.values(A).some(u => u.owner !== f.attacker && same(u.field, f.field));
+}
+export const clearDuel = A => { for (const u of Object.values(A)) delete u.duel; };
 // After a unit's number changed: what to draw / remove. A unit without divisions is gone and frees its partner (engine: lose_divisions).
 export function settle(A, id) {
   const u = A[id];

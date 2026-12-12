@@ -57,12 +57,12 @@ def test_server_loads_scripted_orders_and_bots(tmp_path):
     t = Table(tmp_path)
     gid = t.c.post("/api/games", json={"map": "test1-eroberung"}).json()
     t.gid, t.host_secret = gid["game_id"], gid["host_token"]
-    token = t.join("Ich", "RO", host=True)
+    token = t.join("Ich", host=True)                           # on a test map everybody observes
     assert t.post("start", token).status_code == 200
     game = t.game
     assert game.orders["RO"] and game.orders["OR"]            # turn 1 is loaded for everybody
-    assert game.ready["BL"] and not game.ready["RO"]           # the bots are ready, the human decides
+    assert game.ready["BL"] and game.ready["RO"]               # every nation is a bot: all ready at once
     assert "GA" in game.state.ai and "GA" not in game.state.players
-    assert t.ready(token).status_code == 200
+    assert t.post("advance", token).status_code == 200
     assert game.state.turn == 2 and game.last_turn["events"]
-    assert all(game.ready[n] for n in game.state.players if n != "RO")
+    assert all(game.ready[n] for n in game.state.players)

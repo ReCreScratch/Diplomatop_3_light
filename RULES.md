@@ -71,6 +71,9 @@ Then the next turn starts and a new player order is drawn.
 - The turn summary (replay) shows recruitments and moves one by one with `animation_pause_seconds` (0.4) between them
   *[4.0; pause shortened by 20 % from 0.5, decided]*. The recruiting of AI nations (8.2) is not shown step by step: the
   board simply updates *[decided]*.
+- In the summary fighting units share the field side by side (attacker on the side it came from, defender on the
+  other); afterwards the winner stands in the centre and surviving losers go back (section 5 is unchanged: two armies
+  never END on the same field) *[decided]*.
 - Only the **host** steers the summary: he alone sees the speed buttons (1× / 2× / 4×) and "Überspringen"; his choice
   applies to every player's summary (skipping ends it for everybody, the speed stays for later turns). Other players can
   only pause their own view. A player who re-watches the last turn by himself via the button has all controls for that
@@ -202,6 +205,20 @@ Then the next turn starts and a new player order is drawn.
 - The host can **kick** a player (with a confirmation) *[4.0]*. The player's token becomes invalid and the nation follows
   the AI ruleset like after a surrender; public notice. The host cannot kick himself *[default]*. In the lobby a kicked
   player is simply removed.
+- **Observer ("Beobachter")** *[decided]*: a person who watches without playing can be an observer from the lobby on, or
+  becomes one by surrendering or losing (a player without provinces stays in the game, G30, and may then choose
+  "Aufgeben und beobachten"). An observer sees **all current orders of all active nations live** (also their errors, gold
+  and standing marches). Details *[default]*:
+  - In the lobby everybody can switch between "Nur beobachten" and playing; an observer has no nation and does not count
+    as a player (not for the room, the draw or "Spiel starten"). The host may observe too. Joining is lobby-only, so nobody
+    can open a second window in a running game to spy on the others.
+  - An observer plays nothing: no orders, no Ready, no chat, no surrender, no own pause. An observing host keeps all host
+    rights (pause, turn summary, kick, answering rejoin requests). The host can kick observers.
+  - Everybody sees who observes. What an observer sees stays hidden from active players; a surrendered player gets the
+    same view as a lobby observer. Standing marches of all nations and all current sale offers are visible to observers too.
+  - **Test maps are watch-only** *[decided]*: on a map with a scenario (the `maps/test*` maps, API.md section 10) no human plays. Every
+    nation is a scripted test player, everybody who joins is an observer automatically, choosing a nation is refused. The host starts
+    the game and presses "Nächste Runde" for each turn (nobody can press Ready), after which the turn summary plays as usual.
 
 ### 8.2 AI ruleset *[4.0]*
 Applies to nations without a player and to nations of surrendered players. Set in the editor; default:
@@ -352,6 +369,8 @@ Resolution gets a **diplomacy phase** before the recruitment phase: diplomacy �
   `LOBBY_SETTINGS` in `server/games.py`).
 - **Timer** *[4.0]*: players who let the time run out are named to everybody in the next turn (public notice). A player who
   has made no input for `idle_warning_seconds` (40) and isn't ready gets a written prompt to press Ready (client only).
+- **Observers** *[decided]* (8.1): in the lobby a button toggles "Nur beobachten" / "Doch mitspielen" *[default]*; an observer
+  shows as "Beobachter" in the player list; the start button counts only players *[default]*.
 - **Pause** *[4.0]*: the timer can be paused. The host can pause any time (as often as he wants, not counted as his own
   pause); every player has **one** pause per game. **Only the host ends a pause** *[4.0]*, also a player's. Paused time does
   not count; a pause stays across a turn change (the new turn's timer starts frozen). Everybody sees who paused. Pausing
@@ -487,6 +506,8 @@ Resolution gets a **diplomacy phase** before the recruitment phase: diplomacy �
 - The reveal of a random draw starts after one pause; the start button waits for it.
 - If everybody has surrendered or left, the game ends without a winner.
 - Spectators (surrendered players) read the public chat but cannot write; they keep private chats they were part of.
+- Observers (lobby observers and surrendered players) see every active nation's current orders live (section 8.1); the client polls them every second.
+  A lobby observer who loses the link has no rejoin code and cannot re-enter (the nation-based rejoin does not apply to him).
 - The map editor can overwrite any map by name (no password); the prototype assumes friendly players.
 
 ---

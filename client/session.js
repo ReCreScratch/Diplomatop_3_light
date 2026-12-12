@@ -51,7 +51,10 @@ export function update() {
     lines.push(`<div class="nb pause">⏸ Pause ${G.pause.host ? 'vom Spielleiter' : 'von ' + by} – der Rundentimer steht.${G.is_host ? ' <button data-act="resume">Pause beenden</button>' : ' Nur der Spielleiter beendet die Pause.'}</div>`);
   }
   if (G.spectator) {
-    lines.push(`<div class="nb spec">👁 ${G.status === 'finished' ? 'Das Spiel ist beendet.' : `Du schaust nur zu – ${esc(nName(G.my_nation))} folgt der KI.`}</div>`);
+    lines.push(`<div class="nb spec">👁 ${G.status === 'finished' ? 'Das Spiel ist beendet.' : G.observer ? 'Du beobachtest das Spiel – du siehst alle Befehle aller Nationen.'
+      : `Du schaust nur zu – ${esc(nName(G.my_nation))} folgt der KI – du siehst jetzt alle Befehle aller Nationen.`} <a class="btn ghost sm" href="/">Zum Hauptmenü</a></div>`);
+  } else if (G.status === 'running' && !G.winner && !Object.values(G.owners).includes(G.me)) {   // still in the game without a province (RULES.md G30)
+    lines.push('<div class="nb lost">Du hast keine Provinzen mehr. <button data-act="surrender">Aufgeben und beobachten</button></div>');
   }
   for (const n of (G.notices || []).filter(n => n.turn === G.turn && SHOWN_KINDS.includes(n.kind))) lines.push(`<div class="nb">${esc(n.text)}</div>`);
   for (const r of G.rejoin_requests || []) {
@@ -71,6 +74,7 @@ export function update() {
 function onBarClick(e) {
   const b = e.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act === 'resume') act(() => api.pause(ctx.gid, ctx.token, false));
+  else if (b.dataset.act === 'surrender') giveUp();
   else act(() => api.rejoinAnswer(ctx.gid, ctx.token, b.dataset.id, b.dataset.act === 'accept'));
 }
 
@@ -97,8 +101,9 @@ function renderMenu() {
   if (G.me) {
     h += `<section><h4>Dein Zugang</h4><p>Persönlicher Code: <b class="code">${esc(G.my_rejoin_code || '–')}</b></p>` +
       '<p class="hint">Falls du deinen Link verlierst: Spiel-Link öffnen, Nation wählen und diesen Code eingeben (der Code gilt einmal und wird danach erneuert). Ohne Code bestätigt dich der Spielleiter.</p></section>';
-    if (G.status === 'running') h += '<section><button data-act="surrender" class="danger">Aufgeben</button><p class="hint">Du schaust danach nur noch zu; deine Nation folgt der KI.</p></section>';
+    if (G.status === 'running') h += '<section><button data-act="surrender" class="danger">Aufgeben</button><p class="hint">Du schaust danach nur noch zu und siehst alle Befehle aller Nationen; deine Nation folgt der KI.</p></section>';
   }
+  if ((G.observers || []).length && !G.is_host) h += `<section><h4>Beobachter</h4><p>👁 ${(G.observers).map(o => esc(o.name)).join(', ')}</p></section>`;
   if (G.is_host) {
     const rows = Object.keys(G.members || {}).map(n => {
       const state = G.ai[n] ? (G.ai[n].reason === 'surrender' ? 'Zuschauer (aufgegeben)' : 'Zuschauer') : 'aktiv';
@@ -107,14 +112,23 @@ function renderMenu() {
         (mine || G.status !== 'running' ? '' : ` <button data-act="kick" data-n="${esc(n)}" class="danger">Entfernen</button>`) + '</li>';
     }).join('');
     h += `<section><h4>Spieler (Spielleiter)</h4><ul>${rows}</ul></section>`;
+    if ((G.observers || []).length) h += `<section><h4>Beobachter</h4><ul>${G.observers.map(o =>
+      `<li><b>${esc(o.name)}</b> <button data-act="kickobs" data-id="${esc(o.id)}" class="danger">Entfernen</button></li>`).join('')}</ul></section>`;
   }
-  el.innerHTML = h || '<section><p class="hint">Keine Aktionen.</p></section>';
+  h += '<section><a class="btn ghost sm" href="/">Zum Hauptmenü</a><p class="hint">Das Spiel läuft weiter; über den Spiel-Link kommst du jederzeit zurück.</p></section>';
+  el.innerHTML = h;
+}
+function giveUp() {
+  if (!confirm('Wirklich aufgeben? Du schaust danach nur noch zu, siehst dafür alle Befehle aller Nationen, und deine Nation folgt der KI.')) return;
+  act(() => api.surrender(ctx.gid, ctx.token));
 }
 function onMenuClick(e) {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  if (b.dataset.act === 'surrender') {
-    if (!confirm('Wirklich aufgeben? Du schaust danach nur noch zu und deine Nation folgt der KI.')) return;
-    setMenu(false); act(() => api.surrender(ctx.gid, ctx.token));
+  if (b.dataset.act === 'surrender') { setMenu(false); giveUp(); }
+  else if (b.dataset.act === 'kickobs') {
+    const o = (ctx.G.observers || []).find(x => x.id === b.dataset.id);
+    if (!o || !confirm(`Beobachter ${o.name} wirklich entfernen?`)) return;
+    act(() => api.kick(ctx.gid, ctx.token, { member: o.id }));
   } else if (b.dataset.act === 'kick') {
     const n = b.dataset.n;
     if (!confirm(`${(ctx.G.members || {})[n] || n} (${nName(n)}) wirklich aus dem Spiel entfernen? Die Nation folgt danach der KI.`)) return;

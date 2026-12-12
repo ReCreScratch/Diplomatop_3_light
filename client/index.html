@@ -30,10 +30,11 @@
 
 <section id="screen-join" class="screen lobby-screen compact" hidden>
   <a class="btn ghost sm back" href="/">← Zurück</a>
-  <h1>Spiel beitreten</h1>
+  <h1 id="jn-title">Spiel beitreten</h1>
   <label class="field">Dein Name <input id="jn-name" maxlength="30" placeholder="Name eingeben" autocomplete="nickname"></label>
   <div id="jn-mini" class="mini"></div>
-  <p class="msg">Deine Nation wählst du gleich in der Lobby – oder der Spielleiter lost sie aus.</p>
+  <p id="jn-hint" class="msg">Deine Nation wählst du gleich in der Lobby – oder der Spielleiter lost sie aus.</p>
+  <label class="chk"><input id="jn-obs" type="checkbox"> 👁 Nur beobachten <small>(du siehst alle Befehle aller Nationen, spielst aber nicht mit)</small></label>
   <div class="actions"><button id="jn-go" class="primary big">Beitreten</button></div>
   <p id="jn-msg" class="msg"></p>
 </section>
@@ -62,6 +63,8 @@
       </section>
       <section class="lb-block">
         <h3 class="sub">Nationen</h3>
+        <div class="lb-obsrow"><button id="lb-obs" type="button"></button>
+          <small>Beobachter sehen alle Befehle aller Nationen, können aber nicht spielen und nicht im Chat schreiben.</small></div>
         <div id="lb-nations" class="nation-grid"></div>
         <p id="lb-reveal" class="reveal" hidden></p>
       </section>
@@ -118,6 +121,7 @@
         <div id="gamemenu" hidden></div>
       </span>
       <button id="btn-ready" class="primary">Bereit</button>
+      <button id="btn-next" class="primary" title="Die Runde auswerten (alle Nationen sind Test-Spieler)" hidden>Nächste Runde</button>
     </div>
   </header>
   <div id="noticebar" hidden></div>
@@ -139,7 +143,7 @@
     </div>
     <aside id="side">
       <section id="olist-panel" class="panel">
-        <header class="panel-head">Befehle <span class="sp"></span><span id="olist-count" class="pcount"></span></header>
+        <header class="panel-head"><span id="olist-title">Befehle</span> <span class="sp"></span><span id="olist-count" class="pcount"></span></header>
         <div id="olist" class="panel-body"></div>
       </section>
       <section id="board-panel" class="panel">

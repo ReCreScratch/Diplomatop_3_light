@@ -182,12 +182,13 @@ AI nations get a row too, with `"ai": true` and `name` = `"KI"` or `"KI (former 
 | `GET /api/rules` | → the default rules (rules/default.json merged; the editor shows them as placeholders) |
 | `PUT /api/maps/{name}` | editor: `{map: {...map.json...}, theme?: {...}, theme_from?: "europa"}` → `{ok, name}`. Name must match `[A-Za-z0-9][A-Za-z0-9_-]{0,39}` (no paths). The map is validated with the engine's `validate_map` (incl. income / names / start gold / `rules` keys) before anything is written; 400 with the German engine message otherwise. Writes `maps/{name}/map.json`; `theme.json` from `theme`, else copied from `theme_from` if the map has none. Overwrites an existing map of that name. |
 | `POST /api/games` | `{map, rules?: {}}` → `{game_id, host_token}` |
-| `GET /api/games/{gid}/lobby?token=` | → `{game_id, map, status: "lobby"/"running"/"finished", nations: {code: name}, joined: {code: player_name}, me: code\|null, me_name: str\|null (null = token unknown), is_host: bool, host: code\|null, players: [{id, name, nation: code\|null, host, you}] (join order), ai: [nation codes run by the AI, once started], nation_mode: "choose"/"random", reveal: null \| {elapsed, pause, entries: [{nation, name}]}, editable: [rule keys the host may set], rules: {merged rules}}` (token optional) |
-| `POST /api/games/{gid}/join` | lobby only: `{name, nation?, host_token?}` → `{token}`. Name ≤ 30 characters, at most as many players as nations. The nation is optional (choose later / random draw). The first joiner passing the game's `host_token` becomes host. |
+| `GET /api/games/{gid}/lobby?token=` | → `{game_id, map, status: "lobby"/"running"/"finished", nations: {code: name}, scenario: bool (map has a `scenario` key: watch-only test map, section 10), joined: {code: player_name}, me: code\|null, me_name: str\|null (null = token unknown), is_host: bool, host: code\|null, players: [{id, name, nation: code\|null, host, observer, you}] (join order), ai: [nation codes run by the AI, once started], nation_mode: "choose"/"random", reveal: null \| {elapsed, pause, entries: [{nation, name}]}, editable: [rule keys the host may set], rules: {merged rules}}` (token optional) |
+| `POST /api/games/{gid}/join` | lobby only: `{name, nation?, host_token?, observer?: bool}` → `{token}`. Name ≤ 30 characters, at most as many players as nations (observers do not count; 400 "Das Spiel ist voll."). The nation is optional (choose later / random draw). The first joiner passing the game's `host_token` becomes host. `observer: true` makes a lobby observer (member `{nation: null, observer: true}`; a given nation is ignored; may be the host). |
+| `POST /api/games/{gid}/observer?token=` | lobby only: `{observer: bool}`. `true`: becomes an observer, the nation goes back. `false`: a player without a nation (400 "Das Spiel ist voll." without room). Works in both nation modes; clears `reveal`. `POST nation` with a nation by an observer makes him a player again (room checked); with `null` it does nothing. |
 | `POST /api/games/{gid}/nation?token=` | lobby: `{nation: code\|null}` picks a free nation (null gives it back); 400 in random mode, if taken or unknown. Clears `reveal`. |
 | `POST /api/games/{gid}/settings?token=` | lobby, host only: `{rules?: {key: number}, nation_mode?: "choose"/"random"}`. Allowed rule keys (`LOBBY_SETTINGS` in server/games.py): `turn_timer_seconds`, `start_gold`, `victory_hold_turns`, `max_alliance_size`, `alliance_min_turns`, `idle_warning_seconds`, `nation_reveal_pause_seconds`; values are non-negative numbers (integers where the rule is one). They go into the game's overrides. |
-| `POST /api/games/{gid}/assign_random?token=` | lobby, host only: hands out all nations at random to all players and stores the reveal `{started, pause = nation_reveal_pause_seconds, order}`; clients show entry i after (i+1) × pause seconds. 400 if more players than nations. Any join / nation change / kick clears the reveal. |
-| `POST /api/games/{gid}/start?token=` | host only, ≥1 player, every player has a nation, reveal over → `{ok: true}`. Nations nobody picked become AI nations. Creates each player's rejoin code. |
+| `POST /api/games/{gid}/assign_random?token=` | lobby, host only: hands out all nations at random to all players (not observers; 400 "Noch keine Spieler." without any) and stores the reveal `{started, pause = nation_reveal_pause_seconds, order}`; clients show entry i after (i+1) × pause seconds. 400 if more players than nations. Any join / nation change / kick clears the reveal. |
+| `POST /api/games/{gid}/start?token=` | host only, ≥1 player (observers do not count), every player has a nation, reveal over → `{ok: true}`. Nations nobody picked become AI nations. Creates each player's rejoin code. |
 | `POST /api/games/{gid}/pause?token=` | running: `{paused: bool}`. Pause: needs a running timer; the host any time (unlimited), a player once per game (`pause_used`); 400 "Es ist schon pausiert." / "Du hast deine Pause schon benutzt." / "Es läuft kein Zugtimer.". Resume: host only (403 otherwise). While paused the timer is frozen and does not expire; resuming moves the deadline by the paused time; the pause carries over into the next turn. Public notice for both. |
 | `POST /api/games/{gid}/replay?token=` | host only (403 otherwise), running or finished: `{speed?: 1\|2\|4, skip?: true}` → `{ok}`. Steers the turn summary for everybody: stored in the game as `replay = {turn, speed, skip}` (saved, bumps `version`); a resolution sets `turn` and clears `skip` but keeps `speed`. 400 "Ungültiges Tempo." for other speeds. |
 | `POST /api/games/{gid}/surrender?token=` | running, active players: the nation becomes AI (`make_ai`), the token stays valid as a spectator; orders / ready of the nation are dropped; resolves the turn if all remaining players are ready; the last player leaving finishes the game (no winner). Public notice. |
@@ -198,6 +199,7 @@ AI nations get a row too, with `"ai": true` and `name` = `"KI"` or `"KI (former 
 | `GET /api/games/{gid}/state?token=&since=N` | → `{changed: false}` if `version == N`, else the view below |
 | `PUT /api/games/{gid}/orders?token=` | `{orders: [...]}` replaces own list → `{errors: [[...], ...], gold_breakdown}` (section 9) |
 | `POST /api/games/{gid}/ready?token=` | `{ready: bool}` → `{ok: true}` |
+| `POST /api/games/{gid}/advance?token=` | scenario (test) maps only, host only (403 otherwise; the host may be an observer): resolves the current turn at once → `{ok: true}`. 400 if the game does not run ("Das Spiel läuft nicht."), the map is not a scenario map ("Nur auf Testkarten.") or a nation is not a ready bot. Replay, `last_turn` and archive are written like for a normal resolution. |
 | `POST /api/games/{gid}/preview?token=` | `{army, count, path, forced_march?}` (setting after pending toggle; `army` may be `"@c,r"`, the caller's saved recruit / build orders count) → preview_move result |
 | `POST /api/games/{gid}/chat?token=` | `{to: nation\|null, text, marks?: [{kind:"field", f:[c,r]} \| {kind:"arrow", path:[[c,r],...]}]}` → `{ok, message}`. `to: null` = public channel. Running game only. |
 | `GET /api/games/{gid}/stats?token=` | **finished games only** (else 400 "Die Statistik gibt es erst am Spielende."): `compute_stats` of the archive and the game's chat, plus `nations` = {code: {name, player}}, `map` (name) and `video_seconds_per_turn`. The token is optional; a given token must belong to a member or spectator (403 otherwise). Cached in `saves/{gid}.stats.json` as `{key: {version, rows, chat}, result}`; a different `STATS_VERSION`, archive length or chat length recomputes it. |
@@ -225,7 +227,7 @@ The save (`saves/{gid}.json`) also holds `turn_started` and `ready_at` so a rest
 
 State view:
 ```json
-{"changed": true, "version": 17, "status": "running", "me": "GB", "is_host": true,
+{"changed": true, "version": 17, "status": "running", "me": "GB", "is_host": true, "scenario": false,
  "turn": 3, "timer_remaining": null, "player_order": [...], "ready": {"GB": true, "FR": false},
  "players": {"GB": {"name": "Felix"}}, "my_gold": 12, "rules": {...},
  "map": {...}, "theme": {...theme.json...}, "owners": {...}, "armies": {...},
@@ -254,6 +256,15 @@ use his own pause; `last_turn.timeouts` = nations that were not ready when the t
 turn that just started, so clients show it during that turn); `my_rejoin_code` (active players only); `rejoin_requests`
 `[{id, nation, name, ts}]` (host only, else `[]`). A kicked or replaced token gets 403 "Ungültiger Token.".
 Chat: spectators can read (public messages and private ones they took part in) but not write; `to` must be an active player.
+Observer view fields: every **spectator** (lobby observer or surrendered player; `me == null`) gets `all_orders` =
+`{nation: {orders, errors, gold}}` for every active nation (`errors` = `validate_orders` per order); for active players it is `null`.
+Spectators also see `route` of all armies and **all** current sale offers in `offers.incoming` (the client shows the price of a "buy"
+order from it). `observer: true` = a person who never had a nation (lobby observer; `my_nation: null`, `spectator: true`, `me: null`);
+`false` for everybody else. `observers` = `[{id, name}]` of the lobby observers, visible to everybody. Observers are members: they
+may read `state`, `stats`, `history`; `PUT orders`, `ready`, `preview`, `surrender`, `chat` answer 403 "Du beobachtest nur."; a non-host
+observer gets 403 "Beobachter können nicht pausieren." for `pause`; an observing host keeps `pause`, `replay`, `kick`, rejoin answers.
+`pause` = `{by: nation\|null, host, name}`; `name` is stored with the pause (`by` is `null` for an observing host). Notice: "Der Spielleiter (Felix) hat die Pause gestartet."
+`PUT orders` bumps `version`, so spectators polling every second see orders live.
 Milestone 3 view fields: `alliances` (all, public), `no_attack` (all, public), `invitations` and `offers` as
 `{"incoming": [...], "outgoing": [...]}` (only the caller's own; offers whose seller lost the province are left out),
 `victory` = `{"leader": {kind, id, players, turns} | null, "need": victory_hold_turns}`, `winner` (null or `{players, alliance, turn}`).
@@ -268,7 +279,7 @@ recruit orders itself.
 `incoming` is empty in milestone 1 (other players' orders stay hidden; the client shows *own* sends/gifts in the
 receiver's board row). Static files: `/` → `client/index.html`, `/client/*`, `/maps/*`.
 Saves: `saves/{gid}.json` after every change (state + members/tokens + orders + ready + pause + notices + codes), loaded on server start.
-Milestone 4 changed the save layout from `tokens` / `joined` / `host` to `members: [{id, token, name, nation, host}]`; saves of the old layout are converted
+Milestone 4 changed the save layout from `tokens` / `joined` / `host` to `members: [{id, token, name, nation, host, observer?}]` (`observer: true` only for lobby observers; old saves lack it); saves of the old layout are converted
 on load. Static files: also `/editor` → `client/editor.html`.
 Run: `python -m uvicorn server.app:app --host 0.0.0.0 --port 8000`.
 
@@ -324,10 +335,16 @@ the client adds last turn's numbers from the public events of `last_turn`.
 
 ## 10. Scenario maps (test maps)
 A map may carry `"scenario": {"bots": [nations], "orders": {"<turn>": {nation: [orders]}}}` (optional, not edited by the editor).
-- At `start`, every nation in `bots` that no player picked gets a scripted test member (`bot: true`, name "Test <Nation>", token nobody holds).
-  It is a normal player, so it can be kicked or taken over by a rejoin request. Other unpicked nations become AI nations as usual.
-- At the start of each turn (`_begin_turn`) the orders of that turn are copied into every player's order list (human and bot);
-  bots are ready at once, humans press Ready (and may change the orders first). Turns without an entry load nothing.
+A map with a `scenario` key is a **test map and watch-only**: no human plays on it.
+- Lobby: the lobby answer has `scenario: true`. Everybody who joins (the host too) becomes an observer automatically (`observer` and `nation` of the
+  join body are ignored); `POST nation` with a nation and `POST observer {observer: false}` are refused (400 "Auf Testkarten wird nur beobachtet.");
+  the host can start with observers only. The client shows no nation choice, observer toggle or draw there.
+- At `start`, every nation in `bots` (all nations when the key is missing) gets a scripted test member (`bot: true`, name "Test <Nation>", token
+  nobody holds). It is a normal player, so it can be kicked or taken over by a rejoin request. Nations left out of `bots` (the test maps keep `GA`)
+  become AI nations as usual.
+- At the start of each turn (`_begin_turn`) the orders of that turn are copied into every player's order list; bots are ready at once. Turns without
+  an entry load nothing. Nobody can press Ready, so the host resolves each turn with `POST advance` (client: button "Nächste Runde" in the game
+  view, shown to the host while `scenario` is true in the state view); the observers then play the usual turn summary. The turn timer, if any, still resolves turns.
 - `rules` of such a map may set `turn_order_rule: "fixed"` (alphabetical by nation code) so the scripted resolution is reproducible.
 - `"labels": [{"field": [c, r], "text", "hint"?}]` (optional): titles drawn on the map, starting at that field; hovering shows `hint`.
 - The `maps/test*` maps (one per topic) are generated by `tools/make_testlab.py`, which also checks the results with the engine;

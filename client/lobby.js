@@ -85,19 +85,24 @@ export function lobbyScreen(env, first) {
     // players
     $('lb-list').innerHTML = L.players.map(p => {
       const shown = p.nation && !hidden.has(p.nation) ? p.nation : null;
-      const nat = shown ? esc(L.nations[shown]) : (p.nation ? '<i>wird gelost …</i>' : '<i>wählt noch …</i>');
+      const nat = p.observer ? '👁 Beobachter' : shown ? esc(L.nations[shown]) : (p.nation ? '<i>wird gelost …</i>' : '<i>wählt noch …</i>');
       const kick = isHost() && !p.host && !p.you ? ` <button class="x" data-kick="${esc(p.id)}" title="Spieler entfernen">✕</button>` : '';
-      return `<li style="--c:${shown ? colorOf(mapCtx.theme, shown) : 'var(--dim)'}"><span class="dot"></span><span class="who">${esc(p.name)}${p === crowned ? ' <span class="crown" title="Host">♛</span>' : ''}${p.you ? ' <small>(du)</small>' : ''}</span><span class="nat">${nat}</span>${kick}</li>`;
+      return `<li class="${p.observer ? 'obs' : ''}" style="--c:${shown ? colorOf(mapCtx.theme, shown) : 'var(--dim)'}"><span class="dot"></span><span class="who">${esc(p.name)}${p === crowned ? ' <span class="crown" title="Host">♛</span>' : ''}${p.you ? ' <small>(du)</small>' : ''}</span><span class="nat">${nat}</span>${kick}</li>`;
     }).join('') || '<li class="free"><span class="who">noch niemand</span></li>';
+    const meObs = !!(L.players.find(p => p.you) || {}).observer;
+    const sc = !!L.scenario;   // test map: every nation is a scripted bot, everybody only watches
+    $('lb-obs').parentElement.hidden = sc;
+    $('lb-obs').textContent = meObs ? 'Doch mitspielen' : '👁 Nur beobachten';
+    $('lb-obs').title = meObs ? 'Wieder als Spieler mitmachen (danach eine Nation wählen)' : 'Nur zuschauen: du gibst deine Nation zurück und siehst im Spiel alle Befehle aller Nationen';
     // nations
     const fresh = seenShown ? Object.keys(joined).filter(c => !seenShown.has(c)) : [];
     const lockedByMode = L.nation_mode === 'random';
     $('lb-nations').innerHTML = Object.entries(L.nations).map(([c, n]) => {
       const ps = provsOf(mapCtx.map, c), mine = c === L.me, who = joined[c];
       const cls = `ncard${mine ? ' sel' : ''}${who && !mine ? ' taken' : ''}${rvl.entries.length && fresh.includes(c) ? ' pop' : ''}`;
-      const off = (who && !mine) || lockedByMode;
+      const off = (who && !mine) || lockedByMode || sc;
       return `<button type="button" class="${cls}" data-nation="${esc(c)}" style="--c:${colorOf(mapCtx.theme, c)}" ${off ? 'disabled' : ''}` +
-        ` title="${esc(lockedByMode ? 'Der Spielleiter lost die Nationen aus.' : who && !mine ? 'Schon vergeben' : mine ? 'Nochmal klicken: Nation zurückgeben' : 'Diese Nation wählen')}">` +
+        ` title="${esc(sc ? 'Testkarte: Alle Nationen spielen als Test-Spieler, du schaust nur zu.' : lockedByMode ? 'Der Spielleiter lost die Nationen aus.' : who && !mine ? 'Schon vergeben' : mine ? 'Nochmal klicken: Nation zurückgeben' : 'Diese Nation wählen')}">` +
         `<b>${esc(n)}</b><small>${ps.length} Provinzen</small><small>${who ? 'Spieler: ' + esc(who) : '&nbsp;'}</small></button>`;
     }).join('');
     seenShown = new Set(Object.keys(joined));
@@ -114,16 +119,16 @@ export function lobbyScreen(env, first) {
       if (document.activeElement === el) continue;
       el.value = id === 'lb-min' ? Math.floor(r.turn_timer_seconds / 60) : id === 'lb-sec' ? r.turn_timer_seconds % 60 : L.nation_mode;
     }
-    $('lb-draw').hidden = !host || L.nation_mode !== 'random';
+    $('lb-draw').hidden = !host || L.nation_mode !== 'random' || sc;
     $('lb-draw').textContent = L.reveal ? 'Neu auslosen' : 'Nationen auslosen';
     $('lb-rules-list').innerHTML = ruleLines(r, esc);
     // start
-    const missing = L.players.filter(p => !p.nation).length;
+    const playing = L.players.filter(p => !p.observer), missing = playing.filter(p => !p.nation).length;
     $('lb-start').hidden = !host; $('lb-wait').hidden = host;
-    $('lb-start').textContent = `Spiel starten (${L.players.length} Spieler)`;
-    $('lb-start').disabled = !L.players.length || missing > 0 || !rvl.done;
+    $('lb-start').textContent = sc ? 'Spiel starten (Testkarte)' : `Spiel starten (${playing.length} Spieler)`;
+    $('lb-start').disabled = (!playing.length && !sc) || missing > 0 || !rvl.done;
     $('lb-start').title = missing ? 'Alle Spieler brauchen eine Nation.' : !rvl.done ? 'Die Nationen werden noch aufgedeckt.' : '';
-    if (!$('lb-msg').classList.contains('err')) $('lb-msg').textContent = host ? (missing ? `${missing} Spieler ohne Nation.` : 'Link an die Mitspieler schicken, dann starten.') : '';
+    if (!$('lb-msg').classList.contains('err')) $('lb-msg').textContent = host ? (sc ? 'Testkarte: Alle Nationen sind Test-Spieler, ihr schaut nur zu. Im Spiel wertet „Nächste Runde“ jede Runde aus.' : missing ? `${missing} Spieler ohne Nation.` : 'Link an die Mitspieler schicken, dann starten.') : '';
     if (!rvl.done && !timer) timer = setInterval(() => { if (!stopped) render(); }, 250);
     if (rvl.done && timer) { clearInterval(timer); timer = null; }
   }
@@ -132,6 +137,10 @@ export function lobbyScreen(env, first) {
   $('lb-nations').onclick = e => {
     const b = e.target.closest('[data-nation]'); if (!b || b.disabled) return;
     act(() => api.chooseNation(gid, tok(), b.dataset.nation === L.me ? null : b.dataset.nation));
+  };
+  $('lb-obs').onclick = () => {
+    const obs = !!(L.players.find(p => p.you) || {}).observer;
+    act(() => api.setObserver(gid, tok(), !obs));
   };
   $('lb-list').onclick = e => {
     const b = e.target.closest('[data-kick]'); if (!b) return;

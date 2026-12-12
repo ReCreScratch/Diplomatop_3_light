@@ -59,11 +59,15 @@ def create_app(save_dir=None, maps_dir=None, tunnel=None):
 
     @app.post("/api/games/{gid}/join")
     def join(gid: str, body: dict = Body(...)):
-        return games.join(gid, body.get("name"), body.get("nation"), body.get("host_token"))
+        return games.join(gid, body.get("name"), body.get("nation"), body.get("host_token"), body.get("observer"))
 
     @app.post("/api/games/{gid}/nation")
     def nation(gid: str, token: str = "", body: dict = Body(...)):
         return games.choose_nation(gid, token, body.get("nation"))
+
+    @app.post("/api/games/{gid}/observer")
+    def observer(gid: str, token: str = "", body: dict = Body(...)):
+        return games.set_observer(gid, token, body.get("observer"))
 
     @app.post("/api/games/{gid}/settings")
     def settings(gid: str, token: str = "", body: dict = Body(...)):
@@ -88,6 +92,10 @@ def create_app(save_dir=None, maps_dir=None, tunnel=None):
     @app.post("/api/games/{gid}/ready")
     def ready(gid: str, token: str = "", body: dict = Body(...)):
         return games.set_ready(gid, token, body.get("ready"))
+
+    @app.post("/api/games/{gid}/advance")
+    def advance(gid: str, token: str = ""):
+        return games.advance(gid, token)
 
     @app.post("/api/games/{gid}/preview")
     def preview(gid: str, token: str = "", body: dict = Body(...)):

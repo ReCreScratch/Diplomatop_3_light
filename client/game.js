@@ -11,6 +11,12 @@ import { api } from './api.js';
 import { $, esc, ctx, setState, P, nName, pName, ownArmyAt, fieldName, allianceOf, noAttackOn, isEnemyAt, blocksEndAt, isFleet } from './ctx.js';
 
 let version = null, fetchedAt = 0, sendTo = null, stopped = false;
+// Observers (and surrendered players) see every active nation's orders. UI state survives the polls: collapsed groups,
+// nations hidden on the map, the order under the mouse.
+const obsUi = { folded: new Set(), hidden: new Set() };
+let obsHtml = '', obsFocus = null;
+const toggleIn = (set, v) => { if (!set.delete(v)) set.add(v); };
+const watching = () => !!(ctx.G && ctx.G.spectator && ctx.G.all_orders);
 
 export function startGame(gid, token) {
   ctx.gid = gid; ctx.token = token;
@@ -20,19 +26,24 @@ export function startGame(gid, token) {
   In.init({ toast, onEscape: () => { if (Replay.active()) Replay.skip(); } });
   Replay.init({ onEnd: () => { R.drawMap(ctx.G); In.clearPreviews(); refresh(); } });
   $('btn-ready').onclick = toggleReady;
+  $('btn-next').onclick = async () => { $('btn-next').disabled = true; try { await api.advance(ctx.gid, ctx.token); } catch (e) { toast(e.message); } $('btn-next').disabled = false; poll(true); };
   $('winbar').onclick = e => { if (e.target.closest('[data-stats]')) Stats.open(); };
   $('board').onclick = onBoardClick;
   $('board').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'b-amt') sendGold(); };
   $('board').oninput = e => { if (e.target.id === 'b-amt') clampAmount(e.target); };
-  $('olist').onclick = e => { const h = e.target.closest('[data-halt]'); if (h) { O.add({ type: 'halt', army: h.dataset.halt }); return; } const d = e.target.closest('[data-del]'); if (d) O.removeAt(+d.dataset.del); };
-  $('olist').onmouseover = e => { const li = e.target.closest('[data-i]'); R.focusOrder(li ? +li.dataset.i : null); };
-  $('olist').onmouseleave = () => R.focusOrder(null);
+  $('olist').onclick = e => {
+    const ey = e.target.closest('[data-eye]'); if (ey) { toggleIn(obsUi.hidden, ey.dataset.eye); drawOrders(); renderOrderList(); return; }
+    const fo = e.target.closest('[data-fold]'); if (fo) { toggleIn(obsUi.folded, fo.dataset.fold); renderOrderList(); return; }
+    const h = e.target.closest('[data-halt]'); if (h) { O.add({ type: 'halt', army: h.dataset.halt }); return; } const d = e.target.closest('[data-del]'); if (d) O.removeAt(+d.dataset.del);
+  };
+  $('olist').onmouseover = e => { const li = e.target.closest('[data-i],[data-ord]'); obsFocus = li && li.dataset.ord ? li.dataset.ord : null; R.focusOrder(li ? (obsFocus ?? +li.dataset.i) : null); };
+  $('olist').onmouseleave = () => { obsFocus = null; R.focusOrder(null); };
   $('replay').onclick = onReplayClick;
   const gt = $('tb-gold');
   gt.onmouseenter = gt.onfocus = () => showGoldTip(true);
   gt.onmouseleave = gt.onblur = () => showGoldTip(false);
   setInterval(() => { tickTimer(); Session.tick(); }, 1000);
-  (function loop() { if (!stopped) poll().finally(() => setTimeout(loop, Replay.active() ? 500 : 2000)); })();   // faster while a summary plays: the host's speed / skip reaches everybody
+  (function loop() { if (!stopped) poll().finally(() => setTimeout(loop, Replay.active() ? 500 : watching() && ctx.G.status === 'running' ? 1000 : 2000)); })();   // faster while a summary plays: the host's speed / skip reaches everybody
 }
 
 async function poll(force) {
@@ -108,10 +119,19 @@ function refresh() {
   if (!Replay.active()) {
     // shields incl. units recruited this turn (own units only; they show as "+n" and may move at once)
     R.drawUnits(projectUnits([...ctx.armyIdx.values()].flat().map(a => { const k = a.virtual ? 0 : O.incoming(a); return k ? { ...a, divisions: a.divisions + k, fresh: (a.fresh || 0) + k } : a; })));
-    R.showArrows(O.book.list, O.book.errors, ctx.G); drawStanding(); In.update(); }
+    drawOrders(); In.update(); }
   renderTop(); renderOrderList(); renderBoard(); renderReplay();
 }
 
+// Own orders and marches, or (observers) those of every nation that is switched on in the order list.
+function drawOrders() {
+  const G = ctx.G;
+  if (!watching()) { R.showArrows(O.book.list, O.book.errors, G); drawStanding(); return; }
+  const shown = G.player_order.filter(n => G.all_orders[n] && !obsUi.hidden.has(n));
+  R.showAllArrows(shown.map(n => ({ owner: n, label: nName(n), orders: G.all_orders[n].orders, errors: G.all_orders[n].errors })), G);
+  R.showStanding(shown.flatMap(n => O.withList(G.all_orders[n].orders, () => Object.values(G.armies).filter(a => a.owner === n && O.marching(a)))
+    .map(a => ({ pts: [a.field, ...a.route], owner: n }))));
+}
 function drawStanding() {
   R.showStanding(Object.values(ctx.G.armies).filter(a => a.owner === ctx.G.me && O.marching(a)).map(a => [a.field, ...a.route]));
 }
@@ -146,6 +166,8 @@ function renderTop() {
   $('tb-sum').title = G.me ? sum : '';
   const rd = G.ready && G.ready[G.me], btn = $('btn-ready');
   btn.textContent = rd ? 'Bereit ✓' : 'Bereit'; btn.title = rd ? 'Bereit zurücknehmen' : 'Runde beenden: ich bin fertig'; btn.hidden = !G.me || !!G.winner;
+  const nx = $('btn-next');   // test maps: only bots play, the host resolves each turn
+  nx.hidden = !(G.scenario && G.is_host && G.status === 'running' && !G.winner && !G.me) || Replay.active();
   renderVictory();
   const idle = Object.values(G.armies).filter(a => ownArmyAt(a.field) && O.movableLeft(a) > 0 && !O.hasOrder(a) && !O.marching(a)).length;
   $('tb-idle').textContent = idle && !rd ? `⚠ ${idle} ohne Befehl` : '';
@@ -232,7 +254,34 @@ function showGoldTip(on) {
 }
 
 // ---------- order list (reaches markers hidden under others) ----------
+function renderAllOrders() {
+  const G = ctx.G, panel = $('olist-panel');
+  panel.hidden = false; panel.classList.add('obs'); $('olist-title').textContent = 'Befehle aller Nationen';
+  let total = 0;
+  const html = G.player_order.filter(n => G.all_orders[n]).map(n => {
+    const E = G.all_orders[n], folded = obsUi.folded.has(n), on = !obsUi.hidden.has(n);
+    total += E.orders.length;
+    const items = O.withList(E.orders, () => {   // describe and the march helpers read this nation's list
+      const marches = Object.values(G.armies).filter(a => a.owner === n && O.marching(a)).map(a =>
+        `<li class="marsch">${esc(`Marsch: ${a.divisions - (a.fresh || 0)} ${isFleet(a) ? 'Schiffe' : 'Div.'} → ${fieldName(a.route[a.route.length - 1])} (noch ~${O.roundsLeft(a)} Runden)`)}</li>`);
+      return marches.concat(E.orders.map((o, i) => {
+        const er = (E.errors[i] || []).join(' ');
+        return `<li data-ord="${esc(n)}:${i}" class="${er ? 'bad' : ''}" title="${esc(er)}"><span>${esc(O.describe(o))}${er ? ' – ' + esc(er) : ''}</span></li>`;
+      }));
+    }).join('');
+    return `<div class="og${on ? '' : ' off'}" data-n="${esc(n)}" style="--c:${R.colorOf(n)}"><div class="og-head">` +
+      `<button class="og-eye${on ? ' on' : ''}" data-eye="${esc(n)}" title="${on ? 'Befehle dieser Nation auf der Karte verbergen' : 'Befehle dieser Nation auf der Karte zeigen'}">👁</button>` +
+      `<button class="og-fold" data-fold="${esc(n)}" aria-expanded="${!folded}"><span>${folded ? '▸' : '▾'}</span><span class="sw"></span><b>${esc(nName(n))}</b> <small>${esc(pName(n))}</small>` +
+      `<span class="og-meta">${G.ready[n] ? '<span class="ok" title="bereit">✓</span> ' : ''}${E.gold} Gold · ${E.orders.length} ${E.orders.length === 1 ? 'Befehl' : 'Befehle'}</span></button></div>` +
+      (folded ? '' : `<ul>${items || '<li class="empty">keine Befehle</li>'}</ul>`) + '</div>';
+  }).join('') || '<p class="empty">Keine aktiven Nationen.</p>';
+  $('olist-count').textContent = total || '';
+  if (html !== obsHtml) { obsHtml = html; $('olist').innerHTML = html; }   // unchanged: keep scroll position and hover
+  R.focusOrder(obsFocus);
+}
 function renderOrderList() {
+  if (watching()) { renderAllOrders(); return; }
+  obsHtml = ''; $('olist-panel').classList.remove('obs'); $('olist-title').textContent = 'Befehle';
   const L = O.book.list, M = marchers();
   const marches = M.map(a => `<li class="marsch" data-army="${esc(a.id)}">${esc(`Marsch: ${a.divisions - a.fresh} Div. → ${fieldName(a.route[a.route.length - 1])} (noch ~${O.roundsLeft(a)} Runden)`)} <a data-halt="${esc(a.id)}" title="Halt: Marsch beenden">✕</a></li>`).join('');
   $('olist-panel').hidden = !ctx.G.me; $('olist-count').textContent = L.length + M.length || '';

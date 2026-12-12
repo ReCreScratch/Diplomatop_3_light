@@ -136,7 +136,8 @@ function layoutOf(grid, P) {
 // ---- Look: paper-textured sea and parchment land. look.js bakes the static parts into two bitmaps (under/over the owner colours). ----
 const PAPER = '#e6d09a';
 const landTint = col => mix(PAPER, 0.72, mix(col, 0.35, multiply(col, PAPER)));
-const landFill = owner => landTint(owner ? colorOf(owner) : (theme.neutral_color || '#888'));
+const landFillIn = (th, owner) => landTint(colorIn(th, owner));   // no owner: the neutral colour
+const landFill = owner => landFillIn(theme, owner);
 let bakeId = 0, bakeUrls = [], curOwners = {}, grainKey = '', grainTimer = 0, bakeCtx = null;
 // Country borders move when provinces change hands. The grain layer is redrawn in the background (debounced, only when the borders really
 // changed) and swapped in when ready, so the old picture stays until then and nothing flickers.
@@ -252,10 +253,12 @@ let curRules = {};
 // A linked fleet + army on one field are drawn as ONE joint icon (the fleet's ship carries the army's number), also in the replay.
 const partnerOf = (a, list) => (a.linked && (list || []).find(b => b.id === a.linked && b.field.join() === a.field.join())) || null;
 // Shield offset: a fleet and an army sharing a sea field sit side by side.
+// Replay only: a unit with `duel` (-1 left / 1 right) fights on that half of the hex; only units of the same half count as mates.
 const shareOffset = (a, list) => {
-  if (partnerOf(a, list)) return 0;
-  const k = a.field.join(), mates = (list || []).filter(b => b.field.join() === k);
-  return mates.length < 2 ? 0 : (isFleet(a) ? -S * 0.55 : S * 0.55);
+  const d = (a.duel || 0) * S * 0.65;
+  if (partnerOf(a, list)) return d;
+  const k = a.field.join(), mates = (list || []).filter(b => b.field.join() === k && b.duel === a.duel);
+  return d + (mates.length < 2 ? 0 : (isFleet(a) ? -S * 0.55 : S * 0.55));
 };
 // Centre of a unit's shield (shared fields: side by side; cities: shifted down).
 const tokenPoint = (a, list) => { const c = centre(a.field); return { x: c.x + shareOffset(a, list), y: c.y + (capKeys().has(a.field.join()) ? S * 0.35 : 0) }; };
@@ -300,17 +303,44 @@ function armyToken(a, caps, list) {
 }
 
 // Orders as arrows/markers. errors[i] = list of German strings for orders[i]. Click -> handlers.onMarker(i).
+// Own list: showArrows. Observers: showAllArrows draws the lists of several nations at once (colour = nation, no delete icons,
+// markers and arrows are keyed 'NATION:i' so they never collide; the order list hovers by the same key).
 export function showArrows(orders, errors, state) {
   clear(L.orders);
+  addArrows(orders, errors, state, {}, {});
+}
+// groups = [{owner, label, orders, errors}]
+export function showAllArrows(groups, state) {
+  clear(L.orders);
   const stack = {};
+  for (const g of groups) addArrows(g.orders, g.errors, state, { owner: g.owner, label: g.label }, stack);
+}
+// An arrowhead in a nation's colour (created on demand next to the shared ones).
+function headFor(owner, err) {
+  if (err || !owner) return `url(#ah${err ? 'e' : ''})`;
+  const id = 'ah-' + owner, defs = svg.querySelector('defs');
+  let m = defs.querySelector('#' + CSS.escape(id));
+  if (!m) {
+    m = mk('marker', { id, viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 4, markerHeight: 4, orient: 'auto' }, defs);
+    mk('path', { d: 'M0 0L10 5L0 10z', class: 'arrowhead' }, m);
+  }
+  m.firstChild.style.fill = colorOf(owner);   // inline: the .arrowhead class sets a fill too
+  return `url(#${id})`;
+}
+function addArrows(orders, errors, state, opts, stack) {
+  const owner = opts.owner || null, ro = !!owner, color = owner ? colorOf(owner) : null;
+  const ord = i => ro ? owner + ':' + i : i;   // key of order i on the map
   const marker = (idx, x, y, s, errs, title, bare, armyId) => {
-    const g = mk('g', { class: 'mk' + (bare ? ' bare' : '') + (errs.length ? ' err' : ''), 'data-idx': idx, 'data-ord': idx, 'data-army': armyId || '' }, L.orders);
-    g.onmouseenter = () => focusOrder(idx); g.onmouseleave = () => focusOrder(null);
+    const g = mk('g', { class: 'mk' + (bare ? ' bare' : '') + (ro ? ' obs' : '') + (errs.length ? ' err' : ''), 'data-ord': ord(idx), 'data-army': armyId || '' }, L.orders);
+    if (!ro) g.setAttribute('data-idx', idx);
+    g.onmouseenter = () => focusOrder(ord(idx)); g.onmouseleave = () => focusOrder(null);
     const w = Math.max(16, s.length * 6.5 + 9), l = x - w / 2;   // the label; a small red x sticks out of its top right corner and removes the order
-    mk('rect', { x: l, y: y - 8, width: w, height: 16, rx: 8, class: bare ? 'hit' : '' }, g);   // bare: no visible badge, only a hover area
+    const rect = mk('rect', { x: l, y: y - 8, width: w, height: 16, rx: 8, class: bare ? 'hit' : '' }, g);   // bare: no visible badge, only a hover area
+    if (ro && !bare && !errs.length) rect.style.stroke = color;
     txt(g, x, y, s, '');
     const ti = mk('title', {}, g);
-    ti.textContent = (title || '') + (errs.length ? '\n' + errs.join('\n') : '') + '\n(×: Befehl löschen)';
+    ti.textContent = (ro && opts.label ? opts.label + ': ' : '') + (title || '') + (errs.length ? '\n' + errs.join('\n') : '') + (ro ? '' : '\n(×: Befehl löschen)');
+    if (ro) return;   // observers cannot delete
     const xb = mk('g', { class: 'mkx', 'data-idx': idx }, g);
     mk('circle', { cx: l + w - 1, cy: y - 8, r: 5 }, xb);
     txt(xb, l + w - 1, y - 8, '×', '');
@@ -324,7 +354,8 @@ export function showArrows(orders, errors, state) {
       const own = state.armies[o.army], pts = [army.field, ...o.path].map(centre);
       if (own) pts[0] = tokenPoint(own, Object.values(state.armies));   // the arrow starts at the unit's shield (fleet and army side by side)
       const ps = pts.map(p => p.x + ',' + p.y).join(' ');
-      mk('polyline', { points: ps, class: 'ord-move' + (errs.length ? ' err' : ''), 'data-ord': i, 'data-army': o.army, 'marker-end': `url(#ah${errs.length ? 'e' : ''})` }, L.orders);
+      const pl = mk('polyline', { points: ps, class: 'ord-move' + (errs.length ? ' err' : '') + (ro ? ' obs' : ''), 'data-ord': ord(i), 'data-army': o.army, 'marker-end': headFor(owner, errs.length) }, L.orders);
+      if (ro && !errs.length) pl.style.stroke = color;
       const m = (pts.length - 1) / 2, p0 = pts[Math.floor(m)], p1 = pts[Math.ceil(m)];   // middle of the route
       marker(i, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2, String(o.count), errs, `Zug: ${o.count} Div.`, true, o.army);
     } else if (o.type === 'recruit' || o.type === 'build_ship') {
@@ -343,14 +374,18 @@ export function showArrows(orders, errors, state) {
   });
 }
 
-// Standing marches of own armies: faint dotted line with a small destination flag. routes = [[start, ...fields]].
+// Standing marches: faint dotted line with a small destination flag. routes = [[start, ...fields]]; observers pass
+// [{pts: [start, ...fields], owner}] to get the nation's colour.
 export function showStanding(routes) {
   clear(L.routes);
-  for (const r of routes) {
+  for (const item of routes) {
+    const r = Array.isArray(item) ? item : item.pts, color = Array.isArray(item) || !item.owner ? null : colorOf(item.owner);
     if (r.length < 2) continue;
-    mk('polyline', { points: r.map(centre).map(p => p.x + ',' + p.y).join(' '), class: 'standing' }, L.routes);
+    const pl = mk('polyline', { points: r.map(centre).map(p => p.x + ',' + p.y).join(' '), class: 'standing' }, L.routes);
+    if (color) pl.style.stroke = color;
     const c = centre(r[r.length - 1]);
-    mk('path', { d: `M${c.x - 2} ${c.y + 6}V${c.y - 9}L${c.x + 7} ${c.y - 5}L${c.x - 2} ${c.y - 1}`, class: 'standing-flag' }, L.routes);
+    const fl = mk('path', { d: `M${c.x - 2} ${c.y + 6}V${c.y - 9}L${c.x + 7} ${c.y - 5}L${c.x - 2} ${c.y - 1}`, class: 'standing-flag' }, L.routes);
+    if (color) fl.style.fill = color;
   }
 }
 
@@ -439,15 +474,27 @@ export function putToken(a, list) {
 }
 export const tokenEl = id => L.armies.querySelector(`[data-army="${id}"]`);
 export const removeToken = id => tokenEl(id)?.remove();
+export const shieldPoint = tokenPoint;   // where a unit's shield stands (side-by-side offsets included)
 // Slide a token along fields [from, ...path]; ms per hex. Resolves when done. Honors prefers-reduced-motion by jumping.
-export function animateToken(g, fields, msPerHex) {
+// from / to (optional shield points): the last frame ends exactly at `to` (the token stood at `from`), e.g. on a half of the hex.
+export function animateToken(g, fields, msPerHex, from, to) {
   if (!g || fields.length < 2) return Promise.resolve();
   const caps = capKeys(), pts = fields.map(f => tokenPos(f, caps)), p0 = pts[0];
   g.classList.add('moving');
   g.parentNode.appendChild(g); // on top
   const frames = pts.map(p => ({ transform: `translate(${p.x - p0.x}px,${p.y - p0.y}px)` }));
+  if (from && to) frames[frames.length - 1] = { transform: `translate(${to.x - from.x}px,${to.y - from.y}px)` };
   const dur = msPerHex * (pts.length - 1);
   const anim = g.animate(frames, { duration: dur, easing: 'linear', fill: 'forwards' });
+  return anim.finished.then(() => { g.classList.remove('moving'); }, () => {});
+}
+// A token that is drawn at shield point `to` glides in from point `from` (ms, after delay ms).
+export function glide(g, from, to, ms, delay = 0) {
+  if (!g) return Promise.resolve();
+  g.classList.add('moving');
+  g.parentNode.appendChild(g);
+  const t = p => ({ transform: `translate(${p.x - to.x}px,${p.y - to.y}px)` });
+  const anim = g.animate([t(from), t(to)], { duration: ms, delay, easing: ease, fill: 'both' });
   return anim.finished.then(() => { g.classList.remove('moving'); }, () => {});
 }
 // Change a province's colour smoothly (the base fill already switches, the animation fades from the old one).
@@ -588,36 +635,58 @@ function geometry(map, th) {
   geoCache = { map, th, geo };
   return geo;
 }
-function shieldSvg(a, x, y, fleet, th) {
-  const label = String(a.divisions), w = Math.max(24, label.length * 9 + 12), l = x - w / 2, r = x + w / 2, t0 = y - 13;
-  const sh = `M${l} ${t0}H${r}V${y + 3}Q${r} ${y + 9} ${x} ${y + 13}Q${l} ${y + 9} ${l} ${y + 3}Z`;
-  const hull = `M${l - 3} ${t0 + 4}H${r + 3}L${r - 3} ${y + 10}H${l + 3}Z`, d = fleet ? hull : sh;
-  return `<path d="${d}" fill="none" stroke="#1d1008" stroke-width="3.4" stroke-linejoin="round"/>`
-    + `<path d="${d}" fill="${fleet ? '#dfe9ef' : '#f4e6c2'}" stroke="${fleet ? '#7fa3b8' : '#d9b25a'}" stroke-width="1.3"/>`
-    + `<rect x="${l}" y="${t0}" width="${w}" height="6" fill="${xe(colorIn(th, a.owner))}" stroke="#1d1008" stroke-width="0.8"/>`
-    + `<text x="${x}" y="${y + 2}" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central" style="fill:#2b1a10;stroke:none">${xe(label)}</text>`;
+// A unit shield like the live map's armyToken (same shapes and colours, but every style inline). yy = shield centre y;
+// partner: the army linked to a fleet on the same field (drawn as ONE joint icon, the army's number on the hull).
+function shieldSvg(a, x, yy, fleet, th, partner) {
+  const own = xe(colorIn(th, a.owner)), fresh = a.fresh || 0, label = String(a.divisions - fresh), plabel = partner ? String(partner.divisions) : '';
+  const w = Math.max(24, Math.max(label.length + (fresh ? fresh.toString().length + 1 : 0), plabel.length) * 9 + 12), l = x - w / 2, r = x + w / 2, t0 = yy - 13;
+  const sh = `M${l} ${t0}H${r}V${yy + 3}Q${r} ${yy + 9} ${x} ${yy + 13}Q${l} ${yy + 9} ${l} ${yy + 3}Z`;
+  const hull = `M${l + 3} ${yy - 3}H${r - 3}L${r - 8} ${yy + 12}H${l + 8}Z`;
+  const hullShield = `M${l - 3} ${yy - 3}H${r + 3}V${yy + 3}Q${r + 3} ${yy + 8} ${x} ${yy + 13}Q${l - 3} ${yy + 8} ${l - 3} ${yy + 3}Z`;
+  const d = fleet ? (partner ? hullShield : hull) : sh, ink = '#1d1008';
+  let out = '';
+  if (fleet) {
+    out += `<path d="M${x} ${yy - 30}V${yy - 3}" fill="none" stroke="${ink}" stroke-width="2"/>`
+      + `<path d="M${l} ${yy - 27}H${r}V${yy - 7}Q${x} ${yy - 2} ${l} ${yy - 7}Z" fill="${own}" stroke="${ink}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  }
+  out += `<path d="${d}" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linejoin="round"/>`
+    + `<path d="${d}" fill="${fleet ? '#d6c192' : '#f4e6c2'}" stroke="${fresh ? '#ffe48a' : '#d9b25a'}" stroke-width="1.3"/>`;
+  if (partner) out += `<rect x="${l - 3}" y="${yy - 3}" width="${w + 6}" height="4" fill="${own}" stroke="${ink}" stroke-width="0.8"/>`;
+  if (!fleet) out += `<rect x="${l}" y="${t0}" width="${w}" height="6" fill="${own}" stroke="${ink}" stroke-width="0.8"/>`;
+  const num = `<tspan>${xe(label)}</tspan>${fresh ? `<tspan style="fill:#a35c00">+${fresh}</tspan>` : ''}`;
+  out += fleet
+    ? `<text x="${x}" y="${yy - 15}" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central" style="fill:#fbf3dc;stroke:#2b1a10;stroke-width:2.6px;paint-order:stroke;stroke-linejoin:round">${num}</text>`
+    : `<text x="${x}" y="${yy + 2}" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central" style="fill:#2b1a10;stroke:none">${num}</text>`;
+  if (partner) out += `<text x="${x}" y="${yy + 8}" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central" style="fill:#2b1a10;stroke:none">${xe(plabel)}</text>`;
+  return out;
 }
 // board = {armies, owners} (a replay snapshot or the end board). opts:
 //   width (px, default 1000), height (px; default follows the map's shape; if set the map is centred in it),
 //   view: 'province' (default, the province area) or 'full'; armies: false hides the unit shields;
 //   heat: {"c,r": value} + heatMax -> heatmap over a veil; titleOf(fieldKey, value) -> tooltip text;
-//   label: {title, sub} panel at the top left; bar: [{color, share, label}] land-share bar at the bottom.
+//   label: {title, sub} panel at the top left; bar: [{color, share, label}] land-share bar at the bottom;
+//   base: false = only the overlay (ports, capitals, units, label, bar) on a transparent background (boardPainter draws the map itself).
+// The visible part of the map (province area or full) fitted into the width x height frame, centred.
+function fitView(base, W, H) {
+  if (!H) return { view: base, H: Math.round(W * base.h / base.w) };
+  let { x, y, w, h } = base; const aspect = W / H;
+  if (w / h < aspect) { const nw = h * aspect; x -= (nw - w) / 2; w = nw; } else { const nh = w / aspect; y -= (nh - h) / 2; h = nh; }
+  return { view: { x, y, w, h }, H };
+}
 export function boardSvg(map, th, rules, board, opts = {}) {
   th = th || {};
   const geo = geometry(map, th), st = statsTheme(th), owners = board.owners || {};
-  const W = opts.width || 1000;
-  let view = opts.view === 'full' ? geo.full : geo.view, H = opts.height;
-  if (H) {
-    let { x, y, w, h } = view; const aspect = W / H;
-    if (w / h < aspect) { const nw = h * aspect; x -= (nw - w) / 2; w = nw; } else { const nh = w / aspect; y -= (nh - h) / 2; h = nh; }
-    view = { x, y, w, h };
-  } else H = Math.round(W * view.h / view.w);
+  const W = opts.width || 1000, base = opts.base !== false;
+  const { view, H } = fitView(opts.view === 'full' ? geo.full : geo.view, W, opts.height);
   const neutral = th.neutral_color || '#888', bg = th.background || '#000';
   let out = `<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${XFONT}">`
-    + `<rect width="${W}" height="${H}" fill="${xe(bg)}"/>`
-    + `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${view.x} ${view.y} ${view.w} ${view.h}">${geo.defs}${geo.seaS}${geo.terr}`;
-  for (const [tok, hp] of geo.land) out += `<polygon points="${hp}" fill="${xe(owners[tok] ? colorIn(th, owners[tok]) : neutral)}" stroke="${xe(th.hex_outline || '#000')}" stroke-width="0.5" stroke-opacity="0.22"/>`;
-  out += `<path d="${geo.border}" fill="none" stroke="${xe(th.province_border || '#fff')}" stroke-width="2.4" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round"/>${geo.ports}${geo.caps}`;
+    + (base ? `<rect width="${W}" height="${H}" fill="${xe(bg)}"/>` : '')
+    + `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${view.x} ${view.y} ${view.w} ${view.h}">${geo.defs}${base ? geo.seaS + geo.terr : ''}`;
+  if (base) {
+    for (const [tok, hp] of geo.land) out += `<polygon points="${hp}" fill="${xe(owners[tok] ? colorIn(th, owners[tok]) : neutral)}" stroke="${xe(th.hex_outline || '#000')}" stroke-width="0.5" stroke-opacity="0.22"/>`;
+    out += `<path d="${geo.border}" fill="none" stroke="${xe(th.province_border || '#fff')}" stroke-width="2.4" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  out += geo.ports + geo.caps;
   if (opts.heat) {
     out += `<rect x="${view.x}" y="${view.y}" width="${view.w}" height="${view.h}" fill="${xe(bg)}" fill-opacity="${st.veil_opacity}"/>`;
     const max = opts.heatMax || Math.max(1, ...Object.values(opts.heat));
@@ -631,9 +700,12 @@ export function boardSvg(map, th, rules, board, opts = {}) {
   if (opts.armies !== false) {
     const caps = new Set(Object.values(map.provinces).map(p => p.capital.join())), list = Object.values(board.armies || {});
     const isF = a => ((rules.unit_types || {})[a.unit || rules.land_unit] || {}).terrain === 'sea';
-    for (const a of list) {
-      const c = centre(a.field), fleet = isF(a), mates = list.filter(b => b.field.join() === a.field.join()).length;
-      out += shieldSvg(a, c.x + (mates < 2 ? 0 : fleet ? -S * 0.55 : S * 0.55), c.y + (caps.has(a.field.join()) ? S * 0.35 : 0), fleet, th);
+    for (const a of list) {   // like the live map: a linked fleet + army on one field are ONE joint icon, other units sharing a field sit side by side
+      const c = centre(a.field), fleet = isF(a), k = a.field.join(), mates = list.filter(b => b.field.join() === k).length;
+      const partner = a.linked && list.find(b => b.id === a.linked && b.field.join() === k) || null;
+      if (partner && !fleet) continue;
+      const dx = partner || mates < 2 ? 0 : fleet ? -S * 0.55 : S * 0.55;
+      out += shieldSvg(a, c.x + dx, c.y + (caps.has(k) ? S * 0.35 : 0), fleet, th, partner);
     }
   }
   out += '</svg>';
@@ -658,4 +730,67 @@ export function boardSvg(map, th, rules, board, opts = {}) {
     if (used < 1) out += `<rect x="${x.toFixed(1)}" y="${y}" width="${(bw * (1 - used)).toFixed(1)}" height="24" fill="${xe(neutral)}"/>`;
   }
   return out + '</svg>';
+}
+
+// SVG text -> image (all styles are inline, so it renders without the page's CSS).
+async function svgImage(svg) {
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+  try { return await loadImage(url, true); } finally { URL.revokeObjectURL(url); }
+}
+const loadImage = (url, keep) => new Promise((ok, fail) => {
+  const img = new Image();
+  img.onload = () => { if (!keep) URL.revokeObjectURL(url); ok(img); };
+  img.onerror = () => { if (!keep) URL.revokeObjectURL(url); fail(new Error('Ein Bild des Videos konnte nicht erzeugt werden.')); };
+  img.src = url;
+});
+
+// Video frames in the live look: the parchment map of look.js (sea/terrain bitmap, owner-tinted land, grain/border bitmap for the owners of
+// that frame) with the static overlay of boardSvg(base: false) on top. Returns {frame(board, extra) -> Promise<canvas>}; opts: width, height, view.
+// The "under" bitmap is baked once; the "over" bitmap once per distinct set of country borders (the last few are kept).
+const KEEP_OVERS = 4;
+export function boardPainter(map, th, rules, opts = {}) {
+  th = th || {};
+  const grid = parseGrid(map.grid), P = map.provinces, lay = layoutOf(grid, P), geo = lookGeometry(grid, P, S, centre);
+  const W = opts.width || 1000, { view, H } = fitView(opts.view === 'full' ? lay.full : lay.view, W, opts.height);
+  const cells = geo.cells.filter(c => P[c.tok]).map(c => ({ tok: c.tok, path: new Path2D(c.d) }));
+  const overs = new Map();   // natPath key -> Promise<Image>
+  let underP = null;
+  const layers = owners => {
+    const key = natPath(geo, owners);
+    if (!underP) {   // the first frame: one bake gives both bitmaps
+      const both = bakeLook(geo, th, lay.full, 0, owners);
+      underP = both.then(u => loadImage(u.under));
+      overs.set(key, both.then(u => loadImage(u.over)));
+    }
+    if (!overs.has(key)) {
+      overs.set(key, bakeLook(geo, th, lay.full, 0, owners, 'over').then(u => loadImage(u.over)));
+      if (overs.size > KEEP_OVERS) overs.delete(overs.keys().next().value);
+    }
+    const over = overs.get(key);
+    over.catch(() => overs.delete(key));
+    return Promise.all([underP, over]);
+  };
+  return {
+    async frame(board, extra = {}) {
+      const owners = board.owners || {};
+      const [under, over] = await layers(owners);
+      const overlay = await svgImage(boardSvg(map, th, rules, board, { ...opts, ...extra, width: W, height: H, base: false }));
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'), k = W / view.w;
+      g.fillStyle = th.background || '#000'; g.fillRect(0, 0, W, H);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.setTransform(k, 0, 0, k, -view.x * k, -view.y * k);
+      g.drawImage(under, 0, 0, lay.full.w, lay.full.h);
+      const fills = {};
+      g.lineWidth = 0.6;
+      for (const cell of cells) {
+        const o = owners[cell.tok] || '', f = fills[o] || (fills[o] = landFillIn(th, o || null));
+        g.fillStyle = g.strokeStyle = f; g.fill(cell.path); g.stroke(cell.path);
+      }
+      g.drawImage(over, 0, 0, lay.full.w, lay.full.h);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(overlay, 0, 0, W, H);
+      return c;
+    },
+  };
 }

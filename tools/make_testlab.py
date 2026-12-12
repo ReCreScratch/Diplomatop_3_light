@@ -872,9 +872,10 @@ def simulate(lab, map_data):
 
 def readme(lab):
     lines = [f"# {lab.name}", "",
-             "Alle Befehle sind schon eingetragen: Nation wählen, starten, jede Runde „Bereit“ drücken. Die anderen "
-             "Nationen spielen als Test-Spieler mit. Die Titel stehen auf der Karte; die Maus darüber zeigt, was passieren "
-             "soll. Zugreihenfolge ist fest: Blau, Gelb, Grün, Orange, Rot, Violett.", "",
+             "Alle Befehle sind schon eingetragen. Testkarten sind nur zum Zuschauen: Alle Nationen spielen als Test-Spieler, "
+             "wer beitritt, beobachtet. Der Spielleiter startet das Spiel und drückt jede Runde „Nächste Runde“; danach läuft "
+             "die Zusammenfassung. Die Titel stehen auf der Karte; die Maus darüber zeigt, was passieren soll. "
+             "Zugreihenfolge ist fest: Blau, Gelb, Grün, Orange, Rot, Violett.", "",
              "Erzeugt von `python tools/make_testlab.py`.", ""]
     lines += [f"{x.nr}. **{x.title}:** {x.expect}" for x in lab.scenarios]
     return "\n".join(lines) + "\n"

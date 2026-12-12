@@ -1,5 +1,5 @@
 // End-of-game statistics (RULES.md 12): overview, curves, heatmaps, fights and the video export.
-// Numbers come from GET /stats (engine/stats.py); the map and the video frames are drawn by render.js (boardSvg).
+// Numbers come from GET /stats (engine/stats.py); the map and the video frames are drawn by render.js (boardSvg for the map tab, boardPainter for the video).
 import * as R from './render.js';
 import { api } from './api.js';
 import { $, esc, ctx, fieldName } from './ctx.js';
@@ -276,17 +276,6 @@ function bindVideo() {
   if (S.video && S.video.result) showVideoResult(S.video.result);
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// SVG text -> canvas (through an <img>; the SVG carries all its styles inline)
-async function rasterise(svg) {
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-  try {
-    const img = new Image();
-    await new Promise((ok, fail) => { img.onload = ok; img.onerror = () => fail(new Error('Ein Bild des Videos konnte nicht erzeugt werden.')); img.src = url; });
-    const c = document.createElement('canvas'); c.width = VW; c.height = VH;
-    c.getContext('2d').drawImage(img, 0, 0, VW, VH);
-    return c;
-  } finally { URL.revokeObjectURL(url); }
-}
 function provinceSizes(map) {
   const sizes = {};
   for (const row of map.grid) for (const tok of row.trim().split(/\s+/)) if (map.provinces[tok]) sizes[tok] = (sizes[tok] || 0) + 1;
@@ -306,19 +295,20 @@ async function makeVideo() {
     if (fin) frames.push({ turn: fin.turn, board: fin.board, final: true, winner: fin.winner });
     if (!frames.length) throw new Error('Für dieses Spiel gibt es kein Rundenarchiv – ein Video ist nicht möglich.');
     const sizes = provinceSizes(G.map), total = Object.values(sizes).reduce((a, b) => a + b, 0) || 1;
-    const frameSvg = f => {
+    const painter = R.boardPainter(G.map, G.theme, G.rules, { width: VW, height: VH });   // the live parchment look, baked once
+    const frameOf = f => {
       const share = {};
       for (const [code, owner] of Object.entries(f.board.owners || {})) if (owner && sizes[code]) share[owner] = (share[owner] || 0) + sizes[code] / total;
       const bar = Object.entries(share).sort((a, b) => b[1] - a[1]).map(([c, v]) => ({ color: R.colorOf(c), share: v, label: `${c} ${Math.round(v * 100)} %` }));
       const win = f.winner && f.winner.players ? 'Sieger: ' + f.winner.players.map(nameOf).join(' + ') : '';
-      return R.boardSvg(G.map, G.theme, G.rules, f.board, { width: VW, height: VH, label: f.final ? { title: 'Spielende', sub: win } : { title: 'Runde ' + f.turn }, bar });
+      return painter.frame(f.board, { label: f.final ? { title: 'Spielende', sub: win } : { title: 'Runde ' + f.turn }, bar });
     };
     const canvas = document.createElement('canvas'); canvas.width = VW; canvas.height = VH;
     const g = canvas.getContext('2d'), chunks = [];
     rec = new MediaRecorder(canvas.captureStream(30), { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 4000000 });
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise(res => { rec.onstop = res; });
-    let next = rasterise(frameSvg(frames[0]));
+    let next = frameOf(frames[0]);
     next.catch(() => {});
     g.drawImage(await next, 0, 0);
     rec.start(1000);
@@ -329,7 +319,7 @@ async function makeVideo() {
       const shownAt = performance.now();
       ui.bar.max = frames.length; ui.bar.value = i + 1;
       ui.text.textContent = `${frames[i].final ? 'Endstand' : 'Runde ' + frames[i].turn} · Bild ${i + 1} / ${frames.length}`;
-      if (i + 1 < frames.length) { next = rasterise(frameSvg(frames[i + 1])); next.catch(() => {}); }
+      if (i + 1 < frames.length) { next = frameOf(frames[i + 1]); next.catch(() => {}); }
       while (!V.cancel && performance.now() - shownAt < ms) { await sleep(Math.min(100, ms)); g.drawImage(cur, 0, 0); }   // redraw keeps the stream producing frames
     }
     if (rec.state !== 'inactive') rec.stop();

@@ -54,7 +54,7 @@ class Game:
         self.status = data["status"]
         self.host_token = data["host_token"]
         if "members" in data:
-            self.members = data["members"]      # [{id, token, name, nation|None, host}] in join order
+            self.members = data["members"]      # [{id, token, name, nation|None, host, observer?}] in join order
         else:                                   # save from before milestone 4: tokens + joined + host
             self.members = [{"id": secrets.token_urlsafe(4), "token": t, "name": data["joined"].get(n, n), "nation": n,
                              "host": n == data.get("host")} for t, n in data["tokens"].items()]
@@ -94,7 +94,18 @@ class Game:
         return next((m for m in self.members if token and m["token"] == token), None)
 
     def member_of(self, nation):
-        return next((m for m in self.members if m["nation"] == nation), None)
+        """The player of a nation; None for no nation (lobby observers have none)."""
+        return next((m for m in self.members if nation is not None and m["nation"] == nation), None)
+
+    @staticmethod
+    def is_observer(member):
+        """A lobby observer: sees all orders, never plays (old saves lack the key)."""
+        return bool(member.get("observer"))
+
+    @property
+    def player_members(self):
+        """Members who play (everybody but the observers)."""
+        return [m for m in self.members if not m.get("observer")]
 
     def to_dict(self):
         return {"id": self.id, "map": self.map, "overrides": self.overrides, "status": self.status,
@@ -134,12 +145,6 @@ class Games:
         if not member:
             raise ApiError(403, "Ungültiger Token.")
         return member
-
-    def _nation(self, game, token):
-        nation = self._member(game, token)["nation"]
-        if not nation:
-            raise ApiError(403, "Du hast noch keine Nation.")
-        return nation
 
     def _theme(self, game):
         path = self.maps_dir / game.map / "theme.json"
@@ -183,6 +188,10 @@ class Games:
         """'Felix (Frankreich)' for notices."""
         name = (game.member_of(nation) or {}).get("name") or nation
         return f"{name} ({game.state.nation_name(nation)})"
+
+    def _label_of(self, game, member):
+        """Like _label for a member; an observer has no nation: just the name."""
+        return self._label(game, member["nation"]) if member["nation"] else member["name"]
 
     def _ensure_codes(self, game):
         """Every member of a running game has a rejoin code (older saves get theirs here)."""
@@ -239,16 +248,32 @@ class Games:
             me = game.member(token)
             state = game.state
             return {"game_id": gid, "map": game.map, "status": game.status, "nations": nations,
-                    "joined": dict(game.joined), "me": me["nation"] if me else None,
+                    "scenario": self._is_scenario(map_data), "joined": dict(game.joined), "me": me["nation"] if me else None,
                     "me_name": me["name"] if me else None, "is_host": self._is_host(game, token), "host": game.host,
                     "players": [{"id": m["id"], "name": m["name"], "nation": m["nation"], "host": m["host"],
-                                 "you": m is me} for m in game.members],
+                                 "observer": game.is_observer(m), "you": m is me} for m in game.members],
                     "ai": sorted(state.ai) if state else [], "nation_mode": game.nation_mode,
                     "reveal": self._reveal_view(game), "editable": list(LOBBY_SETTINGS),
                     "rules": self._rules(game, map_data)}
 
-    def join(self, gid, name, nation, host_token):
-        """Join the lobby. The nation is optional here: it can be chosen later or handed out at random."""
+    @staticmethod
+    def _is_scenario(map_data):
+        """Scenario (test) maps are watch-only: every nation is a scripted bot, every human is an observer."""
+        return "scenario" in map_data
+
+    def _no_play(self, game):
+        """Refuse a human nation on a scenario map."""
+        if self._is_scenario(self._map_data(game.map)):
+            raise ApiError(400, "Auf Testkarten wird nur beobachtet.")
+
+    def _room(self, game, ignore=None):
+        """Is there a free player slot (observers do not count)? ignore: a member who would take it himself."""
+        taken = [m for m in game.player_members if m is not ignore]
+        return len(taken) < len(self._map_data(game.map)["nations"])
+
+    def join(self, gid, name, nation, host_token, observer=False):
+        """Join the lobby. The nation is optional here: it can be chosen later or handed out at random.
+        observer: only watch (sees all orders, plays no nation, does not take a player slot)."""
         with self.lock:
             game = self.get(gid)
             self._need_lobby(game)
@@ -257,16 +282,22 @@ class Games:
                 raise ApiError(400, "Name fehlt.")
             if len(name) > NAME_MAX:
                 raise ApiError(400, f"Name zu lang (höchstens {NAME_MAX} Zeichen).")
-            nations = self._map_data(game.map)["nations"]
+            map_data = self._map_data(game.map)
+            nations = map_data["nations"]
+            observer = observer is True or self._is_scenario(map_data)   # test maps: everybody only watches
+            if observer:
+                nation = None   # an observer has no nation, whatever was sent
             if nation is not None and nation not in nations:
                 raise ApiError(400, "Unbekannte Nation.")
             if nation is not None and nation in game.joined:
                 raise ApiError(400, "Nation ist schon vergeben.")
-            if len(game.members) >= len(nations):
+            if not observer and not self._room(game):
                 raise ApiError(400, "Das Spiel ist voll.")
             is_host = bool(host_token) and host_token == game.host_token and not any(m["host"] for m in game.members)
             member = {"id": secrets.token_urlsafe(4), "token": secrets.token_urlsafe(16), "name": name,
                       "nation": nation, "host": is_host}
+            if observer:
+                member["observer"] = True
             game.members.append(member)
             game.reveal = None
             self._save(game)
@@ -278,6 +309,8 @@ class Games:
             game = self.get(gid)
             self._need_lobby(game)
             member = self._member(game, token)
+            if nation is not None:
+                self._no_play(game)
             if game.nation_mode == "random":
                 raise ApiError(400, "Der Spielleiter verteilt die Nationen zufällig.")
             if nation is not None:
@@ -285,7 +318,32 @@ class Games:
                     raise ApiError(400, "Unbekannte Nation.")
                 if game.member_of(nation) and game.member_of(nation) is not member:
                     raise ApiError(400, "Nation ist schon vergeben.")
+                if game.is_observer(member):   # picking a nation makes an observer a player again
+                    if not self._room(game, member):
+                        raise ApiError(400, "Das Spiel ist voll.")
+                    member.pop("observer", None)
+            elif game.is_observer(member):
+                return {"ok": True}            # an observer has no nation to give back
             member["nation"] = nation
+            game.reveal = None
+            self._save(game)
+            return {"ok": True}
+
+    def set_observer(self, gid, token, observer):
+        """Lobby: watch only (True; the nation goes back) or play again (False; without a nation yet)."""
+        with self.lock:
+            game = self.get(gid)
+            self._need_lobby(game)
+            member = self._member(game, token)
+            if not isinstance(observer, bool):
+                raise ApiError(400, "Ungültige Angabe.")
+            if observer:
+                member["observer"], member["nation"] = True, None
+            elif game.is_observer(member):
+                self._no_play(game)
+                if not self._room(game, member):
+                    raise ApiError(400, "Das Spiel ist voll.")
+                member.pop("observer", None)
             game.reveal = None
             self._save(game)
             return {"ok": True}
@@ -321,16 +379,17 @@ class Games:
             self._need_host(game, token, "auslosen")
             self._need_lobby(game)
             map_data = self._map_data(game.map)
-            if not game.members:
+            players = game.player_members
+            if not players:
                 raise ApiError(400, "Noch keine Spieler.")
             nations = list(map_data["nations"])
-            if len(game.members) > len(nations):
+            if len(players) > len(nations):
                 raise ApiError(400, "Mehr Spieler als Nationen.")
             rng = random.SystemRandom()
             rng.shuffle(nations)
-            for member, nation in zip(game.members, nations):
+            for member, nation in zip(players, nations):
                 member["nation"] = nation
-            order = [{"nation": m["nation"], "name": m["name"]} for m in game.members]
+            order = [{"nation": m["nation"], "name": m["name"]} for m in players]
             rng.shuffle(order)
             game.reveal = {"started": time.time(), "pause": self._rules(game, map_data)["nation_reveal_pause_seconds"],
                            "order": order}
@@ -342,13 +401,14 @@ class Games:
             game = self.get(gid)
             self._need_host(game, token, "starten")
             self._need_lobby(game)
-            if not game.members:
+            map_data = self._map_data(game.map)
+            scenario = self._is_scenario(map_data)
+            if not game.player_members and not scenario:
                 raise ApiError(400, "Mindestens ein Spieler nötig.")
-            if any(not m["nation"] for m in game.members):
+            if any(not m["nation"] for m in game.player_members):
                 raise ApiError(400, "Alle Spieler brauchen eine Nation.")
             if not self._reveal_done(game):
                 raise ApiError(400, "Die Nationen werden noch aufgedeckt.")
-            map_data = self._map_data(game.map)
             rules = self._rules(game, map_data)
             self._add_bots(game, map_data)
             unpicked = [c for c in map_data["nations"] if c not in game.joined]   # nobody plays them: AI ruleset (8.2)
@@ -360,9 +420,12 @@ class Games:
             return {"ok": True}
 
     def _add_bots(self, game, map_data):
-        """Test scenario maps (map key "scenario", API.md section 8): nations listed in scenario.bots that no player
-        picked get a scripted test player. It has a member (so the nation is a normal player) but nobody holds its token."""
-        for nation in (map_data.get("scenario") or {}).get("bots", []):
+        """Test scenario maps (map key "scenario", API.md section 10): nations listed in scenario.bots (all nations
+        without the key) that no player picked get a scripted test player. It has a member (so the nation is a normal
+        player) but nobody holds its token. Nations left out of `bots` become AI nations (nobody picks them)."""
+        if not self._is_scenario(map_data):
+            return
+        for nation in (map_data["scenario"] or {}).get("bots", list(map_data["nations"])):
             if nation in map_data["nations"] and nation not in game.joined:
                 game.members.append({"id": secrets.token_urlsafe(4), "token": secrets.token_urlsafe(16),
                                      "name": "Test " + map_data["nations"][nation]["name"], "nation": nation,
@@ -419,13 +482,16 @@ class Games:
                 if not game.deadline:
                     raise ApiError(400, "Es läuft kein Zugtimer.")
                 if not host:
+                    if game.is_observer(member):
+                        raise ApiError(403, "Beobachter können nicht pausieren.")
                     if nation not in game.state.players:
                         raise ApiError(400, "Du schaust nur noch zu.")
                     if nation in game.pause_used:
                         raise ApiError(400, "Du hast deine Pause schon benutzt.")
                     game.pause_used.append(nation)
-                game.pause = {"by": nation, "host": host, "at": time.time()}
-                who = f"Der Spielleiter ({self._label(game, nation)})" if host else self._label(game, nation)
+                game.pause = {"by": nation, "host": host, "at": time.time(), "name": member["name"]}
+                label = self._label_of(game, member)
+                who = f"Der Spielleiter ({label})" if host else label
                 self._notice(game, "pause", f"{who} hat die Pause gestartet.")
             else:
                 if not host:
@@ -481,13 +547,31 @@ class Games:
                          "Zeit überschritten: " + ", ".join(self._label(game, n) for n in timed_out) + ".")
         self._save(game)
 
+    def advance(self, gid, token):
+        """Test (scenario) maps: nobody can press Ready, so the host resolves the turn once all nations are ready bots."""
+        with self.lock:
+            game = self.get(gid)
+            self._need_host(game, token, "weiterschalten")
+            self._check_timer(game)
+            if game.status != "running":
+                raise ApiError(400, "Das Spiel läuft nicht.")
+            if not self._is_scenario(game.state.map):
+                raise ApiError(400, "Nur auf Testkarten.")
+            if not all((game.member_of(n) or {}).get("bot") and game.ready.get(n) for n in game.state.players):
+                raise ApiError(400, "Nicht alle Nationen sind Test-Spieler.")
+            self._resolve(game)
+            return {"ok": True}
+
     def _running(self, gid, token, finished_ok=False, active=True):
         """(game, member) of a running game. active: the caller must still play (not surrendered)."""
         game = self.get(gid)
         member = self._member(game, token)
-        if not member["nation"]:
+        observer = game.is_observer(member)
+        if not member["nation"] and not observer:
             raise ApiError(403, "Du hast noch keine Nation.")
         self._check_timer(game)
+        if active and observer:
+            raise ApiError(403, "Du beobachtest nur.")
         if game.status == "finished" and finished_ok:
             return game, member
         if game.status == "finished":
@@ -498,18 +582,27 @@ class Games:
             raise ApiError(400, "Du schaust nur noch zu.")
         return game, member
 
-    def _diplomacy_view(self, st, nation):
+    def _diplomacy_view(self, st, nation, spectator=False):
         """Public alliances / do-not-attack marks and the caller's own invitations and sale offers
-        (nation None = spectator: nothing of his own)."""
+        (nation None = spectator: nothing of his own; a spectator also sees every current sale offer as incoming)."""
         offers = [o for o in st.offers if st.owners.get(o["province"]) == o["from"]]   # seller still owns it
         return {
             "alliances": st.alliances, "no_attack": st.no_attack,
             "invitations": {"incoming": [i for i in st.invitations if i["to"] == nation],
                             "outgoing": [i for i in st.invitations if i["from"] == nation]},
-            "offers": {"incoming": [o for o in offers if o["to"] == nation],
+            "offers": {"incoming": offers if spectator else [o for o in offers if o["to"] == nation],
                        "outgoing": [o for o in offers if o["from"] == nation]},
             "victory": {"leader": st.victory, "need": st.rules["victory_hold_turns"]}, "winner": st.winner,
         }
+
+    def _all_orders(self, game):
+        """What spectators see: every active nation's current orders with their validation errors and gold."""
+        st = game.state
+        out = {}
+        for n, p in st.players.items():
+            orders = game.orders.get(n, [])
+            out[n] = {"orders": orders, "errors": engine.validate_orders(st, n, orders), "gold": p["gold"]}
+        return out
 
     def view(self, gid, token, since):
         with self.lock:
@@ -518,21 +611,25 @@ class Games:
                 if since is not None and since == game.version:
                     return {"changed": False}
                 return {"changed": True, "version": game.version, "status": "lobby"}
-            nation = self._nation(game, token)
+            member = self._member(game, token)
+            observer = game.is_observer(member)
+            nation = member["nation"]
+            if not nation and not observer:
+                raise ApiError(403, "Du hast noch keine Nation.")
             self._check_timer(game)
             if since is not None and since == game.version:
                 return {"changed": False}
             st = game.state
-            playing = nation in st.players
+            playing = nation is not None and nation in st.players
             my_orders = game.orders.get(nation, []) if playing else []
             remaining = self._remaining(game)
             host = self._is_host(game, token)
             pause = game.pause and {"by": game.pause["by"], "host": game.pause["host"],
-                                    "name": (game.member_of(game.pause["by"]) or {}).get("name")}
+                                    "name": game.pause.get("name") or (game.member_of(game.pause["by"]) or {}).get("name")}
             return {
                 "changed": True, "version": game.version, "status": game.status,
-                "me": nation if playing else None, "spectator": not playing, "my_nation": nation,
-                "is_host": host, "turn": st.turn, "timer_remaining": None if remaining is None else round(remaining),
+                "me": nation if playing else None, "spectator": not playing, "my_nation": nation, "observer": observer,
+                "is_host": host, "scenario": self._is_scenario(st.map), "turn": st.turn, "timer_remaining": None if remaining is None else round(remaining),
                 "pause": pause, "pause_available": bool(playing and game.deadline and nation not in game.pause_used
                                                         and not game.pause),
                 "player_order": st.player_order, "ready": dict(game.ready),
@@ -543,15 +640,18 @@ class Games:
                 "replay": {**game.replay, "speeds": list(REPLAY_SPEEDS)},
                 "rules": st.rules,
                 "map": st.map, "theme": self._theme(game), "owners": st.owners,
-                "armies": {i: a if a["owner"] == nation else {k: v for k, v in a.items() if k != "route"}
-                           for i, a in st.armies.items()},   # foreign routes are secret
+                "armies": {i: a if not playing or a["owner"] == nation else {k: v for k, v in a.items() if k != "route"}
+                           for i, a in st.armies.items()},   # foreign routes are secret (spectators see all of them)
                 "board": engine.board(st), "my_orders": my_orders,
                 "order_errors": engine.validate_orders(st, nation, my_orders) if playing else [],
-                "incoming": [], "last_turn": game.last_turn, **self._diplomacy_view(st, nation if playing else None),
-                "chat": [m for m in game.chat if m["to"] is None or nation in (m["from"], m["to"])],
+                "all_orders": None if playing else self._all_orders(game),
+                "incoming": [], "last_turn": game.last_turn,
+                **self._diplomacy_view(st, nation if playing else None, not playing),
+                "chat": [m for m in game.chat if m["to"] is None or (nation is not None and nation in (m["from"], m["to"]))],
                 "notices": game.notices, "my_rejoin_code": game.codes.get(nation) if playing else None,
                 "rejoin_requests": self._rejoin_list(game) if host else [],
                 "members": {m["nation"]: m["name"] for m in game.members if m["nation"]},
+                "observers": [{"id": m["id"], "name": m["name"]} for m in game.members if game.is_observer(m)],
             }
 
     def put_orders(self, gid, token, orders):

@@ -147,6 +147,19 @@ font-size:var(--fs-sm);line-height:1.3;color:var(--dim);border-top:1px solid var
 /* sidebar: its own scroll; players take the free height, orders shrink (and scroll inside) before the sidebar does */
 #side{min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--sp-3);overflow-y:auto;overflow-x:hidden;padding:0 2px 2px 0;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
 #olist-panel{flex:none;max-height:160px}
+#olist-panel.obs{flex:1 1 0;max-height:none;min-height:180px}#olist-panel.obs #olist{max-height:none}
+/* observers: one collapsible group per nation (game.js renderAllOrders) */
+.og{border-bottom:1px solid var(--soft)}.og:last-child{border-bottom:0}
+.og-head{display:flex;align-items:center;gap:var(--sp-1);padding:var(--sp-1) 0}
+#olist .og-head button{min-height:var(--h-sm);padding:0 var(--sp-2);font-size:var(--fs-sm)}
+#olist .og-eye{flex:none;opacity:.5}#olist .og-eye.on{opacity:1}
+#olist .og-fold{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--sp-2);row-gap:0;text-align:left;justify-content:flex-start;text-transform:none;letter-spacing:0;padding-top:2px;padding-bottom:2px;height:auto}
+.og-fold .sw{flex:none;width:12px;height:12px;border-radius:3px;border:1px solid var(--ink);background:var(--c)}
+.og-fold b{overflow:hidden;text-overflow:ellipsis}.og-fold small{overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+.og-fold .og-meta{flex:0 0 100%;padding-left:34px;font-weight:400;color:var(--dim);font-size:var(--fs-xs)}.og-fold .og-meta .ok{color:#2f6b2f;font-weight:700}
+.og.off .og-fold{opacity:.55}
+#olist .og ul{padding-left:var(--sp-3);border-left:3px solid var(--c)}#olist .og li.empty{color:var(--dim);font-style:italic}
+#olist .og li.marsch{color:var(--dim);font-style:italic}
 #board-panel{flex:1 1 0;min-height:150px}
 #olist ul{margin:0;padding:0;list-style:none}
 #olist li{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-1) var(--sp-1);font-size:var(--fs-md);line-height:1.25;border-bottom:1px solid var(--soft)}
@@ -221,6 +234,7 @@ svg text{pointer-events:none;font-family:var(--font-body);fill:var(--badge-fg);p
 .hx[data-kind=rp-to]{stroke:#6bff8a}.hx[data-kind=rp-field]{stroke:#ff9a3a}
 .reach{pointer-events:none;fill:#ffe9a8;fill-opacity:.3;stroke:#fff6d6;stroke-opacity:.95;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 2px #0008)}
 .reach.attack{fill:#d12e1f;fill-opacity:.38;stroke:#ff9d8c;stroke-opacity:1}
+.ord-move.obs:not(.focus):not(.sel){opacity:.85}.mk.bare.obs:not(.focus):not(.sel) text{opacity:1}
 .ord-move.focus{stroke-width:6}.mk.focus rect{stroke-width:3;stroke:var(--sel)}
 @keyframes pulse{50%{stroke-opacity:.4}}
 /* route drawing (input.js / render.js showRoute) */
@@ -272,3 +286,8 @@ color:var(--ink);font-size:var(--fs-sm);line-height:1.35;background-color:var(--
 /* geplanter Zug: abgespaltener Teil / Ziel sofort sichtbar */
 .army.ghost{opacity:.62;pointer-events:none}
 .army.ghost .badge-rim{stroke-dasharray:3 2}
+/* nation heads read as list headings, not as buttons */
+#olist .og-head .og-fold{background:none;border:0;box-shadow:none;height:auto;min-height:0;padding:2px 0;line-height:1.3;color:var(--ink)}
+#olist .og-head .og-fold .og-meta{padding-left:0;color:var(--ink);opacity:.8}
+#olist .og-head .og-fold small{color:var(--ink);opacity:.75}
+#olist-panel.obs{flex-grow:2}

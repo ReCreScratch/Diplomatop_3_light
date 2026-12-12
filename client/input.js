@@ -224,6 +224,7 @@ function onField(f, e) {
 }
 function onContext(f) {
   hideMenu();
+  if (!ctx.G.me) return;   // spectators and observers only watch
   if (wps.length) { wps.pop(); update(); return; }   // right-click takes the last waypoint back
   if (f && sel && same(sel.f, f) && selArmy() && O.removeLastMove(selArmy())) return;   // right-click on the selected unit: take its last move order back
   if (f && sel && same(sel.f, f) && canRecruitHere() && O.removeOne('recruit', f)) return;   // right-click on the selected city: -1 recruit
@@ -331,6 +332,7 @@ const disbandReason = a => !canDisband(a) ? (isFleet(a) ? 'Schiffe werden nur ne
 function onKey(e) {
   if (!ctx.G || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   const k = e.key;
+  if (!ctx.G.me) { if (k === 'Escape') hooks.onEscape(); return; }   // spectators and observers: no orders, no hotkeys
   if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); if (!O.undoLast()) hooks.toast('Nichts rückgängig zu machen.'); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === 'Tab') { e.preventDefault(); cycle(e.shiftKey ? -1 : 1); }
@@ -441,7 +443,7 @@ function hint() {
 }
 function hintText(a) {
   const rec = canRecruitHere() ? 'Klick auf die Stadt: +1 rekrutieren, Rechtsklick: −1 · ' : '';
-  return !sel ? 'Eigene Armee anklicken · über Stadt/Hafen: R rekrutieren, D abrüsten (Umschalt = 5) · Tab: nächste Armee · Strg+Z: rückgängig'
+  return !ctx.G.me ? '' : !sel ? 'Eigene Armee anklicken · über Stadt/Hafen: R rekrutieren, D abrüsten (Umschalt = 5) · Tab: nächste Armee · Strg+Z: rückgängig'
     : a ? (reach ? (wps.length ? 'Klick: Ziel, Marsch beginnt · Umschalt+Klick: weiterer Wegpunkt · Rechtsklick/Rücktaste: Wegpunkt zurück · Mausrad: Anzahl · Esc: verwerfen'
         : `${rec}Klick: Ziel · Umschalt+Klick: Wegpunkt · Mausrad: Anzahl (Strg+Rad: Zoom) · ${isFleet(a) || isSea(a.field) ? 'V verbinden/trennen · W andere Einheit' : 'G Gewaltmarsch'} · Esc`) : `${rec}Keine beweglichen Divisionen · R rekrutieren · D abrüsten · Esc`)
       : canBuildHere() ? 'B Schiff bauen · +/− Anzahl · Esc' : `${rec}R rekrutieren · +/− Anzahl · Esc`;

@@ -159,7 +159,7 @@ export async function start(lt, local = false) {
     for (const g of groups) {
       chk();
       const quiet = g.events.every(isAiRecruit);   // the AI nations' recruiting is not shown step by step: the board just updates
-      if (!quiet) try { await playGroup(g, board); } catch (e) { if (e === STOP) throw e; console.error('replay', e); }
+      if (!quiet) try { await playGroup(g, board); } catch (e) { if (e === STOP) throw e; console.error('replay', e); } finally { B.clearDuel(board.armies); }
       if (g.snap) { board.armies = JSON.parse(JSON.stringify(g.snap.armies)); board.owners = { ...g.snap.owners }; R.drawBoard(board.armies, board.owners); R.clearFx(); }
       if (!quiet) await wait(g.events.length === 1 && g.events[0].kind === 'skipped' ? Math.min(200, pauseMs()) : pauseMs());
     }
@@ -212,6 +212,17 @@ async function playGroup(g, board) {
   const drawIds = ids => { for (const i of new Set(ids)) if (A[i]) R.putToken(A[i], Object.values(A)); };
   const apply = r => { for (const id of r.gone || []) R.removeToken(id); drawIds(r.draw); };
   const redraw = id => apply(B.settle(A, id));   // unit changed: draw it and its partner (joint icon), or remove it when it is gone
+  const tokOf = id => A[id] && (R.tokenEl(id) || (A[id].linked && R.tokenEl(A[id].linked)));   // a linked pair is one joint icon
+  // Change units (field / duel side), redraw them there and let their icons glide in from where they stood: no jump afterwards.
+  const regroup = (ids, change, ms, delay = 0) => {
+    ids = ids.filter(i => A[i]);
+    const pts = () => ids.map(i => R.shieldPoint(A[i], Object.values(A))), from = pts();
+    ids.forEach(i => change(A[i]));
+    drawIds(ids.flatMap(i => [i, A[i].linked]));
+    const to = pts(), seen = new Set();
+    return Promise.all(ids.map((i, k) => { const t = tokOf(i); if (!t || seen.has(t)) return null; seen.add(t); return R.glide(t, from[k], to[k], ms, delay); }));
+  };
+  let dl = null;   // the duel of the current move + fight: units share the field side by side (attacker on the side it comes from)
   for (const e of g.events) {
     chk();
     caption(e, e.kind === 'skipped');
@@ -224,9 +235,19 @@ async function playGroup(g, board) {
         drawIds(pm.touched);
         const tok = pm.whole ? R.tokenEl(e.army) : R.putToken(A[e.army], Object.values(A));
         const mate = e.with && A[e.with];   // a linked fleet / army sails along (they are one joint icon: only one token exists)
-        await Promise.all([R.animateToken(tok, fields, dur(reduced() ? 1 : MS_HEX)),
-          mate ? R.animateToken(R.tokenEl(e.with), fields, dur(reduced() ? 1 : MS_HEX)) : null]);
-        B.finishMove(A, e);
+        const hex = dur(reduced() ? 1 : MS_HEX), fe = B.fightAfter(g.events, e), du = fe && B.duelUnits(A, e, fe), jobs = [], ends = [];
+        dl = du && du.def.length ? { fe, from: e.from, side: R.centre(fields[fields.length - 2]).x < R.centre(e.to).x ? -1 : 1, atk: du.atk, def: du.def } : null;
+        if (dl) {   // the defenders step aside during the last hex while the attacker arrives on its half
+          jobs.push(regroup(dl.def, u => { u.duel = -dl.side; }, hex, reduced() ? 0 : dur(MS_HEX * (fields.length - 2))));
+          ends.push(R.shieldPoint(A[e.army], Object.values(A)));
+          for (const i of dl.atk) A[i].duel = dl.side;
+          B.finishMove(A, e);
+          ends.push(R.shieldPoint(A[e.army], Object.values(A)));
+        }
+        await Promise.all([...jobs, R.animateToken(tok, fields, hex, ...ends),
+          mate ? R.animateToken(R.tokenEl(e.with), fields, hex, ...ends) : null]);
+        if (dl) drawIds(dl.atk.flatMap(i => [i, A[i].linked]));   // static redraw on its half (replaces the animated icon)
+        else { B.finishMove(A, e); drawIds([e.army, e.with, A[e.army] && A[e.army].linked].filter(Boolean)); }   // static redraw on the target: later animations start from there
         await ms(150);
         break;
       }
@@ -234,9 +255,15 @@ async function playGroup(g, board) {
       case 'unlink': drawIds([...B.detach(A, e.army)]); await ms(500); break;
       case 'fight': {
         await panFor([e.field]);
-        await R.effect(e.field, 'fight', ['−' + e.attacker_losses, '−' + e.defender_losses], dur(1100));
+        const mine = dl && dl.fe === e ? dl : null, nums = ['−' + e.attacker_losses, '−' + e.defender_losses];   // loss numbers over their own half
+        await R.effect(e.field, 'fight', mine && mine.side > 0 ? nums.reverse() : nums, dur(1100));
         for (const [id, n] of Object.entries(e.losses || {})) if (A[id]) { A[id].divisions -= n; redraw(id); }   // per unit (tank rule)
         await ms(250);
+        if (mine) {   // end of the duel: the winner takes the field's centre, the others go back (G59: survivors of the attack return to the start)
+          const back = new Set(mine.atk.filter(i => !B.attackerStays(A, g, e, i)));
+          await regroup([...mine.atk, ...mine.def], u => { delete u.duel; if (back.has(u.id)) u.field = [...mine.from]; }, dur(450));
+          dl = null;
+        }
         break;
       }
       case 'conquest': {
@@ -255,8 +282,10 @@ async function playGroup(g, board) {
         const mover = Object.values(A).find(a => a.owner === e.player && sameF(a.field, e.field));
         await R.effect(e.field, 'fail', 'Eroberung gescheitert', dur(1000));
         if (mover && e.back_to) {
-          await R.animateToken(R.tokenEl(mover.id), [e.field, e.back_to], dur(MS_HEX));
+          await R.animateToken(tokOf(mover.id), [e.field, e.back_to], dur(MS_HEX));
           mover.field = [...e.back_to];
+          if (mover.linked && A[mover.linked]) A[mover.linked].field = [...e.back_to];
+          drawIds([mover.id, mover.linked].filter(Boolean));
         }
         break;
       }

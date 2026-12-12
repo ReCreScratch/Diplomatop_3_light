@@ -42,6 +42,9 @@ background:linear-gradient(#f3e6c0,#dcc68c);border:2px solid #8a6f3e;border-radi
 .players .nat i{font-style:italic;opacity:.7}
 .players li .x{flex:none;min-height:var(--h-sm);width:var(--h-sm);padding:0;font-size:var(--fs-xs);color:var(--bad)}
 .crown{color:#a8741a}
+.players li.obs{background:linear-gradient(#e9e3d0,#d3cbb0);border-style:dashed}
+.lb-obsrow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-2)}.lb-obsrow small{flex:1;min-width:200px;color:var(--dim);font-size:var(--fs-sm)}
+label.chk{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);justify-content:center;color:var(--ink);font-size:var(--fs-md);cursor:pointer}label.chk small{color:var(--dim);font-size:var(--fs-sm)}
 @keyframes fadein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .linkrow{display:flex;gap:var(--sp-2)}.linkrow input{flex:1;min-width:0}
 .linkrow button.ok{border-color:#2f6b2f;color:#1f5a1f}

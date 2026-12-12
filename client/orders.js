@@ -29,12 +29,17 @@ export function budget() {
   };
 }
 const sum = (type, army, f = 'count') => book.list.reduce((s, o) => s + (o.type === type && o.army === army ? o[f] : 0), 0);
-export const moveOf = id => book.list.find(o => o.type === 'move' && o.army === id);
-export const fmOn = a => { let on = a.forced_march; for (const o of book.list) if (o.type === 'forced_march' && o.army === a.id) on = o.on; return on; };
+// Observers read foreign order lists: withList(list, fn) makes the helpers below (moveOf, fmOn, partnerOf, halted, marching,
+// rangeOf, describe ...) look at that list instead of the own one while fn runs.
+let scope = null;
+const cur = () => scope || book.list;
+export function withList(list, fn) { scope = list; try { return fn(); } finally { scope = null; } }
+export const moveOf = id => cur().find(o => o.type === 'move' && o.army === id);
+export const fmOn = a => { let on = a.forced_march; for (const o of cur()) if (o.type === 'forced_march' && o.army === a.id) on = o.on; return on; };
 // linked partner after this turn's link / unlink orders
 export function partnerOf(a) {
   let id = a.linked || null;
-  for (const o of book.list) {
+  for (const o of cur()) {
     if (o.type === 'link') { if (o.fleet === a.id) id = o.army; else if (o.army === a.id) id = o.fleet; else if (id === o.fleet || id === o.army) id = null; }
     if (o.type === 'unlink' && (o.army === a.id || o.army === id)) id = null;
   }
@@ -86,7 +91,7 @@ export function syncVirtual() {
     ctx.armyIdx.get(k).sort((x, y) => isFleet(y) - isFleet(x));
   }
 }
-export const halted = a => book.list.some(o => o.type === 'halt' && o.army === a.id);
+export const halted = a => cur().some(o => o.type === 'halt' && o.army === a.id);
 // standing march (army.route from the server) still in force next turn: not replaced by a new move, not halted
 export const marching = a => !!(a.route && a.route.length) && !moveOf(a.id) && !halted(a);
 export const roundsLeft = a => Math.ceil(a.route.length / rangeOf(a));

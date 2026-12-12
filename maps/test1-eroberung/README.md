@@ -1,6 +1,6 @@
 # Test 1: Eroberung
 
-Alle Befehle sind schon eingetragen: Nation wählen, starten, jede Runde „Bereit“ drücken. Die anderen Nationen spielen als Test-Spieler mit. Die Titel stehen auf der Karte; die Maus darüber zeigt, was passieren soll. Zugreihenfolge ist fest: Blau, Gelb, Grün, Orange, Rot, Violett.
+Alle Befehle sind schon eingetragen. Testkarten sind nur zum Zuschauen: Alle Nationen spielen als Test-Spieler, wer beitritt, beobachtet. Der Spielleiter startet das Spiel und drückt jede Runde „Nächste Runde“; danach läuft die Zusammenfassung. Die Titel stehen auf der Karte; die Maus darüber zeigt, was passieren soll. Zugreihenfolge ist fest: Blau, Gelb, Grün, Orange, Rot, Violett.
 
 Erzeugt von `python tools/make_testlab.py`.
 

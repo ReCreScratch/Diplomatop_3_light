@@ -39,6 +39,7 @@ async function route() {
     history.replaceState(null, '', `?game=${encodeURIComponent(gid)}`);
   }
   if (token) {
+    ls.set('dip_token_' + gid, token);   // a personal link keeps working after a visit to the main menu
     if (!q.get('token')) history.replaceState(null, '', `?game=${encodeURIComponent(gid)}&token=${encodeURIComponent(token)}`);
     return lobby.status !== 'lobby' ? gameScreen() : lobbyScreen(env, lobby);
   }
@@ -83,12 +84,16 @@ async function joinScreen(lobby) {
   const { map, theme } = await loadMap(lobby.map);
   $('jn-mini').replaceChildren(thumbnail(map, theme));
   $('jn-name').value = ls.get('dip_name') || '';
+  const creator = !!ls.get('dip_host_' + gid);   // the host lands here right after "Spiel erstellen"
+  $('jn-title').textContent = creator ? 'Lobby erstellen' : 'Spiel beitreten'; $('jn-go').textContent = creator ? 'Lobby erstellen' : 'Beitreten';
+  if (lobby.scenario) $('jn-hint').textContent = 'Testkarte: Alle Nationen spielen als Test-Spieler, du schaust nur zu.';
+  $('jn-obs').closest('label').hidden = creator || !!lobby.scenario;   // the creator plays; test maps are watch-only
   $('jn-go').onclick = async () => {
     const name = $('jn-name').value.trim();
     if (!name) { msg('jn-msg', 'Bitte einen Namen eingeben.', true); $('jn-name').focus(); return; }
     const host = ls.get('dip_host_' + gid);
     try {
-      const r = await api.join(gid, host ? { name, host_token: host } : { name });
+      const r = await api.join(gid, { name, ...(host ? { host_token: host } : {}), ...(!$('jn-obs').closest('label').hidden && $('jn-obs').checked ? { observer: true } : {}) });
       ls.set('dip_name', name); ls.set('dip_token_' + gid, r.token);
       if (host) ls.set('dip_ishost_' + gid, '1');
       env.goto(r.token);

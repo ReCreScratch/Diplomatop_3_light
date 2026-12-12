@@ -155,6 +155,21 @@ every client reveals the entries one by one, `pause` seconds apart, with its own
 A running game opened without a (valid) token shows the **rejoin screen** (`rejoin.js`): nations with player names, "Beim
 Spielleiter anfragen" (polls the request) or the personal code field.
 
+**Observers (`game.js`, `render.js`, `orders.js`):** lobby button "👁 Nur beobachten" / "Doch mitspielen" (`lobby.js`, join screen checkbox).
+A spectator whose view has `all_orders` (lobby observer or surrendered player) gets, in place of the own order list, the panel "Befehle aller
+Nationen": one collapsible group per active nation in `player_order` (colour swatch, nation, player, ready ✓, gold, order count, the orders
+with errors marked, standing marches), an eye toggle per nation (default on) that shows / hides its orders on the map; hovering an order highlights
+its arrow. Fold and eye state live in `obsUi` (kept across polls; the HTML is only replaced when it changed). On the map `R.showAllArrows`
+draws all visible nations at once: arrows, markers and standing marches take the nation colour (inline style, own head marker `ah-NATION`),
+order keys are `NATION:i` so nothing collides, no delete markers; unit shields are drawn as they really are. `O.withList(list, fn)` points the
+order helpers (`describe`, `fmOn`, `partnerOf`, `moveOf`, `halted`, `marching`, `rangeOf`) at a foreign list. Clicks, hotkeys and the context
+menu are inactive without `me`. Spectators poll every second (running game) so orders appear live. The notice bar tells an observer what he
+sees; a player who owns no province gets "Aufgeben und beobachten" (the normal surrender). The menu lists observers (host: "Entfernen").
+**Test maps** (map key `scenario`) are watch-only (RULES.md 8.1): the lobby (`scenario: true`) offers no nation choice or observer toggle, the join
+screen hides the checkbox, and the host-observer gets the button "Nächste Runde" (`POST advance`) in place of "Bereit".
+The join screen of the creator (`dip_host_<gid>` in localStorage) reads "Lobby erstellen" and has no observer checkbox. The game menu and the
+spectator notice carry a link "Zum Hauptmenü" (`/`); the token stays in localStorage, so the game link still works afterwards.
+
 **In-game session (`session.js`):** top bar buttons "⏸ Pause" (host: any time; players: "Meine Pause", once) and "☰ Spiel"; a notice
 bar under the top bar shows the pause (host: "Pause beenden"), the spectator note, the public notices of this turn (timeouts,
 surrender, kick, rejoin) and, for the host, rejoin requests with "Zulassen" / "Ablehnen". The game menu shows the personal rejoin
@@ -172,7 +187,10 @@ blank sea map of a chosen size.
 
 **Last turn:** step-by-step replay through the resolution in player order, highlighting each move, fight
 and conquest on the map, with a one-line text per step (`client/replay.js`). The pause between steps is the rule
-`animation_pause_seconds`; AI recruiting is skipped. Speed and skip belong to the host (`POST /replay`, view `replay`):
+`animation_pause_seconds`; AI recruiting is skipped. In the summary fighting units share the field side by side
+*[decided]*: replay-board units carry a transient `duel` (-1 / 1 = left / right half, `render.js shareOffset`), set in
+`replay.js playGroup` (`move` slides the attacker onto its half, defenders step aside; `fight` resolves and glides the
+survivors to the centre or back to the start field). Speed and skip belong to the host (`POST /replay`, view `replay`):
 non-hosts see no such buttons, and poll every 0.5 s while a summary plays so the host's choice reaches them quickly.
 A "Letzte Runde ansehen" re-watch is private and has all controls.
 **Units recruited this turn** that may move at once (`recruits_can_move_same_turn`) appear in the client as stand-in
@@ -284,4 +302,4 @@ Milestone 1 build order: engine with tests on a tiny test map → server → cli
 - [x] Milestone 5 built: raw data in the engine events, turn archive (`saves/{gid}.history.jsonl`, final row at the game end),
   `engine/stats.py` (curves, totals, kill and chat matrices, heatmaps, game facts, titles; registries so a new statistic is one function),
   `GET /stats` and `/history` for finished games (cached), statistics overlay (`client/stats.js`: overview, curves, map heatmap, fights,
-  JSON downloads) and the video export (offscreen SVG frames -> canvas -> MediaRecorder, mp4 where the browser can); 317 tests pass.
+  JSON downloads) and the video export (frames in the live parchment look by `R.boardPainter`: baked bitmaps + owner-tinted land + SVG overlay -> canvas -> MediaRecorder, mp4 where the browser can); 317 tests pass.
